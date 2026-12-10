@@ -118,19 +118,28 @@ export const forgotPassword = async (req, res) => {
       process.env.FRONTEND_URL || req.headers.origin || "http://localhost:5173";
     const resetUrl = `${frontendUrl}/reset-password/${resetToken}`;
 
-    const smtpUser = process.env.EMAIL_USER || process.env.SMTP_USER;
-    const smtpPass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
+    const smtpUser = process.env.EMAIL_USER || process.env.SMTP_USER || process.env.GMAIL_USER;
+    const rawPass = process.env.EMAIL_PASS || process.env.SMTP_PASS || process.env.GMAIL_PASS;
+    const smtpPass = rawPass ? rawPass.replace(/\s+/g, "") : "";
 
     if (smtpUser && smtpPass) {
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST || "smtp.gmail.com",
-        port: Number(process.env.SMTP_PORT) || 587,
-        secure: process.env.SMTP_SECURE === "true",
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-      });
+      const transporter = process.env.SMTP_HOST
+        ? nodemailer.createTransport({
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT) || 587,
+            secure: process.env.SMTP_SECURE === "true",
+            auth: {
+              user: smtpUser,
+              pass: smtpPass,
+            },
+          })
+        : nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+              user: smtpUser,
+              pass: smtpPass,
+            },
+          });
 
       await transporter.sendMail({
         from: process.env.EMAIL_FROM || `"Quizzz-Zone" <${smtpUser}>`,
@@ -262,19 +271,28 @@ export const forgotPassword = async (req, res) => {
       process.env.FRONTEND_URL || req.headers.origin || "http://localhost:5173";
     const resetUrl = `${frontendUrl}/reset-password/${resetToken}`;
 
-    const smtpUser = process.env.EMAIL_USER || process.env.SMTP_USER;
-    const smtpPass = process.env.EMAIL_PASS || process.env.SMTP_PASS;
+    const smtpUser = process.env.EMAIL_USER || process.env.SMTP_USER || process.env.GMAIL_USER;
+    const rawPass = process.env.EMAIL_PASS || process.env.SMTP_PASS || process.env.GMAIL_PASS;
+    const smtpPass = rawPass ? rawPass.replace(/\s+/g, "") : "";
 
     if (smtpUser && smtpPass) {
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST || "smtp.gmail.com",
-        port: Number(process.env.SMTP_PORT) || 587,
-        secure: process.env.SMTP_SECURE === "true",
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-      });
+      const transporter = process.env.SMTP_HOST
+        ? nodemailer.createTransport({
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT) || 587,
+            secure: process.env.SMTP_SECURE === "true",
+            auth: {
+              user: smtpUser,
+              pass: smtpPass,
+            },
+          })
+        : nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+              user: smtpUser,
+              pass: smtpPass,
+            },
+          });
 
       await transporter.sendMail({
         from: process.env.EMAIL_FROM || `"Quizzz-Zone" <${smtpUser}>`,

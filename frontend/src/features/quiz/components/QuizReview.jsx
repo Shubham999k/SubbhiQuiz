@@ -90,7 +90,7 @@ const QuizReview = () => {
       <div className="flex flex-col lg:flex-row gap-4 flex-grow">
         {/* Left Sidebar: Participants */}
         <div className="w-full lg:w-80 flex flex-col gap-4">
-          <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 overflow-hidden flex flex-col h-[580px]">
+          <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 overflow-hidden flex flex-col h-[calc(100vh-11rem)] min-h-[520px]">
             <div className="p-4 bg-base-200 border-b border-base-300 flex justify-between items-center">
               <h3 className="font-bold text-base-content flex items-center gap-2">
                 <Users size={18} /> Participants
@@ -146,11 +146,16 @@ const QuizReview = () => {
         <div className="flex-1 flex flex-col gap-4">
           {selectedStudent ? (
             (() => {
-              const actualCorrectCount = result.questions.filter(q => selectedStudent.answers?.[q.id] === q.correctAnswer).length;
+              const getStudentAnswer = (answers, q, idx) =>
+                answers?.[q.id] ?? answers?.[q._id] ?? answers?.[String(idx)];
+
+              const actualCorrectCount = result.questions.filter(
+                (q, idx) => getStudentAnswer(selectedStudent.answers, q, idx) === q.correctAnswer,
+              ).length;
               const actualIncorrectCount = result.questions.length - actualCorrectCount;
               
               return (
-              <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-6 flex flex-col h-[580px]">
+              <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-6 flex flex-col h-[calc(100vh-11rem)] min-h-[520px]">
                 <div className="border-b border-base-300 pb-6 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0">
                   <div>
                     <h2 className="text-2xl font-bold text-base-content">{selectedStudent.name}'s Answers</h2>
@@ -178,13 +183,13 @@ const QuizReview = () => {
 
               <div className="space-y-4 overflow-y-auto flex-1 pr-2">
                 {result.questions.map((q, idx) => {
-                  const userAnswer = selectedStudent.answers?.[q.id];
+                  const userAnswer = getStudentAnswer(selectedStudent.answers, q, idx);
                   const isCorrect = userAnswer === q.correctAnswer;
                   const isUnanswered = !userAnswer;
 
                   return (
                     <div
-                      key={q.id}
+                      key={q.id || q._id || idx}
                       className="bg-base-100 rounded-xl shadow-sm border border-base-300 overflow-hidden"
                     >
                       {/* Question Header */}
