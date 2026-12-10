@@ -11,6 +11,20 @@ const getHeaders = () => {
   };
 };
 
+const parseJsonResponse = async (response, fallbackMessage) => {
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    throw new Error(
+      `${fallbackMessage} (Server returned ${response.status} ${response.statusText})`,
+    );
+  }
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || fallbackMessage);
+  }
+  return data;
+};
+
 export const api = {
   // Authentication
   login: async (email, password, rememberMe = true) => {
@@ -20,10 +34,7 @@ export const api = {
       body: JSON.stringify({ email, password }),
     });
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Login failed");
-    }
+    const data = await parseJsonResponse(response, "Login failed");
 
     const storage = rememberMe ? localStorage : sessionStorage;
     const otherStorage = rememberMe ? sessionStorage : localStorage;
@@ -71,11 +82,7 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
     });
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to send reset link");
-    }
-    return data;
+    return parseJsonResponse(response, "Failed to send reset link");
   },
 
   resetPassword: async (token, password) => {
@@ -84,11 +91,7 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password }),
     });
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to reset password");
-    }
-    return data;
+    return parseJsonResponse(response, "Failed to reset password");
   },
 
   getProfile: async () => {
