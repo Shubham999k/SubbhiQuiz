@@ -14,9 +14,7 @@ const getHeaders = () => {
 const parseJsonResponse = async (response, fallbackMessage) => {
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {
-    throw new Error(
-      `${fallbackMessage} (Server returned ${response.status} ${response.statusText})`,
-    );
+    throw new Error(fallbackMessage);
   }
   const data = await response.json();
   if (!response.ok) {
