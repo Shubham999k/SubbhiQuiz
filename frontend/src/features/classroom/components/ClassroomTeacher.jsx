@@ -118,6 +118,7 @@ const ClassroomTeacher = () => {
   const [cumulativeStudentAnswers, setCumulativeStudentAnswers] = useState(() => {
     return savedSession?.cumulativeStudentAnswers ?? {};
   });
+  const [endedAtQuestionCount, setEndedAtQuestionCount] = useState(null);
   const [studentScores, setStudentScores] = useState(() => {
     return savedSession?.studentScores ?? {};
   });
@@ -492,6 +493,10 @@ const ClassroomTeacher = () => {
     });
     if (!ok) return;
 
+    if (!isAnswerRevealed && questions[currentQuestionIndex]) {
+      revealAnswer();
+    }
+    setEndedAtQuestionCount(currentQuestionIndex + 1);
     setQuizCompleted(true);
     setIsTimerPaused(true);
     setConfirmModal(null);
@@ -511,11 +516,12 @@ const ClassroomTeacher = () => {
     setConfirmModal(null);
     if (!ok) return;
 
+    const effectiveTotalQuestions = endedAtQuestionCount ?? questions.length;
     const resultPayload = {
       studentScores,
       joinedStudents,
-      totalQuestions: questions.length,
-      questions: questions.map((q) => ({
+      totalQuestions: effectiveTotalQuestions,
+      questions: questions.slice(0, effectiveTotalQuestions).map((q) => ({
         id: q.id,
         question: q.question,
         options: q.options,
@@ -536,7 +542,7 @@ const ClassroomTeacher = () => {
         const pScore = studentScores[student.roll] || 0;
         const pCorrect = studentCorrectCount[student.roll] || 0;
         totalCorrect += pCorrect;
-        totalMax += questions.length;
+        totalMax += effectiveTotalQuestions;
         return {
           name: student.name,
           roll: student.roll,
@@ -553,7 +559,7 @@ const ClassroomTeacher = () => {
         category: currentQuiz?.category || sessionCode,
         difficulty: currentQuiz?.difficulty || "mixed",
         score: avgScore,
-        totalQuestions: questions.length,
+        totalQuestions: effectiveTotalQuestions,
         accuracy: avgAccuracy,
         timeTaken: (currentQuiz?.timeLimit || 0) - timeRemaining,
         questions: resultPayload.questions,
@@ -1150,7 +1156,7 @@ const ClassroomTeacher = () => {
                         </td>
                         <td className="p-4 text-base-content/60 font-mono text-sm">{student.roll}</td>
                         <td className="p-4 text-center font-bold text-primary text-lg">{studentScores[student.roll] || 0}</td>
-                        <td className="p-4 text-center text-base-content/70 font-medium">{studentCorrectCount[student.roll] || 0} / {questions.length}</td>
+                        <td className="p-4 text-center text-base-content/70 font-medium">{studentCorrectCount[student.roll] || 0} / {endedAtQuestionCount ?? questions.length}</td>
                         <td className="p-4 text-center">
                           {vData ? (
                             <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${vData.locked ? "bg-error/10 text-error border-error/20" : vData.count >= 2 ? "bg-warning/10 text-warning border-warning/20" : "bg-success/10 text-success border-success/20"}`}>
