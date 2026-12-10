@@ -4,8 +4,13 @@ import { useAuth } from "../../../app/providers/AuthContext";
 import { BookOpen, Eye, EyeOff, Loader2 } from "lucide-react";
 
 const Login = () => {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(
+    () => localStorage.getItem("quiz_remembered_email") || "",
+  );
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(() =>
+    Boolean(localStorage.getItem("quiz_remembered_email")),
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -22,7 +27,12 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      await login(email, password);
+      await login(email, password, rememberMe);
+      if (rememberMe) {
+        localStorage.setItem("quiz_remembered_email", email);
+      } else {
+        localStorage.removeItem("quiz_remembered_email");
+      }
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.message || "Failed to login");
@@ -71,6 +81,7 @@ const Login = () => {
                   type="email"
                   autoComplete="email"
                   required
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="block w-full rounded-md border-0 py-1.5 px-3 text-base-content ring-1 ring-inset ring-gray-300 placeholder:text-base-content/50 focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6"
@@ -92,6 +103,7 @@ const Login = () => {
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
                   required
+                  placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="block w-full rounded-md border-0 py-1.5 px-3 pr-10 text-base-content ring-1 ring-inset ring-gray-300 placeholder:text-base-content/50 focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6"
@@ -116,23 +128,25 @@ const Login = () => {
                   id="remember-me"
                   name="remember-me"
                   type="checkbox"
-                  className="h-4 w-4 rounded border-base-300 text-primary focus:ring-primary"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="checkbox checkbox-primary checkbox-sm rounded border-base-300 cursor-pointer"
                 />
                 <label
                   htmlFor="remember-me"
-                  className="ml-2 block text-sm text-base-content"
+                  className="ml-2 block text-sm text-base-content cursor-pointer"
                 >
                   Remember me
                 </label>
               </div>
 
               <div className="text-sm">
-                <a
-                  href="#"
+                <Link
+                  to="/forgot-password"
                   className="font-medium text-primary hover:text-indigo-500"
                 >
                   Forgot your password?
-                </a>
+                </Link>
               </div>
             </div>
 
@@ -150,23 +164,6 @@ const Login = () => {
               </button>
             </div>
           </form>
-
-          <div className="mt-6">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-base-300" />
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="bg-base-100 px-2 text-base-content/70">
-                  Demo Account
-                </span>
-              </div>
-            </div>
-            <div className="mt-4 text-center text-sm text-base-content/70">
-              Email: <b>student@example.com</b> <br />
-              Password: <b>student123</b>
-            </div>
-          </div>
         </div>
       </div>
     </div>

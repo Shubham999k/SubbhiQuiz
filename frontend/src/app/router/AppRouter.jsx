@@ -9,6 +9,8 @@ import PublicLayout from "../../components/layout/PublicLayout";
 import Landing from "../../features/landing/components/Landing";
 import Login from "../../features/auth/components/Login";
 import Register from "../../features/auth/components/Register";
+import ForgotPassword from "../../features/auth/components/ForgotPassword";
+import ResetPassword from "../../features/auth/components/ResetPassword";
 import StudentJoin from "../../features/students/components/StudentJoin";
 
 // Lazily loaded — only downloaded when the user navigates to these routes.
@@ -57,8 +59,10 @@ const AnimatedRoutes = () => {
         {/* Public Routes — eagerly loaded, no Suspense needed */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<AnimatedPage><Landing /></AnimatedPage>} />
-          <Route path="/login" element={<AnimatedPage><Login /></AnimatedPage>} />
-          <Route path="/register" element={<AnimatedPage><Register /></AnimatedPage>} />
+          <Route path="/login" element={<AnimatedPage className="w-full flex-1 flex flex-col"><Login /></AnimatedPage>} />
+          <Route path="/register" element={<AnimatedPage className="w-full flex-1 flex flex-col"><Register /></AnimatedPage>} />
+          <Route path="/forgot-password" element={<AnimatedPage className="w-full flex-1 flex flex-col"><ForgotPassword /></AnimatedPage>} />
+          <Route path="/reset-password/:token" element={<AnimatedPage className="w-full flex-1 flex flex-col"><ResetPassword /></AnimatedPage>} />
         </Route>
 
         {/* Protected Dashboard Routes — lazily loaded */}

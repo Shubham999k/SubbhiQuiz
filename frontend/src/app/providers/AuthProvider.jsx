@@ -6,8 +6,8 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => api.getCurrentUser() || null);
   const [loading] = useState(false);
 
-  const login = async (email, password) => {
-    const data = await api.login(email, password);
+  const login = async (email, password, rememberMe = true) => {
+    const data = await api.login(email, password, rememberMe);
     setUser(data.user);
     return data;
   };

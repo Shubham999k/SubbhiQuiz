@@ -3,7 +3,8 @@
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://127.0.0.1:5000/api" : "https://subbhiquiz.onrender.com/api");
 
 const getHeaders = () => {
-  const token = localStorage.getItem("quiz_token");
+  const token =
+    localStorage.getItem("quiz_token") || sessionStorage.getItem("quiz_token");
   return {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -12,7 +13,7 @@ const getHeaders = () => {
 
 export const api = {
   // Authentication
-  login: async (email, password) => {
+  login: async (email, password, rememberMe = true) => {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -24,8 +25,12 @@ export const api = {
       throw new Error(data.message || "Login failed");
     }
 
-    localStorage.setItem("quiz_current_user", JSON.stringify(data.user));
-    localStorage.setItem("quiz_token", data.token);
+    const storage = rememberMe ? localStorage : sessionStorage;
+    const otherStorage = rememberMe ? sessionStorage : localStorage;
+    otherStorage.removeItem("quiz_current_user");
+    otherStorage.removeItem("quiz_token");
+    storage.setItem("quiz_current_user", JSON.stringify(data.user));
+    storage.setItem("quiz_token", data.token);
     return data;
   },
 
@@ -49,11 +54,41 @@ export const api = {
   logout: async () => {
     localStorage.removeItem("quiz_current_user");
     localStorage.removeItem("quiz_token");
+    sessionStorage.removeItem("quiz_current_user");
+    sessionStorage.removeItem("quiz_token");
   },
 
   getCurrentUser: () => {
-    const userStr = localStorage.getItem("quiz_current_user");
+    const userStr =
+      localStorage.getItem("quiz_current_user") ||
+      sessionStorage.getItem("quiz_current_user");
     return userStr ? JSON.parse(userStr) : null;
+  },
+
+  forgotPassword: async (email) => {
+    const response = await fetch(`${API_URL}/auth/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to send reset link");
+    }
+    return data;
+  },
+
+  resetPassword: async (token, password) => {
+    const response = await fetch(`${API_URL}/auth/reset-password/${token}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to reset password");
+    }
+    return data;
   },
 
   getProfile: async () => {
