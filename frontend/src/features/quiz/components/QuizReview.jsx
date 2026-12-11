@@ -41,9 +41,9 @@ const QuizReview = () => {
     if (quizId) {
       fetchResult();
     } else {
-      navigate("/dashboard");
+      setLoading(false);
     }
-  }, [navigate, quizId]);
+  }, [quizId]);
 
   if (loading) {
     return <div className="min-h-screen bg-base-200"><Loader message="Loading Quiz Results..." /></div>;
@@ -55,11 +55,11 @@ const QuizReview = () => {
         <h2 className="text-2xl font-bold text-base-content mb-2">No Detailed Data Available</h2>
         <p className="text-base-content/70 mb-6">This quiz was recorded before the detailed review feature was added.</p>
         <Link
-          to="/dashboard"
+          to="/history"
           className="inline-flex items-center text-white bg-primary hover:opacity-80 px-6 py-3 rounded-lg font-bold"
         >
           <ArrowLeft className="w-5 h-5 mr-2" />
-          Back to Dashboard
+          Back to History
         </Link>
       </div>
     );

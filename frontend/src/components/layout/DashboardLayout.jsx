@@ -188,7 +188,7 @@ const DashboardLayout = () => {
         className={`fixed inset-y-0 left-0 z-50 bg-base-100 border-r border-base-300 transform transition-all duration-300 ease-in-out md:translate-x-0 md:relative md:flex-shrink-0 ${sidebarOpen ? "translate-x-0 w-64" : "-translate-x-full w-64"} ${sidebarCollapsed ? "md:w-20" : "md:w-64"}`}
       >
         <div className="h-full flex flex-col">
-          <div className="h-16 flex items-center px-5 border-b border-base-300 w-64 overflow-hidden">
+          <div className="h-16 flex items-center px-5 border-b border-base-300 w-full overflow-hidden">
             <Link to="/dashboard" className="flex items-center space-x-3 w-full">
               <BookOpen className="h-8 w-8 text-primary flex-shrink-0" />
               <span className={`text-xl font-bold text-base-content whitespace-nowrap transition-all duration-300 ease-in-out ${sidebarCollapsed ? 'opacity-100 max-w-[200px] md:opacity-0 md:max-w-0' : 'opacity-100 max-w-[200px]'}`}>Quizzz-Zone</span>
@@ -301,7 +301,10 @@ const DashboardLayout = () => {
                       {crumb.name}
                     </span>
                   ) : (
-                    <Link to={crumb.href} className="text-sm md:text-base whitespace-nowrap truncate text-base-content/60 font-medium hover:text-primary transition-colors">
+                    <Link
+                      to={crumb.href}
+                      className="text-sm md:text-base whitespace-nowrap truncate text-base-content/60 font-medium hover:text-primary transition-colors"
+                    >
                       {crumb.name}
                     </Link>
                   )}
