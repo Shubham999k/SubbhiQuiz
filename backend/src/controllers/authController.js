@@ -147,6 +147,42 @@ export const forgotPassword = async (req, res) => {
       process.env.FRONTEND_URL || req.headers.origin || "http://localhost:5173";
     const resetUrl = `${frontendUrl}/reset-password/${resetToken}`;
 
+    const emailHtml = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2>Reset Your Password</h2>
+        <p>You requested a password reset for your Quizzz-Zone account.</p>
+        <p>Click the button below to set a new password. This link expires in 15 minutes.</p>
+        <a href="${resetUrl}" style="display: inline-block; padding: 12px 24px; background-color: #06b6d4; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold;">Reset Password</a>
+        <p style="margin-top: 16px; color: #666; font-size: 12px;">If you did not request this, please ignore this email.</p>
+      </div>
+    `;
+
+    // 1. Prefer Resend HTTP API (works on Render free tier where SMTP ports are blocked)
+    if (process.env.RESEND_API_KEY) {
+      const resendRes = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: process.env.EMAIL_FROM || "Quizzz-Zone <onboarding@resend.dev>",
+          to: [user.email],
+          subject: "Password Reset Request - Quizzz-Zone",
+          html: emailHtml,
+        }),
+      });
+
+      if (!resendRes.ok) {
+        const errData = await resendRes.json().catch(() => ({}));
+        throw new Error(errData.message || "Failed to send email via Resend");
+      }
+
+      return res.json({
+        message: "Password reset link has been sent to your email.",
+      });
+    }
+
     const smtpUser = process.env.EMAIL_USER || process.env.SMTP_USER || process.env.GMAIL_USER;
     const rawPass = process.env.EMAIL_PASS || process.env.SMTP_PASS || process.env.GMAIL_PASS;
     const smtpPass = rawPass ? rawPass.replace(/\s+/g, "") : "";
@@ -180,15 +216,7 @@ export const forgotPassword = async (req, res) => {
         from: process.env.EMAIL_FROM || `"Quizzz-Zone" <${smtpUser}>`,
         to: user.email,
         subject: "Password Reset Request - Quizzz-Zone",
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2>Reset Your Password</h2>
-            <p>You requested a password reset for your Quizzz-Zone account.</p>
-            <p>Click the button below to set a new password. This link expires in 15 minutes.</p>
-            <a href="${resetUrl}" style="display: inline-block; padding: 12px 24px; background-color: #06b6d4; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold;">Reset Password</a>
-            <p style="margin-top: 16px; color: #666; font-size: 12px;">If you did not request this, please ignore this email.</p>
-          </div>
-        `,
+        html: emailHtml,
       });
 
       return res.json({
