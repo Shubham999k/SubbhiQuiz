@@ -36,7 +36,7 @@ const ForgotPassword = () => {
     try {
       const data = await api.forgotPassword(email);
       setMessage(data.message);
-      setCooldown(120);
+      setCooldown(900);
       if (data.resetUrl) {
         setResetUrl(data.resetUrl);
       }
