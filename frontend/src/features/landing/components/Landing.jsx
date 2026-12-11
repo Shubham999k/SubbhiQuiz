@@ -418,27 +418,35 @@ const Landing = () => {
           })}
         </motion.div>
 
-        {/* Gradient Stats Bar */}
-        <div className="mt-8 rounded-2xl bg-gradient-to-r from-primary via-indigo-600 to-violet-600 text-white p-6 shadow-xl shadow-primary/20 grid grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Theme-Aware Stats Cards */}
+        <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { icon: FileText, value: "500+", label: "Quizzes" },
             { icon: Users, value: "10,000+", label: "Students" },
             { icon: Trophy, value: "25,000+", label: "Attempts" },
             { icon: BarChart3, value: "100+", label: "Topics" },
-          ].map((stat) => {
+          ].map((stat, idx) => {
             const Icon = stat.icon;
             return (
               <motion.div
                 key={stat.label}
-                whileHover={{ scale: 1.05 }}
-                className="flex items-center justify-center gap-3 cursor-default"
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{ duration: 0.35, delay: idx * 0.06 }}
+                whileHover={{ y: -4 }}
+                className="bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm hover:border-primary/40 transition-all flex items-center justify-between gap-4 cursor-default"
               >
-                <div className="p-2.5 rounded-xl bg-white/15">
-                  <Icon className="w-5 h-5" />
+                <div className="p-3 rounded-xl bg-primary/10 text-primary shrink-0">
+                  <Icon className="w-6 h-6" />
                 </div>
-                <div>
-                  <p className="text-xl font-extrabold leading-tight">{stat.value}</p>
-                  <p className="text-xs opacity-90">{stat.label}</p>
+                <div className="text-right">
+                  <p className="text-2xl font-extrabold text-base-content leading-tight">
+                    {stat.value}
+                  </p>
+                  <p className="text-xs font-medium text-base-content/60">
+                    {stat.label}
+                  </p>
                 </div>
               </motion.div>
             );
