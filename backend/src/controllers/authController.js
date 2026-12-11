@@ -157,6 +157,9 @@ export const forgotPassword = async (req, res) => {
             host: process.env.SMTP_HOST,
             port: Number(process.env.SMTP_PORT) || 587,
             secure: process.env.SMTP_SECURE === "true",
+            connectionTimeout: 10000,
+            greetingTimeout: 10000,
+            socketTimeout: 10000,
             auth: {
               user: smtpUser,
               pass: smtpPass,
@@ -164,6 +167,9 @@ export const forgotPassword = async (req, res) => {
           })
         : nodemailer.createTransport({
             service: "gmail",
+            connectionTimeout: 10000,
+            greetingTimeout: 10000,
+            socketTimeout: 10000,
             auth: {
               user: smtpUser,
               pass: smtpPass,
