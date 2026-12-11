@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import Loader from "../../../components/common/Loader";
+import Dropdown from "../../../components/ui/Dropdown";
 
 const QuizReview = () => {
   const [result, setResult] = useState(null);
@@ -67,10 +68,27 @@ const QuizReview = () => {
   const selectedStudent = result.participants?.find(p => p.roll === selectedStudentRoll);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="h-[calc(100vh-4rem)] overflow-hidden bg-base-200 p-3 sm:p-4 flex flex-col">
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="min-h-[calc(100vh-6rem)] lg:h-[calc(100vh-6rem)] lg:overflow-hidden bg-base-200 flex flex-col">
       <div className="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
-        {/* Left Sidebar: Participants */}
-        <div className="w-full lg:w-80 flex flex-col gap-4">
+        {/* Mobile/Tablet: Student Selector Dropdown */}
+        {result.participants?.length > 0 && (
+          <div className="lg:hidden shrink-0 flex items-center gap-3 px-1">
+            <Users className="w-5 h-5 text-primary shrink-0" />
+            <Dropdown
+              value={selectedStudentRoll || ""}
+              onChange={(val) => setSelectedStudentRoll(val)}
+              placeholder="Select student"
+              options={result.participants.map((p, idx) => ({
+                value: p.roll,
+                label: `#${idx + 1} ${p.name} (${p.score} pts)`,
+              }))}
+              className="flex-1 rounded-sm"
+            />
+          </div>
+        )}
+
+        {/* Left Sidebar: Participants (Desktop) */}
+        <div className="hidden lg:flex w-full lg:w-80 flex-col gap-4 min-h-0 h-full">
           <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 overflow-hidden flex flex-col h-full">
             <div className="p-4 bg-base-200 border-b border-base-300 flex justify-between items-center">
               <h3 className="font-bold text-base-content flex items-center gap-2">
@@ -130,14 +148,18 @@ const QuizReview = () => {
               const getStudentAnswer = (answers, q, idx) =>
                 answers?.[q.id] ?? answers?.[q._id] ?? answers?.[String(idx)];
 
-              const hasSavedAnswers =
+              const effectiveAnswers =
                 selectedStudent.answers &&
-                Object.keys(selectedStudent.answers).length > 0;
+                Object.keys(selectedStudent.answers).length > 0
+                  ? selectedStudent.answers
+                  : result.answers || {};
+
+              const hasSavedAnswers = Object.keys(effectiveAnswers).length > 0;
 
               const actualCorrectCount = hasSavedAnswers
                 ? result.questions.filter(
                     (q, idx) =>
-                      getStudentAnswer(selectedStudent.answers, q, idx) ===
+                      getStudentAnswer(effectiveAnswers, q, idx) ===
                       q.correctAnswer,
                   ).length
                 : (selectedStudent.correctCount ?? 0);
@@ -147,13 +169,13 @@ const QuizReview = () => {
               );
               
               return (
-              <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-6 flex flex-col h-full">
-                <div className="border-b border-base-300 pb-6 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0">
+              <div className="lg:bg-base-100 lg:rounded-xl lg:shadow-sm lg:border lg:border-base-300 p-1 sm:p-2 lg:p-6 flex flex-col lg:h-full">
+                <div className="border-b border-base-300 pb-4 mb-4 sm:pb-6 sm:mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 shrink-0">
                   <div>
-                    <h2 className="text-2xl font-bold text-base-content">{selectedStudent.name}'s Answers</h2>
-                    <p className="text-base-content/70">Roll: {selectedStudent.roll} • Rank: #{selectedStudent.rank}</p>
+                    <h2 className="text-lg sm:text-2xl font-bold text-base-content">{selectedStudent.name}'s Answers</h2>
+                    <p className="text-xs sm:text-sm text-base-content/70">Roll: {selectedStudent.roll} • Rank: #{selectedStudent.rank}</p>
                   </div>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3 w-full md:w-auto">
                     <div className="bg-success/10 p-3 rounded-lg border border-success/20 text-center min-w-[80px]">
                       <p className="text-[10px] font-bold text-success uppercase">Correct</p>
                       <p className="text-xl font-black text-success">{actualCorrectCount}</p>
@@ -175,7 +197,7 @@ const QuizReview = () => {
 
               <div className="space-y-4 overflow-y-auto flex-1 pr-2">
                 {result.questions.map((q, idx) => {
-                  const userAnswer = getStudentAnswer(selectedStudent.answers, q, idx);
+                  const userAnswer = getStudentAnswer(effectiveAnswers, q, idx);
                   const isCorrect = userAnswer === q.correctAnswer;
                   const isUnanswered = !userAnswer;
 
@@ -277,6 +299,14 @@ const QuizReview = () => {
                           );
                         })}
                       </div>
+                      {q.explanation && (
+                        <div className="px-4 pb-4">
+                          <p className="text-xs text-base-content/70 bg-base-200/70 rounded-lg p-3 border border-base-300">
+                            <span className="font-bold text-base-content">Explanation: </span>
+                            {q.explanation}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   );
                 })}

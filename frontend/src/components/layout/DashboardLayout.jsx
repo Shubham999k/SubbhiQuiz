@@ -200,8 +200,11 @@ const DashboardLayout = () => {
               {navigation.map((item) => {
                 const isActive =
                   location.pathname.startsWith(item.href) ||
+                  (item.name === "History" &&
+                    location.pathname.endsWith("/review")) ||
                   (item.name === "Categories" &&
-                    location.pathname.startsWith("/quiz"));
+                    location.pathname.startsWith("/quiz") &&
+                    !location.pathname.endsWith("/review"));
                 return (
                   <Link
                     key={item.name}

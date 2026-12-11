@@ -140,12 +140,23 @@ const QuizActive = () => {
   };
 
   if (summaryData) {
-    const total = summaryData.totalQuestions ?? questions?.length ?? 0;
-    const correct =
-      summaryData.correctCount ??
-      Math.round(((summaryData.score || 0) / 100) * total);
+    const qs = summaryData.questions || questions || [];
+    const activeAnswers = summaryData.answers || answers || {};
+    const total = qs.length || summaryData.totalQuestions || 0;
+    const correct = qs.reduce((acc, q, idx) => {
+      const qKey = q.id || q._id || String(idx);
+      const chosen = activeAnswers?.[qKey] ?? activeAnswers?.[q.id] ?? activeAnswers?.[q._id] ?? activeAnswers?.[String(idx)];
+      const correctOptText =
+        typeof q.correctAnswer === "number" && q.options?.[q.correctAnswer]
+          ? q.options[q.correctAnswer]
+          : q.correctAnswer;
+      const isCorrect =
+        chosen !== undefined &&
+        (chosen === q.correctAnswer || chosen === correctOptText);
+      return acc + (isCorrect ? 1 : 0);
+    }, 0);
     const incorrect = Math.max(0, total - correct);
-    const scorePct = summaryData.score ?? (total > 0 ? Math.round((correct / total) * 100) : 0);
+    const scorePct = total > 0 ? Math.round((correct / total) * 100) : 0;
 
     return createPortal(
       <div
@@ -420,11 +431,15 @@ const QuizActive = () => {
 
             <div className="space-y-3">
               {currentQuestion.options.map((option, idx) => {
-                const isSelected = answers[currentQuestion.id] === option;
+                const qKey =
+                  currentQuestion.id ||
+                  currentQuestion._id ||
+                  String(currentQuestionIndex);
+                const isSelected = answers[qKey] === option;
                 return (
                   <button
                     key={idx}
-                    onClick={() => setAnswer(currentQuestion.id, option)}
+                    onClick={() => setAnswer(qKey, option)}
                     className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
                       isSelected
                         ? "border-primary bg-primary/10"
@@ -496,26 +511,28 @@ const QuizActive = () => {
 
             <div className="grid grid-cols-5 gap-2 mb-6">
               {questions.map((q, idx) => {
-                const isAnswered = !!answers[q.id];
+                const ansVal = answers?.[q.id] ?? answers?.[q._id] ?? answers?.[String(idx)];
+                const isAnswered = ansVal !== undefined && ansVal !== null && ansVal !== "";
                 const isCurrent = idx === currentQuestionIndex;
 
                 let btnClass =
-                  "w-10 h-10 rounded-md flex items-center justify-center text-sm font-medium transition-colors border ";
+                  "w-10 h-10 rounded-md flex items-center justify-center text-sm font-bold transition-all border cursor-pointer ";
 
                 if (isCurrent) {
-                  btnClass +=
-                    "border-primary bg-primary/20 text-primary ring-2 ring-indigo-300 ring-offset-1";
+                  btnClass += isAnswered
+                    ? "border-primary bg-primary text-primary-content ring-2 ring-primary ring-offset-1"
+                    : "border-primary bg-primary/15 text-primary ring-2 ring-primary/50 ring-offset-1";
                 } else if (isAnswered) {
                   btnClass +=
-                    "border-primary bg-primary text-white hover:opacity-80";
+                    "border-primary bg-primary text-primary-content shadow-sm hover:opacity-90";
                 } else {
                   btnClass +=
-                    "border-base-300 bg-base-100 text-base-content/70 hover:bg-base-200";
+                    "border-base-300 bg-base-100 text-base-content/60 hover:bg-base-200";
                 }
 
                 return (
                   <button
-                    key={q.id}
+                    key={q.id || q._id || idx}
                     onClick={() => jumpToQuestion(idx)}
                     className={btnClass}
                   >
