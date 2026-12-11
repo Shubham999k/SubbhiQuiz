@@ -115,12 +115,12 @@ const PublicLayout = () => {
         <Outlet />
       </main>
 
-      <footer className="bg-white dark:bg-[#121212] border-t border-gray-200 dark:border-gray-800 py-8 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="text-center md:text-left text-gray-600 dark:text-gray-400 text-sm font-medium">
+      <footer className="bg-white dark:bg-[#121212] border-t border-gray-200 dark:border-gray-800 py-2 mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-2">
+          <div className="text-center md:text-left text-gray-600 dark:text-gray-400 text-xs font-medium">
             Same Experience. On Every Screen.
           </div>
-          <div className="flex items-center space-x-3 text-gray-500 dark:text-gray-500 text-sm">
+          <div className="flex items-center space-x-2.5 text-gray-500 dark:text-gray-500 text-xs">
             <span className="font-semibold text-gray-600 dark:text-gray-400">Quizzz-Zone</span>
             <span>|</span>
             <span>Learn</span>

@@ -91,7 +91,7 @@ const ClassroomTeacher = () => {
       }
       return savedSession.timeRemaining;
     }
-    return (currentQuiz?.isCustom ? currentQuiz.timeLimit : 60);
+    return currentQuiz?.timeLimit || 60;
   });
   const [isTimerPaused, setIsTimerPaused] = useState(() => {
     return savedSession?.isTimerPaused ?? true;
@@ -438,8 +438,10 @@ const ClassroomTeacher = () => {
     setSelectedOption(null);
     setIsAnswerRevealed(false);
     setStudentAnswers({});
-    setTimeRemaining(currentQuiz?.isCustom ? currentQuiz.timeLimit : 60);
-    setIsTimerPaused(true);
+    if (currentQuiz?.timerType !== "overall") {
+      setTimeRemaining(currentQuiz?.timeLimit || 60);
+      setIsTimerPaused(true);
+    }
   }, [currentQuiz]);
 
   const handleNext = useCallback(() => {
@@ -1326,7 +1328,7 @@ const ClassroomTeacher = () => {
                   <button
                     onClick={() => {
                       if (timeRemaining <= 0) {
-                        setTimeRemaining(currentQuiz?.isCustom ? currentQuiz.timeLimit : 60);
+                        setTimeRemaining(currentQuiz?.timeLimit || 60);
                       }
                       setIsTimerPaused(!isTimerPaused);
                     }}
