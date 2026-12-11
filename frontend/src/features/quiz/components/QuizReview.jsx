@@ -67,7 +67,7 @@ const QuizReview = () => {
   const selectedStudent = result.participants?.find(p => p.roll === selectedStudentRoll);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="h-[calc(100vh-4rem)] overflow-hidden bg-base-200 p-4 flex flex-col">
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="h-[calc(100vh-4rem)] overflow-hidden bg-base-200 p-3 sm:p-4 flex flex-col">
       <div className="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
         {/* Left Sidebar: Participants */}
         <div className="w-full lg:w-80 flex flex-col gap-4">

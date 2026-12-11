@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useQuiz } from "../../../app/providers/QuizContext";
 import {
@@ -28,21 +29,44 @@ const QuizActive = () => {
 
   const navigate = useNavigate();
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [summaryData, setSummaryData] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const buildFallbackSummary = React.useCallback(() => {
+    const total = questions?.length || 0;
+    let correct = 0;
+    (questions || []).forEach((q) => {
+      if (answers?.[q.id] === q.correctAnswer) correct += 1;
+    });
+    const score = total > 0 ? Math.round((correct / total) * 100) : 0;
+    return {
+      score,
+      correctCount: correct,
+      incorrectCount: total - correct,
+      totalQuestions: total,
+      category: currentQuiz?.category || "Quiz",
+    };
+  }, [questions, answers, currentQuiz]);
+
   const handleAutoSubmit = React.useCallback(async () => {
+    const snapshotQuestions = [...(questions || [])];
+    const snapshotAnswers = { ...(answers || {}) };
     setIsSubmitting(true);
     try {
       const result = await submitQuiz();
-      if (result?.quizId) {
-        navigate(`/quiz/${result.quizId}/result`);
-      } else {
-        navigate("/history");
-      }
+      setSummaryData({
+        ...(result || buildFallbackSummary()),
+        questions: snapshotQuestions,
+        answers: snapshotAnswers,
+      });
     } catch {
-      navigate("/history");
+      setSummaryData({
+        ...buildFallbackSummary(),
+        questions: snapshotQuestions,
+        answers: snapshotAnswers,
+      });
     }
-  }, [submitQuiz, navigate]);
+  }, [submitQuiz, buildFallbackSummary, questions, answers]);
 
   // Timer Effect
   useEffect(() => {
@@ -87,16 +111,23 @@ const QuizActive = () => {
   }, [isQuizActive, navigate, isSubmitting, showConfirmModal]);
 
   const handleManualSubmit = async () => {
+    const snapshotQuestions = [...(questions || [])];
+    const snapshotAnswers = { ...(answers || {}) };
+    setShowConfirmModal(false);
     setIsSubmitting(true);
     try {
       const result = await submitQuiz();
-      if (result?.quizId) {
-        navigate(`/quiz/${result.quizId}/result`);
-      } else {
-        navigate("/history");
-      }
+      setSummaryData({
+        ...(result || buildFallbackSummary()),
+        questions: snapshotQuestions,
+        answers: snapshotAnswers,
+      });
     } catch {
-      navigate("/history");
+      setSummaryData({
+        ...buildFallbackSummary(),
+        questions: snapshotQuestions,
+        answers: snapshotAnswers,
+      });
     }
   };
 
@@ -107,6 +138,143 @@ const QuizActive = () => {
     const s = (seconds % 60).toString().padStart(2, "0");
     return `${m}:${s}`;
   };
+
+  if (summaryData) {
+    const total = summaryData.totalQuestions ?? questions?.length ?? 0;
+    const correct =
+      summaryData.correctCount ??
+      Math.round(((summaryData.score || 0) / 100) * total);
+    const incorrect = Math.max(0, total - correct);
+    const scorePct = summaryData.score ?? (total > 0 ? Math.round((correct / total) * 100) : 0);
+
+    return createPortal(
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="relative z-10 w-full max-w-5xl max-h-[90vh] bg-base-100 border border-base-300 rounded-2xl shadow-2xl p-6 flex flex-col gap-5 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-300 pb-4 shrink-0">
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary mb-1.5 capitalize">
+                {summaryData.category || currentQuiz?.category || "Quiz"} Summary
+              </span>
+              <h3 className="text-2xl font-extrabold text-base-content">
+                Your Performance
+              </h3>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <div className="bg-success/10 border border-success/20 rounded-xl px-3.5 py-2 text-center">
+                <p className="text-[10px] font-bold uppercase text-success">Correct</p>
+                <p className="text-lg font-black text-success">{correct}</p>
+              </div>
+              <div className="bg-error/10 border border-error/20 rounded-xl px-3.5 py-2 text-center">
+                <p className="text-[10px] font-bold uppercase text-error">Incorrect</p>
+                <p className="text-lg font-black text-error">{incorrect}</p>
+              </div>
+              <div className="bg-base-200 border border-base-300 rounded-xl px-3.5 py-2 text-center">
+                <p className="text-[10px] font-bold uppercase text-base-content/70">Total</p>
+                <p className="text-lg font-black text-base-content">{total}</p>
+              </div>
+              <div className="bg-primary/10 border border-primary/20 rounded-xl px-3.5 py-2 text-center">
+                <p className="text-[10px] font-bold uppercase text-primary">Score</p>
+                <p className="text-lg font-black text-primary">{scorePct}%</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto space-y-4 pr-1">
+            {(summaryData.questions || questions || []).map((q, idx) => {
+              const activeAnswers = summaryData.answers || answers || {};
+              const chosen = activeAnswers?.[q.id] ?? activeAnswers?.[q._id] ?? activeAnswers?.[String(idx)];
+              const correctOptText =
+                typeof q.correctAnswer === "number" && q.options?.[q.correctAnswer]
+                  ? q.options[q.correctAnswer]
+                  : q.correctAnswer;
+              const isCorrect = chosen !== undefined && (chosen === q.correctAnswer || chosen === correctOptText);
+
+              return (
+                <div
+                  key={q.id || q._id || idx}
+                  className={`p-4 sm:p-5 rounded-xl border ${
+                    isCorrect
+                      ? "bg-success/5 border-success/30"
+                      : "bg-error/5 border-error/30"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <p className="font-bold text-sm sm:text-base text-base-content">
+                      {idx + 1}. {q.question || q.text}
+                    </p>
+                    <span
+                      className={`text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${
+                        isCorrect
+                          ? "bg-success/15 text-success"
+                          : chosen === undefined
+                            ? "bg-warning/15 text-warning"
+                            : "bg-error/15 text-error"
+                      }`}
+                    >
+                      {isCorrect ? "Correct" : chosen === undefined ? "Unanswered" : "Incorrect"}
+                    </span>
+                  </div>
+
+                  {q.options && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+                      {q.options.map((opt, oIdx) => {
+                        const isThisCorrect = opt === correctOptText || oIdx === q.correctAnswer;
+                        const isThisChosen = chosen === opt || chosen === oIdx;
+                        let optClass = "bg-base-200/60 border-base-300 text-base-content/80";
+                        if (isThisCorrect) {
+                          optClass = "bg-success/15 border-success text-success font-semibold";
+                        } else if (isThisChosen && !isThisCorrect) {
+                          optClass = "bg-error/15 border-error text-error font-semibold";
+                        }
+                        return (
+                          <div
+                            key={oIdx}
+                            className={`px-3 py-2 rounded-lg border text-xs sm:text-sm flex items-center gap-2 ${optClass}`}
+                          >
+                            <span className="font-bold">{String.fromCharCode(65 + oIdx)}.</span>
+                            <span>{opt}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {q.explanation && (
+                    <p className="text-xs text-base-content/70 bg-base-200/70 rounded-lg p-3 border border-base-300">
+                      <span className="font-bold text-base-content">Explanation: </span>
+                      {q.explanation}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex gap-3 pt-2 border-t border-base-300 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate("/categories")}
+              className="flex-1 py-2.5 px-4 rounded-xl border border-base-300 bg-base-200 text-sm font-bold text-base-content hover:bg-base-300 transition-colors cursor-pointer"
+            >
+              Back to Categories
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/history")}
+              className="flex-1 py-2.5 px-4 rounded-xl bg-primary text-sm font-bold text-primary-content hover:brightness-95 transition-all cursor-pointer"
+            >
+              View History
+            </button>
+          </div>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
 
   if (isSubmitting) {
     return (
@@ -383,16 +551,17 @@ const QuizActive = () => {
       </div>
 
       {/* Confirmation Modal */}
-      {showConfirmModal && (
-        <div
-          className="fixed inset-0 z-50 overflow-y-auto"
+      {showConfirmModal &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 overflow-y-auto"
           aria-labelledby="modal-title"
           role="dialog"
           aria-modal="true"
         >
           <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div
-              className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
               aria-hidden="true"
               onClick={() => setShowConfirmModal(false)}
             ></div>
@@ -402,7 +571,7 @@ const QuizActive = () => {
             >
               &#8203;
             </span>
-            <div className="inline-block align-bottom bg-base-100 rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
+            <div className="relative z-10 inline-block align-bottom bg-base-100 rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
               <div className="sm:flex sm:items-start">
                 <div
                   className={`mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full sm:mx-0 sm:h-10 sm:w-10 ${answeredCount < questions.length ? "bg-amber-100" : "bg-primary/20"}`}
@@ -454,6 +623,7 @@ const QuizActive = () => {
             </div>
           </div>
         </div>
+        , document.body
       )}
       </div>
     </div>
