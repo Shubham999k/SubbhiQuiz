@@ -67,30 +67,11 @@ const QuizReview = () => {
   const selectedStudent = result.participants?.find(p => p.roll === selectedStudentRoll);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="min-h-screen bg-base-200 p-4 flex flex-col">
-      {/* Header */}
-      <div className="bg-indigo-900 text-white p-4 rounded-xl shadow-lg flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
-        <div>
-          <h1 className="text-2xl font-bold flex flex-wrap items-center gap-2">
-            Admin Review <span className="bg-indigo-700 text-xs px-2 py-1 rounded tracking-wider">CLASSROOM</span>
-          </h1>
-          <p className="text-primary-content text-sm mt-1 capitalize">
-            {result.category} • {result.totalQuestions} Questions • {new Date(result.date).toLocaleDateString()}
-          </p>
-        </div>
-        <Link
-          to="/dashboard"
-          className="flex items-center text-sm font-bold text-indigo-900 bg-base-100 hover:bg-base-200 transition-colors px-4 py-2 rounded-lg shadow-sm"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to History
-        </Link>
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-4 flex-grow">
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="h-[calc(100vh-4rem)] overflow-hidden bg-base-200 p-4 flex flex-col">
+      <div className="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
         {/* Left Sidebar: Participants */}
         <div className="w-full lg:w-80 flex flex-col gap-4">
-          <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 overflow-hidden flex flex-col h-[calc(100vh-11rem)] min-h-[520px]">
+          <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 overflow-hidden flex flex-col h-full">
             <div className="p-4 bg-base-200 border-b border-base-300 flex justify-between items-center">
               <h3 className="font-bold text-base-content flex items-center gap-2">
                 <Users size={18} /> Participants
@@ -143,7 +124,7 @@ const QuizReview = () => {
         </div>
 
         {/* Right Main Content: Student Review */}
-        <div className="flex-1 flex flex-col gap-4">
+        <div className="flex-1 flex flex-col gap-4 min-h-0 h-full">
           {selectedStudent ? (
             (() => {
               const getStudentAnswer = (answers, q, idx) =>
@@ -166,7 +147,7 @@ const QuizReview = () => {
               );
               
               return (
-              <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-6 flex flex-col h-[calc(100vh-11rem)] min-h-[520px]">
+              <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-6 flex flex-col h-full">
                 <div className="border-b border-base-300 pb-6 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0">
                   <div>
                     <h2 className="text-2xl font-bold text-base-content">{selectedStudent.name}'s Answers</h2>

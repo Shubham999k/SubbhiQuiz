@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "../../../services/api";
-import { Activity, Download, Trash2, Calendar, FileText, CheckCircle, Clock, Trash, AlertCircle, Undo2, Eye, Info } from "lucide-react";
+import { Activity, Download, Trash2, Calendar, FileText, CheckCircle, Clock, Trash, AlertCircle, Undo2, Eye, Info, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import Loader from "../../../components/common/Loader";
 import Dropdown from "../../../components/ui/Dropdown";
@@ -370,7 +370,7 @@ const ActivityLog = () => {
                   className={`flex-1 px-4 py-3 text-white rounded-xl font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 
                     ${actionModalData.type === 'restore' ? 'bg-info hover:bg-blue-600' : 'bg-error hover:bg-red-600'}`}
                 >
-                  {isProcessing ? <Loader className="w-5 h-5 animate-spin" /> : (
+                  {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : (
                     actionModalData.type === 'restore' ? <Undo2 size={18} /> : <Trash2 size={18} />
                   )}
                   Confirm

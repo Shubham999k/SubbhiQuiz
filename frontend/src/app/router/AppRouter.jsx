@@ -78,50 +78,15 @@ const AnimatedRoutes = () => {
           <Route path="/dashboard" element={<AnimatedPage><Dashboard /></AnimatedPage>} />
           <Route path="/categories" element={<AnimatedPage><Categories /></AnimatedPage>} />
           <Route path="/quiz/setup" element={<AnimatedPage><QuizSetup /></AnimatedPage>} />
+          <Route path="/quiz/:quizId" element={<AnimatedPage><QuizActive /></AnimatedPage>} />
+          <Route path="/quiz/:quizId/result" element={<AnimatedPage><QuizResult /></AnimatedPage>} />
           <Route path="/history" element={<AnimatedPage><History /></AnimatedPage>} />
+          <Route path="/quiz/:quizId/review" element={<AnimatedPage><QuizReview /></AnimatedPage>} />
           <Route path="/activity" element={<AnimatedPage><ActivityLog /></AnimatedPage>} />
           <Route path="/leaderboard" element={<AnimatedPage><Leaderboard /></AnimatedPage>} />
           <Route path="/profile" element={<AnimatedPage><Profile /></AnimatedPage>} />
           <Route path="/classroom/teacher/:quizId" element={<AnimatedPage><ClassroomTeacher /></AnimatedPage>} />
         </Route>
-
-        {/* Protected Quiz Routes (No Sidebar, Full Screen) */}
-        <Route
-          path="/quiz/:quizId"
-          element={
-            <Suspense fallback={<Loader fullScreen={true} message="Loading..." />}>
-              <ProtectedRoute>
-                <AnimatedPage className="min-h-screen bg-base-200">
-                  <QuizActive />
-                </AnimatedPage>
-              </ProtectedRoute>
-            </Suspense>
-          }
-        />
-        <Route
-          path="/quiz/:quizId/result"
-          element={
-            <Suspense fallback={<Loader fullScreen={true} message="Loading..." />}>
-              <ProtectedRoute>
-                <AnimatedPage className="min-h-screen bg-base-200">
-                  <QuizResult />
-                </AnimatedPage>
-              </ProtectedRoute>
-            </Suspense>
-          }
-        />
-        <Route
-          path="/quiz/:quizId/review"
-          element={
-            <Suspense fallback={<Loader fullScreen={true} message="Loading..." />}>
-              <ProtectedRoute>
-                <AnimatedPage className="min-h-screen bg-base-200">
-                  <QuizReview />
-                </AnimatedPage>
-              </ProtectedRoute>
-            </Suspense>
-          }
-        />
 
         {/* Classroom Routes */}
         <Route

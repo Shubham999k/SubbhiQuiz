@@ -32,8 +32,16 @@ const QuizActive = () => {
 
   const handleAutoSubmit = React.useCallback(async () => {
     setIsSubmitting(true);
-    const result = await submitQuiz();
-    navigate(`/quiz/${result.quizId}/result`);
+    try {
+      const result = await submitQuiz();
+      if (result?.quizId) {
+        navigate(`/quiz/${result.quizId}/result`);
+      } else {
+        navigate("/history");
+      }
+    } catch {
+      navigate("/history");
+    }
   }, [submitQuiz, navigate]);
 
   // Timer Effect
@@ -80,8 +88,16 @@ const QuizActive = () => {
 
   const handleManualSubmit = async () => {
     setIsSubmitting(true);
-    const result = await submitQuiz();
-    navigate(`/quiz/${result.quizId}/result`);
+    try {
+      const result = await submitQuiz();
+      if (result?.quizId) {
+        navigate(`/quiz/${result.quizId}/result`);
+      } else {
+        navigate("/history");
+      }
+    } catch {
+      navigate("/history");
+    }
   };
 
   const formatTime = (seconds) => {
@@ -91,6 +107,14 @@ const QuizActive = () => {
     const s = (seconds % 60).toString().padStart(2, "0");
     return `${m}:${s}`;
   };
+
+  if (isSubmitting) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-12 text-base-content/70 font-semibold">
+        Submitting Quiz...
+      </div>
+    );
+  }
 
   if (!questions || questions.length === 0 || !currentQuiz) {
     return null;
@@ -151,9 +175,9 @@ const QuizActive = () => {
         }
       `}</style>
 
-      <div className="max-w-4xl mx-auto px-4 py-8 h-full flex flex-col" style={{ position: "relative", zIndex: 1 }}>
+      <div className="w-full px-4 sm:px-6 py-4 flex flex-col" style={{ position: "relative", zIndex: 1 }}>
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between bg-base-100 p-4 rounded-xl shadow-sm border border-base-300 mb-6 gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between bg-base-100 p-4 rounded-xl shadow-sm border border-base-300 mb-4 gap-3">
         <div>
           <h2 className="text-xl font-bold text-base-content capitalize">
             {currentQuiz.category} Quiz
@@ -211,7 +235,7 @@ const QuizActive = () => {
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-gray-200 rounded-full h-2 mb-8">
+      <div className="w-full bg-base-300 rounded-full h-2 mb-5">
         <div
           className="bg-primary h-2 rounded-full transition-all duration-300"
           style={{ width: `${progress}%` }}

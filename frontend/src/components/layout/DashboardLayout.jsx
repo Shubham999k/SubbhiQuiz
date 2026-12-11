@@ -106,7 +106,25 @@ const DashboardLayout = () => {
     setShowNotifications(false);
   };
 
+  useEffect(() => {
+    if (location.pathname.endsWith("/review")) {
+      setSidebarCollapsed(true);
+    }
+  }, [location.pathname]);
+
   const generateBreadcrumbs = () => {
+    if (location.pathname.endsWith("/review")) {
+      return [
+        { name: "History", href: "/history" },
+        { name: "Review", href: location.pathname },
+      ];
+    }
+    if (location.pathname.startsWith("/classroom/teacher")) {
+      return [
+        { name: "Categories", href: "/categories" },
+        { name: "Teacher Mode", href: location.pathname },
+      ];
+    }
     const paths = location.pathname.split('/').filter(Boolean);
     const breadcrumbs = [];
     let currentPath = '';

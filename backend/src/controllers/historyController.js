@@ -86,7 +86,13 @@ export const clearHistory = async (req, res) => {
       matchFilter.date = { $gte: date };
     }
 
-    await QuizResult.deleteMany(matchFilter);
+    const deleted = await QuizResult.deleteMany(matchFilter);
+    await logActivity(
+      req.user._id,
+      `Cleared quiz history (${filter})`,
+      "HISTORY_CLEARED",
+      `Deleted ${deleted.deletedCount} quiz attempt(s)`,
+    );
     res.json({ message: "History cleared successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });
