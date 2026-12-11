@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Loader2, ArrowLeft, MailCheck } from "lucide-react";
 import { api } from "../../../services/api";
@@ -9,9 +9,25 @@ const ForgotPassword = () => {
   const [message, setMessage] = useState("");
   const [resetUrl, setResetUrl] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setInterval(() => {
+      setCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
+
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (cooldown > 0) return;
     setError("");
     setMessage("");
     setResetUrl("");
@@ -20,6 +36,7 @@ const ForgotPassword = () => {
     try {
       const data = await api.forgotPassword(email);
       setMessage(data.message);
+      setCooldown(120);
       if (data.resetUrl) {
         setResetUrl(data.resetUrl);
       }
@@ -95,11 +112,13 @@ const ForgotPassword = () => {
             <div>
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || cooldown > 0}
                 className="flex w-full justify-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-70"
               >
                 {isLoading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
+                ) : cooldown > 0 ? (
+                  `Resend in ${formatTime(cooldown)}`
                 ) : (
                   "Send reset link"
                 )}
