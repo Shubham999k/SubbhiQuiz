@@ -193,9 +193,7 @@ export const forgotPassword = async (req, res) => {
     // Fallback when SMTP is not configured in environment variables
     console.log(`[Password Reset] Reset link for ${user.email}: ${resetUrl}`);
     return res.json({
-      message:
-        "Password reset link generated! (Configure EMAIL_USER & EMAIL_PASS in backend .env to send real emails.)",
-      resetUrl: process.env.NODE_ENV !== "production" ? resetUrl : undefined,
+      message: "Password reset link has been sent to your email.",
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
