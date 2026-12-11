@@ -211,23 +211,13 @@ const Landing = () => {
         className="fixed top-0 left-0 right-0 h-1 bg-primary origin-left z-50"
       />
       {/* Hero Section — QR Based Quiz Platform */}
-      <section className="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-10 pb-12">
+      <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-8 sm:pt-8 sm:pb-10">
         <div className="pointer-events-none absolute -top-24 right-0 w-96 h-96 bg-primary/15 rounded-full blur-3xl" />
         <div className="pointer-events-none absolute top-32 -left-24 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl" />
 
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left Content */}
           <div className="lg:col-span-6 text-center lg:text-left">
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={0}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-base-100 border border-base-300 shadow-sm text-xs font-bold mb-6"
-            >
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>Smart Quiz Platform</span>
-            </motion.div>
 
             <motion.h1
               variants={fadeUp}
@@ -314,7 +304,7 @@ const Landing = () => {
             className="lg:col-span-6 relative flex items-center justify-center"
           >
             <div className="pointer-events-none absolute -inset-4 bg-gradient-to-tr from-primary/25 via-indigo-500/15 to-transparent rounded-[2rem] blur-2xl" />
-            <div className="relative w-full max-w-lg aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-primary/20 ring-1 ring-primary/10 bg-base-200">
+            <div className="relative w-full lg:max-w-lg aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-primary/20 ring-1 ring-primary/10 bg-base-200">
               <video
                 autoPlay
                 loop
@@ -419,7 +409,7 @@ const Landing = () => {
         </motion.div>
 
         {/* Theme-Aware Stats Cards */}
-        <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {[
             { icon: FileText, value: "500+", label: "Quizzes" },
             { icon: Users, value: "10,000+", label: "Students" },
@@ -435,16 +425,16 @@ const Landing = () => {
                 viewport={{ once: false, amount: 0.2 }}
                 transition={{ duration: 0.35, delay: idx * 0.06 }}
                 whileHover={{ y: -4 }}
-                className="bg-base-100 border border-base-300 rounded-2xl p-5 shadow-sm hover:border-primary/40 transition-all flex items-center justify-between gap-4 cursor-default"
+                className="bg-base-100 border border-base-300 rounded-2xl p-3 sm:p-5 shadow-sm hover:border-primary/40 transition-all flex items-center justify-between gap-2 sm:gap-4 cursor-default"
               >
-                <div className="p-3 rounded-xl bg-primary/10 text-primary shrink-0">
-                  <Icon className="w-6 h-6" />
+                <div className="p-2 sm:p-3 rounded-xl bg-primary/10 text-primary shrink-0">
+                  <Icon className="w-4 h-4 sm:w-6 sm:h-6" />
                 </div>
-                <div className="text-right">
-                  <p className="text-2xl font-extrabold text-base-content leading-tight">
+                <div className="text-right min-w-0">
+                  <p className="text-base sm:text-2xl font-extrabold text-base-content leading-tight truncate">
                     {stat.value}
                   </p>
-                  <p className="text-xs font-medium text-base-content/60">
+                  <p className="text-[11px] sm:text-xs font-medium text-base-content/60 truncate">
                     {stat.label}
                   </p>
                 </div>
@@ -455,8 +445,8 @@ const Landing = () => {
       </section>
 
       {/* Interactive Feature Tabs Section */}
-      <section className="bg-base-200/70 border-y border-base-300 py-20">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      <section className="bg-base-200/70 border-y border-base-300 py-10 sm:py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -473,8 +463,51 @@ const Landing = () => {
             </p>
           </motion.div>
 
-          {/* Animated Tab Bar */}
-          <div className="flex flex-wrap justify-center gap-2 mb-10">
+          {/* Mobile: Horizontal Swipeable Cards */}
+          <div className="md:hidden flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 -mx-2 px-2">
+            {featureTabs.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <div
+                  key={tab.id}
+                  className="snap-center shrink-0 w-[85vw] max-w-sm bg-base-100 rounded-2xl border border-base-300 shadow-md p-6 flex flex-col justify-between gap-5"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary">
+                        {tab.badge}
+                      </span>
+                      <Icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <h3 className="text-xl font-extrabold">{tab.title}</h3>
+                    <p className="text-sm text-base-content/70 leading-relaxed">
+                      {tab.description}
+                    </p>
+                    <ul className="space-y-2 pt-1">
+                      {tab.highlights.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-center gap-2.5 text-xs font-medium"
+                        >
+                          <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <Link
+                    to="/register"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-content hover:brightness-95 transition-all"
+                  >
+                    Try {tab.label} Now <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop: Animated Tab Bar */}
+          <div className="hidden md:flex flex-wrap justify-center gap-2 mb-10">
             <div className="inline-flex flex-wrap justify-center gap-1.5 p-1.5 rounded-2xl bg-base-100 border border-base-300 shadow-sm">
               {featureTabs.map((tab) => {
                 const Icon = tab.icon;
@@ -506,7 +539,8 @@ const Landing = () => {
             </div>
           </div>
 
-          {/* Tab Content with Smooth Transition */}
+          {/* Desktop: Tab Content with Smooth Transition */}
+          <div className="hidden md:block">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentTab.id}
@@ -565,11 +599,12 @@ const Landing = () => {
               </div>
             </motion.div>
           </AnimatePresence>
+          </div>
         </div>
       </section>
 
       {/* Popular Categories */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
           <div>
             <h2 className="text-3xl font-extrabold">Popular Categories</h2>
@@ -625,8 +660,8 @@ const Landing = () => {
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="bg-base-200/70 border-t border-base-300 py-20">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      <section id="how-it-works" className="bg-base-200/70 border-t border-base-300 py-10 sm:py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
           <div className="text-center max-w-xl mx-auto mb-12">
             <h2 className="text-3xl font-extrabold mb-3">How It Works</h2>
             <p className="text-base-content/70">
@@ -664,7 +699,7 @@ const Landing = () => {
       </section>
 
       {/* Achievements & Badges Showcase */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -740,7 +775,7 @@ const Landing = () => {
       </section>
 
       {/* About Section */}
-      <section id="about" className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-20">
+      <section id="about" className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
