@@ -208,7 +208,7 @@ const Landing = () => {
       {/* Smooth Scroll Progress Indicator */}
       <motion.div
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-indigo-500 to-violet-500 origin-left z-50"
+        className="fixed top-0 left-0 right-0 h-1 bg-primary origin-left z-50"
       />
       {/* Hero Section — QR Based Quiz Platform */}
       <section className="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-10 pb-12">
