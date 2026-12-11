@@ -253,7 +253,7 @@ const DashboardLayout = () => {
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden w-full">
         {/* Top Navbar */}
-        <header className="bg-transparent border-b border-base-300/50 dark:border-white/5 h-16 flex items-center px-4 sm:px-4 justify-between">
+        <header className="bg-base-100 border-b border-base-300 h-16 flex items-center px-4 sm:px-4 justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}

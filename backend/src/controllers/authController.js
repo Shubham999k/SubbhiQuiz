@@ -148,12 +148,39 @@ export const forgotPassword = async (req, res) => {
     const resetUrl = `${frontendUrl}/reset-password/${resetToken}`;
 
     const emailHtml = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Reset Your Password</h2>
-        <p>You requested a password reset for your Quizzz-Zone account.</p>
-        <p>Click the button below to set a new password. This link expires in 15 minutes.</p>
-        <a href="${resetUrl}" style="display: inline-block; padding: 12px 24px; background-color: #06b6d4; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold;">Reset Password</a>
-        <p style="margin-top: 16px; color: #666; font-size: 12px;">If you did not request this, please ignore this email.</p>
+      <div style="background-color: #f4f6f8; padding: 32px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+        <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e5e7eb; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
+          <div style="background: linear-gradient(135deg, #06b6d4, #3b82f6); padding: 24px 28px; text-align: center;">
+            <h1 style="margin: 0; color: #ffffff; font-size: 22px; font-weight: 700; letter-spacing: 0.3px;">Quizzz-Zone</h1>
+          </div>
+          <div style="padding: 28px;">
+            <h2 style="margin: 0 0 12px; color: #111827; font-size: 20px; font-weight: 700;">Reset Your Password</h2>
+            <p style="margin: 0 0 16px; color: #4b5563; font-size: 15px; line-height: 1.6;">
+              We received a request to reset the password for your <strong>Quizzz-Zone</strong> account.
+            </p>
+            <div style="background-color: #ecfeff; border: 1px solid #a5f3fc; border-radius: 8px; padding: 12px 14px; margin-bottom: 22px; color: #0e7490; font-size: 13px; font-weight: 600;">
+              ⏱ This reset link is valid for <strong>15 minutes</strong>.
+            </div>
+            <div style="text-align: center; margin: 24px 0;">
+              <a href="${resetUrl}" style="display: inline-block; padding: 12px 28px; background-color: #06b6d4; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 15px; font-weight: 600;">
+                Reset Password
+              </a>
+            </div>
+            <p style="margin: 20px 0 8px; color: #6b7280; font-size: 12px; line-height: 1.5;">
+              If the button doesn&apos;t work, copy and paste this link into your browser:
+            </p>
+            <p style="margin: 0 0 20px; word-break: break-all; font-size: 12px;">
+              <a href="${resetUrl}" style="color: #0891b2; text-decoration: underline;">${resetUrl}</a>
+            </p>
+            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;" />
+            <p style="margin: 0; color: #9ca3af; font-size: 12px; text-align: center;">
+              If you did not request a password reset, you can safely ignore this email.
+            </p>
+          </div>
+          <div style="background-color: #f9fafb; padding: 14px 28px; text-align: center; border-top: 1px solid #e5e7eb;">
+            <p style="margin: 0; color: #9ca3af; font-size: 12px;">Quizzz-Zone &bull; Learn &bull; Practice &bull; Grow</p>
+          </div>
+        </div>
       </div>
     `;
 
