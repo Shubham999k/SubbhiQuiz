@@ -149,10 +149,21 @@ const QuizReview = () => {
               const getStudentAnswer = (answers, q, idx) =>
                 answers?.[q.id] ?? answers?.[q._id] ?? answers?.[String(idx)];
 
-              const actualCorrectCount = result.questions.filter(
-                (q, idx) => getStudentAnswer(selectedStudent.answers, q, idx) === q.correctAnswer,
-              ).length;
-              const actualIncorrectCount = result.questions.length - actualCorrectCount;
+              const hasSavedAnswers =
+                selectedStudent.answers &&
+                Object.keys(selectedStudent.answers).length > 0;
+
+              const actualCorrectCount = hasSavedAnswers
+                ? result.questions.filter(
+                    (q, idx) =>
+                      getStudentAnswer(selectedStudent.answers, q, idx) ===
+                      q.correctAnswer,
+                  ).length
+                : (selectedStudent.correctCount ?? 0);
+              const actualIncorrectCount = Math.max(
+                0,
+                result.questions.length - actualCorrectCount,
+              );
               
               return (
               <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-6 flex flex-col h-[calc(100vh-11rem)] min-h-[520px]">

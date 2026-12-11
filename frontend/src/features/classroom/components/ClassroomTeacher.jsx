@@ -548,6 +548,7 @@ const ClassroomTeacher = () => {
           roll: student.roll,
           score: pScore,
           correctCount: pCorrect,
+          answers: cumulativeStudentAnswers[student.roll] || {},
           rank: 1 // rank calculation is done in socket, but this satisfies schema
         };
       });
