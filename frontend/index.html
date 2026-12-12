@@ -9,7 +9,7 @@
       (function() {
         try {
           var mode = localStorage.getItem("mode") || "light";
-          var palette = localStorage.getItem("theme_palette") || "perplexity";
+          var palette = localStorage.getItem("theme_palette") || "pastel";
           document.documentElement.setAttribute("data-theme", palette);
           if (mode === "dark") {
             document.documentElement.classList.add("dark");

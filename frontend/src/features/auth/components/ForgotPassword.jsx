@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, ArrowLeft, MailCheck } from "lucide-react";
+import { motion } from "framer-motion";
+import { Loader2, ArrowLeft, MailCheck, KeyRound } from "lucide-react";
 import { api } from "../../../services/api";
+import AuthBackground from "./AuthBackground";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -51,19 +53,34 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-center sm:px-6 py-2 lg:px-8 bg-base-200">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-base-content">
+    <div className="relative overflow-hidden flex-1 flex flex-col justify-center px-4 sm:px-6 py-8 lg:px-8 bg-base-200">
+      <AuthBackground />
+
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className="relative sm:mx-auto sm:w-full sm:max-w-md text-center"
+      >
+        <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/15 text-primary border border-primary/20 flex items-center justify-center mb-4 shadow-sm">
+          <KeyRound className="w-6 h-6" />
+        </div>
+        <h2 className="text-center text-3xl font-extrabold tracking-tight text-base-content">
           Reset your password
         </h2>
         <p className="mt-2 text-center text-sm text-base-content/70">
           Enter your email address and we&apos;ll send you a link to reset your
           password.
         </p>
-      </div>
+      </motion.div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-base-100 py-8 px-4 shadow sm:rounded-lg sm:px-10 border border-base-300">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, delay: 0.08, ease: "easeOut" }}
+        className="relative mt-7 sm:mx-auto sm:w-full sm:max-w-md"
+      >
+        <div className="bg-base-100/95 backdrop-blur-md py-8 px-5 shadow-xl rounded-2xl sm:px-10 border border-base-300">
           <form className="space-y-4" onSubmit={handleSubmit}>
             {error && (
               <div className="bg-error/10 border border-red-200 text-error px-4 py-3 rounded-md text-sm">
@@ -139,7 +156,7 @@ const ForgotPassword = () => {
             </Link>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

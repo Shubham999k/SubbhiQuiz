@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Palette } from "lucide-react";
 
-const ThemeSelector = ({ className = "", defaultTheme = "perplexity", forceTheme }) => {
+const ThemeSelector = ({ className = "", defaultTheme = "pastel", forceTheme }) => {
   const [mode, setMode] = useState(localStorage.getItem("mode") || "light");
   const [palette, setPalette] = useState(forceTheme || localStorage.getItem("theme_palette") || defaultTheme);
   const [isOpen, setIsOpen] = useState(false);
