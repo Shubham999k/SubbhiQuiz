@@ -184,7 +184,50 @@ export const forgotPassword = async (req, res) => {
       </div>
     `;
 
-    // 1. Prefer Resend HTTP API (works on Render free tier where SMTP ports are blocked)
+    // 1. Prefer Brevo HTTP API (works on Render free tier & sends to any email without a custom domain)
+    if (process.env.BREVO_API_KEY) {
+      const senderEmail =
+        process.env.BREVO_SENDER_EMAIL ||
+        process.env.EMAIL_USER ||
+        process.env.EMAIL_FROM;
+      if (!senderEmail) {
+        console.error("[Brevo Email Error] BREVO_SENDER_EMAIL or EMAIL_USER is not configured.");
+        return res.status(502).json({
+          message: "Unable to send reset email right now. Please try again later.",
+        });
+      }
+      const brevoRes = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "api-key": process.env.BREVO_API_KEY,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          sender: {
+            name: "Quizzz-Zone",
+            email: senderEmail,
+          },
+          to: [{ email: user.email, name: user.name || user.email }],
+          subject: "Password Reset Request - Quizzz-Zone",
+          htmlContent: emailHtml,
+        }),
+      });
+
+      if (!brevoRes.ok) {
+        const errData = await brevoRes.json().catch(() => ({}));
+        console.error("[Brevo Email Error]", errData);
+        return res.status(502).json({
+          message: "Unable to send reset email right now. Please try again later.",
+        });
+      }
+
+      return res.json({
+        message: "Password reset link has been sent to your email.",
+      });
+    }
+
+    // 2. Resend HTTP API (works on Render free tier; requires verified domain for other recipients)
     if (process.env.RESEND_API_KEY) {
       const resendRes = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -202,7 +245,10 @@ export const forgotPassword = async (req, res) => {
 
       if (!resendRes.ok) {
         const errData = await resendRes.json().catch(() => ({}));
-        throw new Error(errData.message || "Failed to send email via Resend");
+        console.error("[Resend Email Error]", errData);
+        return res.status(502).json({
+          message: "Unable to send reset email right now. Please try again later.",
+        });
       }
 
       return res.json({
