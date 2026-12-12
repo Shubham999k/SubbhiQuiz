@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuiz } from "../../../app/providers/QuizContext";
 import { useClassroomSync } from "../../../features/classroom/hooks/useClassroomSync";
 import { api } from "../../../services/api";
+import LiveLeaderboard from "./LiveLeaderboard";
 import {
   CheckCircle2,
   Play,
@@ -125,6 +126,22 @@ const ClassroomTeacher = () => {
   const [studentCorrectCount, setStudentCorrectCount] = useState(() => {
     return savedSession?.studentCorrectCount ?? {};
   });
+  const liveLeaderboard = React.useMemo(() => {
+    const totalQ = endedAtQuestionCount ?? questions.length;
+    return [...joinedStudents]
+      .map((s) => ({
+        roll: s.roll,
+        name: s.name,
+        avatar: s.avatar || "",
+        score: studentScores[s.roll] || 0,
+        attempted: totalQ,
+        correctCount: studentCorrectCount[s.roll] || 0,
+        avgResponseTime: 0,
+        movement: "same",
+      }))
+      .sort((a, b) => b.score - a.score)
+      .map((s, idx) => ({ ...s, rank: idx + 1 }));
+  }, [joinedStudents, studentScores, studentCorrectCount, endedAtQuestionCount, questions.length]);
   const [resultsReleased, setResultsReleased] = useState(() => {
     return savedSession?.resultsReleased ?? false;
   });

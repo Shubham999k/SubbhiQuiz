@@ -12,6 +12,28 @@
 //     studentSummaryData,   // NEW — full summary data (set at release_results time)
 //   }
 import jwt from "jsonwebtoken";
+import { calculateSpeedScore } from "../utils/scoring.js";
+
+function computeRankedLeaderboard(session) {
+  const entries = Object.values(session.liveLeaderboard || {});
+  entries.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return (a.avgResponseTime || 0) - (b.avgResponseTime || 0);
+  });
+
+  return entries.map((entry, idx) => {
+    const newRank = idx + 1;
+    const prevRank = entry.rank || newRank;
+    let movement = "same";
+    if (newRank < prevRank) movement = "up";
+    else if (newRank > prevRank) movement = "down";
+
+    entry.prevRank = prevRank;
+    entry.rank = newRank;
+    entry.movement = movement;
+    return { ...entry };
+  });
+}
 
 const activeSessions = {};
 
@@ -132,6 +154,71 @@ export const setupSocket = (io) => {
         
         if (event.type === "STUDENT_JOIN") {
           session.activeStudentsMap[roll] = event.payload;
+          if (!session.liveLeaderboard) session.liveLeaderboard = {};
+          if (!session.liveLeaderboard[roll]) {
+            session.liveLeaderboard[roll] = {
+              roll,
+              name: event.payload.name || `Student ${roll}`,
+              avatar: event.payload.avatar || "",
+              score: 0,
+              attempted: 0,
+              correctCount: 0,
+              totalResponseTime: 0,
+              avgResponseTime: 0,
+              rank: Object.keys(session.liveLeaderboard).length + 1,
+              prevRank: Object.keys(session.liveLeaderboard).length + 1,
+              movement: "same",
+              answeredCurrent: false,
+            };
+          }
+          io.to(sessionCode).emit("live_leaderboard_update", {
+            leaderboard: computeRankedLeaderboard(session),
+          });
+        }
+
+        if (event.type === "STUDENT_ANSWER") {
+          if (!session.liveLeaderboard) session.liveLeaderboard = {};
+          if (!session.answeredQuestions) session.answeredQuestions = {};
+          if (!session.answeredQuestions[roll]) session.answeredQuestions[roll] = new Set();
+
+          const qKey = String(event.payload.questionId ?? event.payload.questionIndex ?? "");
+          if (qKey && !session.answeredQuestions[roll].has(qKey)) {
+            session.answeredQuestions[roll].add(qKey);
+
+            const entry = session.liveLeaderboard[roll] || {
+              roll,
+              name: event.payload.name || session.activeStudentsMap[roll]?.name || `Student ${roll}`,
+              avatar: event.payload.avatar || session.activeStudentsMap[roll]?.avatar || "",
+              score: 0,
+              attempted: 0,
+              correctCount: 0,
+              totalResponseTime: 0,
+              avgResponseTime: 0,
+              rank: 1,
+              prevRank: 1,
+              movement: "same",
+              answeredCurrent: false,
+            };
+
+            const totalTime = Number(event.payload.totalTime) || 30;
+            const timeRemaining = Number(event.payload.timeRemaining ?? 0);
+            const timeTaken = Math.max(0, Math.min(totalTime, totalTime - timeRemaining));
+            const isCorrect = Boolean(event.payload.isCorrect);
+            const points = calculateSpeedScore(isCorrect, timeTaken, totalTime);
+
+            entry.attempted += 1;
+            if (isCorrect) entry.correctCount += 1;
+            entry.score += points;
+            entry.totalResponseTime += timeTaken;
+            entry.avgResponseTime = Number((entry.totalResponseTime / entry.attempted).toFixed(1));
+            entry.answeredCurrent = true;
+
+            session.liveLeaderboard[roll] = entry;
+
+            io.to(sessionCode).emit("live_leaderboard_update", {
+              leaderboard: computeRankedLeaderboard(session),
+            });
+          }
         }
       }
       

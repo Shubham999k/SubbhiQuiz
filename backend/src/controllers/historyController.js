@@ -1,5 +1,6 @@
 import QuizResult from "../models/QuizResult.js";
 import { logActivity } from "../utils/logger.js";
+import { calculateSpeedScore } from "../utils/scoring.js";
 
 // @desc    Get user quiz history
 // @route   GET /api/history
@@ -28,12 +29,49 @@ export const getHistory = async (req, res) => {
 // @access  Private
 export const submitResult = async (req, res) => {
   try {
-    const { category, score, totalQuestions, accuracy, difficulty, timeTaken, questions, participants } = req.body;
+    const { category, score, totalQuestions, accuracy, difficulty, timeTaken, questions, participants, questionTimings, timePerQuestion } = req.body;
+
+    let finalScore = score;
+    if (
+      Array.isArray(questions) &&
+      questions.length > 0 &&
+      questionTimings &&
+      typeof questionTimings === "object"
+    ) {
+      const studentAnswers = participants?.[0]?.answers || {};
+      const maxTime = Number(timePerQuestion) || 30;
+      let computedScore = 0;
+
+      questions.forEach((q, idx) => {
+        const qKey = q.id || q._id || String(idx);
+        const chosen =
+          studentAnswers[qKey] ??
+          studentAnswers[q.id] ??
+          studentAnswers[q._id] ??
+          studentAnswers[String(idx)];
+        const isCorrect =
+          chosen !== undefined &&
+          (chosen === q.correctAnswer ||
+            (typeof q.correctAnswer === "number" &&
+              chosen === q.options?.[q.correctAnswer]));
+        const elapsed =
+          questionTimings[qKey] ??
+          questionTimings[q.id] ??
+          questionTimings[String(idx)] ??
+          maxTime;
+        computedScore += calculateSpeedScore(isCorrect, elapsed, maxTime);
+      });
+
+      finalScore = computedScore;
+      if (Array.isArray(participants) && participants[0]) {
+        participants[0].score = computedScore;
+      }
+    }
 
     const result = await QuizResult.create({
       userId: req.user._id,
       category,
-      score,
+      score: finalScore,
       totalQuestions,
       accuracy,
       difficulty,
@@ -42,7 +80,7 @@ export const submitResult = async (req, res) => {
       participants,
     });
 
-    await logActivity(req.user._id, `Conducted quiz: ${category}`, "QUIZ_TAKEN", `Score: ${score.toFixed(1)}%, Accuracy: ${accuracy.toFixed(1)}%, Participants: ${participants ? participants.length : 0}`);
+    await logActivity(req.user._id, `Conducted quiz: ${category}`, "QUIZ_TAKEN", `Score: ${Number(finalScore || 0).toFixed(1)}, Accuracy: ${Number(accuracy || 0).toFixed(1)}%, Participants: ${participants ? participants.length : 0}`);
 
     res.status(201).json(result);
   } catch (error) {

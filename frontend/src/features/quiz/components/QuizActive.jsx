@@ -17,6 +17,8 @@ const QuizActive = () => {
     questions,
     currentQuestionIndex,
     answers,
+    questionScores,
+    lockedQuestions,
     timeRemaining,
     setTimeRemaining,
     isQuizActive,
@@ -26,6 +28,39 @@ const QuizActive = () => {
     jumpToQuestion,
     submitQuiz,
   } = useQuiz();
+
+  const [questionElapsed, setQuestionElapsed] = useState(0);
+  const totalQuestionTime =
+    currentQuiz?.timerType === "per_question"
+      ? currentQuiz.timeLimit || 30
+      : 30;
+
+  useEffect(() => {
+    setQuestionElapsed(0);
+  }, [currentQuestionIndex]);
+
+  useEffect(() => {
+    if (!isQuizActive) return;
+    const q = questions?.[currentQuestionIndex];
+    const qKey = q ? q.id || q._id || String(currentQuestionIndex) : "";
+    if (qKey && lockedQuestions?.[qKey]) return;
+
+    const interval = setInterval(() => {
+      setQuestionElapsed((prev) =>
+        prev < totalQuestionTime ? prev + 1 : totalQuestionTime,
+      );
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isQuizActive, currentQuestionIndex, questions, lockedQuestions, totalQuestionTime]);
+
+  const livePotentialScore = Math.max(
+    0,
+    Math.min(100, Math.round(100 * (1 - questionElapsed / (totalQuestionTime || 30)))),
+  );
+  const cumulativeScore = Object.values(questionScores || {}).reduce(
+    (sum, pts) => sum + pts,
+    0,
+  );
 
   const navigate = useNavigate();
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -157,6 +192,8 @@ const QuizActive = () => {
     }, 0);
     const incorrect = Math.max(0, total - correct);
     const scorePct = total > 0 ? Math.round((correct / total) * 100) : 0;
+    const totalPoints = Object.values(questionScores || {}).reduce((s, p) => s + p, 0);
+    const maxPoints = total * 100;
 
     return createPortal(
       <div
@@ -189,7 +226,9 @@ const QuizActive = () => {
               </div>
               <div className="bg-primary/10 border border-primary/20 rounded-xl px-3.5 py-2 text-center">
                 <p className="text-[10px] font-bold uppercase text-primary">Score</p>
-                <p className="text-lg font-black text-primary">{scorePct}%</p>
+                <p className="text-lg font-black text-primary">
+                  {totalPoints} <span className="text-xs font-semibold opacity-70">/ {maxPoints}</span>
+                </p>
               </div>
             </div>
           </div>
@@ -398,6 +437,55 @@ const QuizActive = () => {
             </div>
           )}
 
+          {/* Circular Question Timer & Live Potential Score */}
+          <div className="flex items-center gap-3 px-3 py-1.5 rounded-xl bg-base-200/70 border border-base-300">
+            <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
+              <svg className="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  className="text-base-300"
+                />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeDasharray="94.25"
+                  strokeDashoffset={94.25 * (questionElapsed / (totalQuestionTime || 30))}
+                  strokeLinecap="round"
+                  className="text-primary transition-all duration-500"
+                />
+              </svg>
+              <span className="absolute text-[10px] font-black text-base-content">
+                {Math.max(0, totalQuestionTime - questionElapsed)}s
+              </span>
+            </div>
+            <div className="text-left leading-tight">
+              <p className="text-[10px] font-bold uppercase text-base-content/60">
+                Live Pts
+              </p>
+              <p className="text-sm font-black text-primary transition-all">
+                {livePotentialScore}
+              </p>
+            </div>
+            <div className="h-6 w-px bg-base-300" />
+            <div className="text-left leading-tight">
+              <p className="text-[10px] font-bold uppercase text-base-content/60">
+                Total
+              </p>
+              <p className="text-sm font-black text-base-content">
+                {cumulativeScore}
+              </p>
+            </div>
+          </div>
+
           <div
             className={`flex items-center px-4 py-2 rounded-lg font-mono text-lg font-bold ${
             isDangerTime
@@ -436,11 +524,32 @@ const QuizActive = () => {
                   currentQuestion._id ||
                   String(currentQuestionIndex);
                 const isSelected = answers[qKey] === option;
+                const isLocked = Boolean(lockedQuestions?.[qKey]);
+                const correctOptText =
+                  typeof currentQuestion.correctAnswer === "number" &&
+                  currentQuestion.options?.[currentQuestion.correctAnswer]
+                    ? currentQuestion.options[currentQuestion.correctAnswer]
+                    : currentQuestion.correctAnswer;
+                const isCorrectOption =
+                  option === currentQuestion.correctAnswer ||
+                  option === correctOptText;
+
                 return (
                   <button
                     key={idx}
-                    onClick={() => setAnswer(qKey, option)}
+                    disabled={isLocked}
+                    onClick={() =>
+                      setAnswer(
+                        qKey,
+                        option,
+                        questionElapsed,
+                        totalQuestionTime,
+                        isCorrectOption,
+                      )
+                    }
                     className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                      isLocked ? "cursor-not-allowed opacity-90" : "cursor-pointer"
+                    } ${
                       isSelected
                         ? "border-primary bg-primary/10"
                         : "border-base-300 hover:border-indigo-300 hover:bg-base-200"

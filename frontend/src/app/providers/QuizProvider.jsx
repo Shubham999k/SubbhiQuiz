@@ -16,7 +16,10 @@ export const QuizProvider = ({ children }) => {
     } catch { return []; }
   });
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState({}); // { questionId: selectedOption }
+  const [answers, setAnswers] = useState({});
+  const [questionTimings, setQuestionTimings] = useState({});
+  const [questionScores, setQuestionScores] = useState({});
+  const [lockedQuestions, setLockedQuestions] = useState({}); // { questionId: selectedOption }
   const [timeRemaining, setTimeRemaining] = useState(0);
   const [isQuizActive, setIsQuizActive] = useState(() => {
     try {
@@ -114,19 +117,23 @@ export const QuizProvider = ({ children }) => {
       quizId: currentQuiz.category,
       category: currentQuiz.category,
       difficulty: currentQuiz.difficulty,
-      score: correct, // Each correct answer is 1 point
+      score: Object.values(questionScores).reduce((sum, pts) => sum + pts, 0),
+      maxScore: questions.length * 100,
       totalQuestions: questions.length,
       correctAnswers: correct,
       incorrectAnswers: incorrect,
       unanswered,
       accuracy,
       timeTaken,
+      questionTimings: { ...questionTimings },
+      timePerQuestion: currentQuiz.timerType === "per_question" ? currentQuiz.timeLimit : 30,
       answers: { ...answers },
       questions: [...questions],
       participants: [{
         name: currentUser ? currentUser.name : "Student",
-        score: correct,
+        score: Object.values(questionScores).reduce((sum, pts) => sum + pts, 0),
         correctCount: correct,
+        answers: { ...answers },
         rank: 1
       }]
     };
@@ -136,10 +143,28 @@ export const QuizProvider = ({ children }) => {
     return savedResult;
   };
 
-  const setAnswer = (questionId, answer) => {
+  const setAnswer = (questionId, answer, elapsedSeconds = 0, totalTime = 30, isCorrect = false) => {
+    if (lockedQuestions[questionId]) return;
+    const clampedElapsed = Math.max(0, Math.min(elapsedSeconds, totalTime));
+    const earned = isCorrect
+      ? Math.max(0, Math.min(100, Math.round(100 * (1 - clampedElapsed / (totalTime || 30)))))
+      : 0;
+
     setAnswers((prev) => ({
       ...prev,
       [questionId]: answer,
+    }));
+    setQuestionTimings((prev) => ({
+      ...prev,
+      [questionId]: clampedElapsed,
+    }));
+    setQuestionScores((prev) => ({
+      ...prev,
+      [questionId]: earned,
+    }));
+    setLockedQuestions((prev) => ({
+      ...prev,
+      [questionId]: true,
     }));
   };
 
@@ -176,6 +201,9 @@ export const QuizProvider = ({ children }) => {
     questions,
     currentQuestionIndex,
     answers,
+    questionTimings,
+    questionScores,
+    lockedQuestions,
     timeRemaining,
     setTimeRemaining,
     isQuizActive,
