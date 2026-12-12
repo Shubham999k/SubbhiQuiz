@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Html5QrcodeScanner, Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode } from "html5-qrcode";
 import { X, Camera, Upload, KeyRound, ArrowRight } from "lucide-react";
 
 const QRScannerModal = ({ isOpen, onClose, onScan }) => {
@@ -20,30 +20,28 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
   useEffect(() => {
     if (!isOpen || activeTab !== "camera") return;
 
-    const scanner = new Html5QrcodeScanner(
-      "qr-reader",
-      { fps: 10, qrbox: { width: 250, height: 250 } },
-      false,
-    );
+    const html5QrCode = new Html5Qrcode("qr-reader");
+    let isMounted = true;
 
-    scanner.render(
-      (decodedText) => {
-        onScan(decodedText);
-        scanner.clear();
-      },
-      (errorMessage) => {
-        if (!errorMessage.includes("NotFoundException")) {
-          console.log(errorMessage);
-        }
-      },
-    );
+    html5QrCode
+      .start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          if (isMounted) {
+            onScan(decodedText);
+          }
+          html5QrCode.stop().catch(() => {});
+        },
+        () => {},
+      )
+      .catch(() => {});
 
     return () => {
-      scanner
-        .clear()
-        .catch((error) =>
-          console.error("Failed to clear html5QrcodeScanner. ", error),
-        );
+      isMounted = false;
+      if (html5QrCode.isScanning) {
+        html5QrCode.stop().catch(() => {});
+      }
     };
   }, [isOpen, activeTab, onScan]);
 
@@ -119,7 +117,7 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
           })}
         </div>
 
-        <div className="p-5">
+        <div className="p-5 min-h-[300px] flex flex-col justify-center">
           {activeTab === "camera" && (
             <div className="space-y-3">
               <p className="text-base-content/70 text-xs sm:text-sm text-center">

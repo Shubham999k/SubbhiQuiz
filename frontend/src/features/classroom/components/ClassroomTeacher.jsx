@@ -742,10 +742,10 @@ const ClassroomTeacher = () => {
   });
 
   return (
-    <div className="flex flex-col font-sans">
+    <div className="flex flex-col font-sans lg:h-[calc(100vh-4.5rem)] lg:overflow-hidden">
 
       {/* Main Content Area */}
-      <div className="flex flex-col">
+      <div className="flex flex-col flex-1 min-h-0">
 
 
 
@@ -958,180 +958,215 @@ const ClassroomTeacher = () => {
         </div>
       )}
 
-      {/* ── Controls Row (Top Cards) ─────────────────────────────────── */}
+      {/* ── Controls Row (Unified Bar) ─────────────────────────────────── */}
       {!quizCompleted && (
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4">
+        <div className="bg-base-100 rounded-2xl shadow-sm border border-base-300 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-base-300 mb-3">
           {/* Wildcard Entry */}
-          <div className="bg-base-100 p-3 md:p-4 rounded-xl shadow-sm border border-base-200 flex flex-col justify-center relative transition-all hover:border-primary hover:shadow-md h-20 md:h-24">
+          <div className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3 relative">
             {wildcardRequests.length > 0 && (
               <div
-                onClick={() => setShowWildcardPanel(p => !p)}
+                onClick={() => setShowWildcardPanel((p) => !p)}
                 className="absolute -top-2 -right-2 bg-secondary text-secondary-content w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold shadow cursor-pointer animate-bounce z-10"
               >
                 {wildcardRequests.length}
               </div>
             )}
-            <div className="flex justify-between items-center mb-1">
-              <div className="flex items-center gap-1.5 md:gap-2">
-                <Sparkles size={16} className="text-secondary" />
-                <h3 className="font-bold text-base-content text-xs md:text-sm">Wildcard</h3>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <Sparkles size={15} className="text-primary shrink-0" />
+                <h3 className="font-bold text-base-content text-xs md:text-sm truncate">Wildcard</h3>
               </div>
-              <input 
-                type="checkbox" 
-                className="checkbox checkbox-accent checkbox-sm md:checkbox-md" 
-                checked={wildcardEnabled}
-                onChange={handleToggleWildcard}
-              />
+              <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Late/rejoin requests</p>
             </div>
-            <p className="text-[10px] md:text-xs text-base-content/60 font-medium">Late/rejoin requests</p>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={wildcardEnabled}
+              onClick={handleToggleWildcard}
+              className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 cursor-pointer ${
+                wildcardEnabled ? "bg-primary" : "bg-base-content/25"
+              }`}
+            >
+              <span
+                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                  wildcardEnabled ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </button>
           </div>
 
           {/* Join Mode */}
-          <div className="bg-base-100 p-3 md:p-4 rounded-xl shadow-sm border border-base-200 flex flex-col justify-center transition-all hover:border-primary hover:shadow-md relative h-20 md:h-24">
+          <div className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3 relative">
             {pendingRequests.length > 0 && (
               <div
-                onClick={() => setShowPendingPanel(p => !p)}
+                onClick={() => setShowPendingPanel((p) => !p)}
                 className="absolute -top-2 -right-2 bg-warning text-warning-content w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold shadow cursor-pointer animate-bounce z-10"
               >
                 {pendingRequests.length}
               </div>
             )}
-            <div className="flex justify-between items-center mb-1">
-              <div className="flex items-center gap-1.5 md:gap-2">
-                <UserPlus size={16} className="text-primary" />
-                <h3 className="font-bold text-base-content text-xs md:text-sm">Join Mode</h3>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <UserPlus size={15} className="text-primary shrink-0" />
+                <h3 className="font-bold text-base-content text-xs md:text-sm truncate">Join Mode</h3>
               </div>
-              <Dropdown
-                options={[
-                  { label: "Auto", value: "Auto Allow" },
-                  { label: "Manual", value: "Manual Allow" }
-                ]}
-                value={joinMode}
-                onChange={(val) => {
-                  setJoinMode(val);
-                  toast.success(`Join mode set to ${val}`, { duration: 2000 });
-                }}
-                className="w-24 md:w-32 text-xs"
-              />
+              <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Accept mode</p>
             </div>
-            <p className="text-[10px] md:text-xs text-base-content/60 font-medium mt-1">Accept mode</p>
+            <Dropdown
+              options={[
+                { label: "Auto", value: "Auto Allow" },
+                { label: "Manual", value: "Manual Allow" },
+              ]}
+              value={joinMode}
+              onChange={(val) => {
+                setJoinMode(val);
+                toast.success(`Join mode set to ${val}`, { duration: 2000 });
+              }}
+              className="w-24 md:w-28 text-xs shrink-0"
+            />
           </div>
 
           {/* Auto Next */}
-          <div className="bg-base-100 p-3 md:p-4 rounded-xl shadow-sm border border-base-200 flex flex-col justify-center transition-all hover:border-primary hover:shadow-md h-20 md:h-24">
-            <div className="flex justify-between items-center mb-1">
-              <div className="flex items-center gap-1.5 md:gap-2">
-                <Play size={16} className="text-info" />
-                <h3 className="font-bold text-base-content text-xs md:text-sm">Auto Next</h3>
+          <div className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <Play size={15} className="text-primary shrink-0" />
+                <h3 className="font-bold text-base-content text-xs md:text-sm truncate">Auto Next</h3>
               </div>
-              <input 
-                type="checkbox" 
-                className="checkbox checkbox-accent checkbox-sm md:checkbox-md" 
-                checked={autoNext}
-                onChange={() => {
-                  const newVal = !autoNext;
-                  setAutoNext(newVal);
-                  toast.success(newVal ? "Auto Next enabled" : "Auto Next disabled", { duration: 2000 });
-                }}
-              />
+              <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Move next automatically</p>
             </div>
-            <p className="text-[10px] md:text-xs text-base-content/60 font-medium">Move next automatically</p>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoNext}
+              onClick={() => {
+                const newVal = !autoNext;
+                setAutoNext(newVal);
+                toast.success(newVal ? "Auto Next enabled" : "Auto Next disabled", { duration: 2000 });
+              }}
+              className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 cursor-pointer ${
+                autoNext ? "bg-primary" : "bg-base-content/25"
+              }`}
+            >
+              <span
+                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                  autoNext ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </button>
           </div>
 
           {/* Show QR */}
-          <div 
-            onClick={() => { setShowQR(true); setQrShownOnce(true); }}
-            className="bg-base-100 p-3 md:p-4 rounded-xl shadow-sm border border-base-200 flex flex-col justify-center text-primary cursor-pointer transition-all hover:border-primary hover:shadow-md h-20 md:h-24"
+          <div
+            onClick={() => {
+              setShowQR((prev) => {
+                const next = !prev;
+                if (next) setQrShownOnce(true);
+                return next;
+              });
+            }}
+            className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-base-200/60 transition-colors rounded-b-2xl lg:rounded-b-none lg:rounded-r-2xl"
           >
-            <div className="flex justify-between items-center mb-1">
-              <div className="flex items-center gap-1.5 md:gap-2">
-                <QrCode size={16} className="text-primary" />
-                <h3 className="font-bold text-primary text-xs md:text-sm">Show QR</h3>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <QrCode size={15} className="text-primary shrink-0" />
+                <h3 className="font-bold text-primary text-xs md:text-sm truncate">Show QR</h3>
               </div>
+              <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Generate joining QR</p>
             </div>
-            <p className="text-[10px] md:text-xs text-primary/80 font-medium">Generate joining QR</p>
+            <div
+              className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 ${
+                showQR ? "bg-primary" : "bg-base-content/25"
+              }`}
+            >
+              <span
+                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                  showQR ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </div>
           </div>
         </div>
       )}
       {/* ── 3. Stats Row ────────────────────────────────────────────────── */}
-      <div className="bg-base-100 p-4 rounded-xl shadow-sm border border-base-200 flex flex-wrap items-center justify-between gap-4 mb-4">
-        <div className="flex items-center gap-4 md:gap-12 flex-1 overflow-x-auto pb-1 md:pb-0 hide-scrollbar">
-          <div className="flex items-center gap-3 shrink-0">
-            <Users size={24} className="text-blue-500" />
+      <div className="mb-3 space-y-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+          <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2.5 flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-sky-500/15 text-sky-500 shrink-0">
+              <Users size={20} />
+            </div>
             <div>
-              <div className="font-black text-xl leading-none text-base-content">{joinedStudents.length}</div>
-              <div className="text-xs text-base-content/60 font-medium">Joined</div>
+              <div className="text-xs text-base-content/70 font-semibold">Joined</div>
+              <div className="font-black text-lg leading-tight text-base-content">{joinedStudents.length}</div>
             </div>
           </div>
-          <div className="w-px h-8 bg-base-300 shrink-0 hidden md:block"></div>
-          <div 
-            className="flex items-center gap-3 shrink-0 cursor-pointer hover:bg-base-200 p-2 -ml-2 rounded-lg transition-colors"
-            onClick={() => setShowPendingPanel(p => !p)}
+
+          <div
+            onClick={() => setShowPendingPanel((p) => !p)}
+            className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 flex items-center gap-3 cursor-pointer hover:brightness-110 transition-all"
           >
-            <AlertTriangle size={24} className="text-amber-500" />
+            <div className="p-2 rounded-lg bg-amber-500/15 text-amber-500 shrink-0">
+              <AlertTriangle size={20} />
+            </div>
             <div>
-              <div className="font-black text-xl leading-none text-base-content">{pendingCount}</div>
-              <div className="text-xs text-base-content/60 font-medium">Pending</div>
+              <div className="text-xs text-base-content/70 font-semibold">Pending</div>
+              <div className="font-black text-lg leading-tight text-base-content">{pendingCount}</div>
             </div>
           </div>
-          <div className="w-px h-8 bg-base-300 shrink-0 hidden md:block"></div>
-          <div 
-            className="flex items-center gap-3 shrink-0 cursor-pointer hover:bg-base-200 p-2 -ml-2 rounded-lg transition-colors"
-            onClick={() => setShowWildcardPanel(p => !p)}
+
+          <div
+            onClick={() => setShowWildcardPanel((p) => !p)}
+            className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 flex items-center gap-3 cursor-pointer hover:brightness-110 transition-all"
           >
-            <Sparkles size={24} className="text-amber-500" />
+            <div className="p-2 rounded-lg bg-primary/15 text-primary shrink-0">
+              <Sparkles size={20} />
+            </div>
             <div>
-              <div className="font-black text-xl leading-none text-base-content">{wildcardRequests.length}</div>
-              <div className="text-xs text-base-content/60 font-medium">Wildcard</div>
+              <div className="text-xs text-base-content/70 font-semibold">Wildcard</div>
+              <div className="font-black text-lg leading-tight text-base-content">{wildcardRequests.length}</div>
             </div>
           </div>
-          <div className="w-px h-8 bg-base-300 shrink-0 hidden md:block"></div>
-          <div className="flex items-center gap-3 shrink-0">
-            <X size={24} className="text-red-500" />
+
+          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-rose-500/15 text-rose-500 shrink-0">
+              <X size={20} />
+            </div>
             <div>
-              <div className="font-black text-xl leading-none text-base-content">{removedCount}</div>
-              <div className="text-xs text-base-content/60 font-medium">Removed</div>
+              <div className="text-xs text-base-content/70 font-semibold">Removed</div>
+              <div className="font-black text-lg leading-tight text-base-content">{removedCount}</div>
             </div>
           </div>
-          <div className="w-px h-8 bg-base-300 shrink-0 hidden md:block"></div>
-          <div className="flex items-center gap-3 shrink-0">
-            <EyeOff size={24} className="text-amber-500" />
+
+          <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-2.5 flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-orange-500/15 text-orange-500 shrink-0">
+              <EyeOff size={20} />
+            </div>
             <div>
-              <div className="font-black text-xl leading-none text-base-content">{unfocusedCount}</div>
-              <div className="text-xs text-base-content/60 font-medium">Unfocused</div>
+              <div className="text-xs text-base-content/70 font-semibold">Unfocused</div>
+              <div className="font-black text-lg leading-tight text-base-content">{unfocusedCount}</div>
             </div>
           </div>
-          <div className="w-px h-8 bg-base-300 shrink-0 hidden md:block"></div>
-          <div className="flex items-center gap-3 shrink-0">
-            <Lock size={24} className="text-error" />
+
+          <div className="rounded-xl border border-pink-500/30 bg-pink-500/10 px-4 py-2.5 flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-pink-500/15 text-pink-500 shrink-0">
+              <Lock size={20} />
+            </div>
             <div>
-              <div className="font-black text-xl leading-none text-base-content">{lockedCount}</div>
-              <div className="text-xs text-base-content/60 font-medium">Locked</div>
+              <div className="text-xs text-base-content/70 font-semibold">Locked</div>
+              <div className="font-black text-lg leading-tight text-base-content">{lockedCount}</div>
             </div>
           </div>
         </div>
-        {!quizStarted ? (
-          <button 
-            onClick={() => {
-              if (!qrShownOnce) {
-                toast.error("Please show the QR Code first so students can join!");
-                return;
-              }
-              setQuizStarted(true);
-              setShowQR(false);
-              setIsTimerPaused(false);
-            }}
-            className={`px-5 py-2.5 rounded-lg font-bold transition-colors flex items-center gap-2 text-sm shrink-0 shadow-sm border ${!qrShownOnce ? 'bg-base-200 text-base-content/40 border-base-300 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600'}`}
-          >
-            <Play size={16} fill="currentColor" /> Start Quiz
-          </button>
-        ) : !quizCompleted && (
-          <button 
-            onClick={!isSubmitting ? handleEndQuiz : undefined}
-            className={`bg-error hover:bg-error/90 text-error-content px-5 py-2.5 rounded-lg font-bold transition-colors flex items-center gap-2 text-sm shrink-0 shadow-sm ${isSubmitting ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-          >
-            <Square size={16} fill="currentColor" /> End Quiz
-          </button>
+
+        {quizStarted && !quizCompleted && (
+          <div className="flex justify-end">
+            <button
+              onClick={!isSubmitting ? handleEndQuiz : undefined}
+              className={`bg-error hover:bg-error/90 text-error-content px-5 py-2 rounded-lg font-bold transition-colors flex items-center gap-2 text-sm shadow-sm ${isSubmitting ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+            >
+              <Square size={16} fill="currentColor" /> End Quiz
+            </button>
+          </div>
         )}
       </div>
 
@@ -1222,30 +1257,72 @@ const ClassroomTeacher = () => {
             {!quizStarted ? (
               <div className="bg-base-100 rounded-2xl shadow-sm border border-base-200 flex flex-col items-center justify-center p-8 relative overflow-hidden h-full min-h-[500px]">
                 {/* Waiting State */}
-                <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
-                  <QrCode size={400} />
-                </div>
-                <div className="z-10 text-center max-w-md">
-                  <div className="w-24 h-24 bg-primary/10 text-primary rounded-3xl flex items-center justify-center mx-auto mb-6 transform rotate-3 shadow-sm border border-primary/20">
-                    <QrCode size={48} />
+                <div className="z-10 w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                  <div className="md:col-span-7 text-center md:text-left">
+                    <div className="md:border-l-2 md:border-primary md:pl-4 mb-6">
+                      <h2 className="text-3xl sm:text-4xl font-extrabold text-base-content mb-2">
+                        Ready to <span className="text-primary">begin?</span>
+                      </h2>
+                      <p className="text-sm sm:text-base text-base-content/70 leading-relaxed max-w-md mx-auto md:mx-0">
+                        Generate the QR code to allow students to join the classroom. Once everyone is in, click Start Quiz.
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        if (!qrShownOnce) {
+                          toast.error("Please show the QR Code first so students can join!");
+                          return;
+                        }
+                        setQuizStarted(true);
+                        setShowQR(false);
+                        setIsTimerPaused(false);
+                      }}
+                      className={`px-7 py-3.5 rounded-xl font-bold text-base inline-flex items-center justify-center gap-2 transition-all shadow-lg ${!qrShownOnce ? 'bg-base-200 text-base-content/40 cursor-not-allowed shadow-none border border-base-300' : 'bg-primary hover:brightness-95 text-primary-content hover:shadow-xl hover:-translate-y-0.5 cursor-pointer'}`}
+                    >
+                      <Play size={18} fill="currentColor" /> Start Quiz
+                    </button>
                   </div>
-                  <h2 className="text-3xl font-extrabold text-base-content mb-3">Ready to begin?</h2>
-                  <p className="text-base-content/60 mb-8 leading-relaxed">
-                    Generate the QR Code to allow students to join the classroom. Once everyone is in, click Start Quiz.
-                  </p>
+
+                  <div className="md:col-span-5 flex flex-col items-center justify-center gap-3">
+                    <div
+                      onClick={() => {
+                        setShowQR(true);
+                        setQrShownOnce(true);
+                      }}
+                      className="relative p-4 rounded-2xl bg-base-200/80 border border-base-300 shadow-inner cursor-pointer hover:border-primary/50 transition-all group"
+                    >
+                      <span className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-primary rounded-tl-md" />
+                      <span className="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-primary rounded-tr-md" />
+                      <span className="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-primary rounded-bl-md" />
+                      <span className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-primary rounded-br-md" />
+                      <div className="p-2.5 bg-white rounded-xl">
+                        <QrCodeComponent value={joinUrl} size={120} bgColor="#ffffff" fgColor="#000000" level="M" includeMargin={false} />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowQR(true);
+                        setQrShownOnce(true);
+                      }}
+                      className="px-4 py-2 rounded-xl border border-base-300 bg-base-200 hover:bg-base-300 text-xs font-bold text-base-content flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <QrCode className="w-3.5 h-3.5 text-primary" />
+                      Show / Share QR
+                    </button>
+                  </div>
+                </div>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-primary/15 via-primary/5 to-transparent" />
+                <div className="z-10 w-full mt-auto pt-6">
                   <button
-                    onClick={() => {
-                      if (!qrShownOnce) {
-                        toast.error("Please show the QR Code first so students can join!");
-                        return;
-                      }
-                      setQuizStarted(true);
-                      setShowQR(false);
-                      setIsTimerPaused(false);
-                    }}
-                    className={`px-8 py-3.5 rounded-xl font-bold text-lg flex items-center justify-center gap-2 mx-auto transition-all shadow-lg ${!qrShownOnce ? 'bg-base-200 text-base-content/40 cursor-not-allowed shadow-none border border-base-300' : 'bg-emerald-500 hover:bg-emerald-600 text-white hover:shadow-xl hover:-translate-y-0.5'}`}
+                    onClick={handleNext}
+                    disabled={!quizStarted || isLastQuestion}
+                    className="w-full bg-base-200/80 hover:bg-base-300 border border-base-300 disabled:opacity-50 text-base-content rounded-xl flex items-center justify-center gap-3 p-3.5 transition-colors"
                   >
-                    <Play size={20} fill="currentColor" /> Start Quiz
+                    <ChevronRight size={18} className="text-base-content/70" />
+                    <span className="font-bold text-sm">Next Question</span>
+                    <span className="text-base-content/30">|</span>
+                    <span className="text-xs font-medium text-base-content/60">Move to the next question</span>
                   </button>
                 </div>
               </div>
@@ -1372,9 +1449,9 @@ const ClassroomTeacher = () => {
           </div>
 
           {/* ── Right Column: Live Tracker ──────────────────────────────── */}
-          <div className="flex-[2] flex flex-col gap-4">
+          <div className="flex-[2] flex flex-col gap-4 min-h-0 h-full">
 
-            <div className="bg-base-100 rounded-2xl shadow-sm border border-base-200 p-5 flex flex-col flex-1 h-[600px]">
+            <div className="bg-base-100 rounded-2xl shadow-sm border border-base-200 p-5 flex flex-col flex-1 min-h-0 h-[520px] lg:h-full">
 
               <div className="flex justify-between items-center mb-5">
                 <h3 className="text-lg font-bold text-base-content flex items-center gap-2">
@@ -1393,9 +1470,9 @@ const ClassroomTeacher = () => {
               <div className="flex flex-col sm:flex-row bg-base-200 p-1 rounded-xl mb-5 w-full">
                 <button
                   onClick={() => setStudentFilter("all")}
-                  className={`flex-1 px-3 py-2 rounded-lg font-bold text-sm transition-colors flex items-center justify-center gap-2 ${studentFilter === "all" || !studentFilter ? "bg-base-100 text-base-content shadow-sm" : "text-base-content/60 hover:text-base-content"}`}
+                  className={`flex-1 px-3 py-2 rounded-lg font-bold text-sm transition-colors flex items-center justify-center gap-2 ${studentFilter === "all" || !studentFilter ? "bg-primary text-primary-content shadow-sm" : "text-base-content/60 hover:text-base-content"}`}
                 >
-                  All <span className="bg-base-300 text-base-content text-xs px-2 py-0.5 rounded-full">{joinedStudents.length}</span>
+                  All <span className={`text-xs px-2 py-0.5 rounded-full ${studentFilter === "all" || !studentFilter ? "bg-white/20 text-primary-content" : "bg-base-300 text-base-content"}`}>{joinedStudents.length}</span>
                 </button>
                 <button
                   onClick={() => setStudentFilter("focused")}
@@ -1496,8 +1573,18 @@ const ClassroomTeacher = () => {
                       );
                     }) : (
                       <tr>
-                        <td colSpan="5" className="py-8 text-center text-base-content/50 text-sm font-medium">
-                          No students match your criteria.
+                        <td colSpan="5" className="py-12 text-center">
+                          <div className="flex flex-col items-center justify-center gap-2 text-base-content/60">
+                            <Users className="w-11 h-11 text-primary/70 mb-1" />
+                            <p className="font-bold text-base text-base-content">
+                              {joinedStudents.length === 0 ? "No students yet" : "No students match your criteria."}
+                            </p>
+                            <p className="text-xs text-base-content/60">
+                              {joinedStudents.length === 0
+                                ? "Students will appear here once they join the quiz."
+                                : "Try adjusting your search or filter."}
+                            </p>
+                          </div>
                         </td>
                       </tr>
                     )}
@@ -1506,19 +1593,21 @@ const ClassroomTeacher = () => {
               </div>
             </div>
 
-            {/* Next Question Block fixed at bottom */}
-            <div className="bg-base-100 rounded-2xl shadow-sm border border-base-200 p-4">
-              <button
-                onClick={handleNext}
-                disabled={isLastQuestion}
-                className="w-full bg-base-200 hover:bg-base-300 border border-base-300 disabled:opacity-50 text-base-content rounded-xl flex flex-col items-center justify-center p-3 transition-colors"
-              >
-                <div className="flex items-center gap-2 font-bold text-lg mb-0.5">
-                  <ChevronRight size={20} className="text-base-content/60" /> Next Question
-                </div>
-                <div className="text-xs font-medium text-base-content/60">Move to the next question</div>
-              </button>
-            </div>
+            {/* Next Question Block fixed at bottom during active quiz */}
+            {quizStarted && (
+              <div className="bg-base-100 rounded-2xl shadow-sm border border-base-200 p-4">
+                <button
+                  onClick={handleNext}
+                  disabled={isLastQuestion}
+                  className="w-full bg-base-200 hover:bg-base-300 border border-base-300 disabled:opacity-50 text-base-content rounded-xl flex flex-col items-center justify-center p-3 transition-colors"
+                >
+                  <div className="flex items-center gap-2 font-bold text-lg mb-0.5">
+                    <ChevronRight size={20} className="text-base-content/60" /> Next Question
+                  </div>
+                  <div className="text-xs font-medium text-base-content/60">Move to the next question</div>
+                </button>
+              </div>
+            )}
 
           </div>
         </div>
