@@ -7,7 +7,14 @@ const Login = () => {
   const [email, setEmail] = useState(
     () => localStorage.getItem("quiz_remembered_email") || "",
   );
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState(() => {
+    try {
+      const saved = localStorage.getItem("quiz_remembered_password");
+      return saved ? atob(saved) : "";
+    } catch {
+      return "";
+    }
+  });
   const [rememberMe, setRememberMe] = useState(() =>
     Boolean(localStorage.getItem("quiz_remembered_email")),
   );
@@ -30,8 +37,10 @@ const Login = () => {
       await login(email, password, rememberMe);
       if (rememberMe) {
         localStorage.setItem("quiz_remembered_email", email);
+        localStorage.setItem("quiz_remembered_password", btoa(password));
       } else {
         localStorage.removeItem("quiz_remembered_email");
+        localStorage.removeItem("quiz_remembered_password");
       }
       navigate(from, { replace: true });
     } catch (err) {
