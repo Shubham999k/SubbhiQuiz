@@ -137,6 +137,9 @@ export const setupSocket = (io) => {
       if (socket.user?.role === "student") return; // Students cannot broadcast state
       const session = ensureSession(sessionCode);
       session.latestState = state; // Cache it
+      if (state?.wildcardEnabled !== undefined) {
+        session.wildcardEnabled = !!state.wildcardEnabled;
+      }
       socket.to(sessionCode).emit("state_update", state);
     });
 
@@ -333,15 +336,14 @@ export const setupSocket = (io) => {
       if (!sessionCode || !roll) return;
       const session = ensureSession(sessionCode);
 
-      if (!session.wildcardEnabled) {
+      const isWildcardEnabled = session.wildcardEnabled || !!session.latestState?.wildcardEnabled;
+      if (!isWildcardEnabled) {
         socket.emit("student_wildcard_rejected", { reason: "Wildcard entry is not enabled." });
         return;
       }
 
-      if (session.rejectedWildcards.has(roll)) {
-        socket.emit("student_wildcard_rejected", { reason: "Your wildcard request was previously rejected by the teacher." });
-        return;
-      }
+      // Allow previously rejected/removed students to plead again when wildcard is enabled
+      session.rejectedWildcards.delete(roll);
 
       // Prevent duplicate requests
       const existing = session.wildcardRequests.find((r) => r.roll === roll);

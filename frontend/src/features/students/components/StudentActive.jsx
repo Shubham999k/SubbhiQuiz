@@ -893,81 +893,67 @@ const StudentActive = () => {
 
       {/* ── Persistent Locked Screen Popup ────────────────── */}
       {isLocked && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="bg-base-100 rounded-3xl shadow-2xl max-w-md w-full border-2 border-error/50 overflow-hidden animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="bg-base-100 rounded-2xl shadow-2xl max-w-sm w-full border border-base-300 p-5 space-y-4 animate-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="bg-error text-error-content p-6 text-center relative">
-              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 shadow-inner">
-                <Lock className="w-8 h-8 text-white" />
+            <div className="flex items-center gap-3 pb-3.5 border-b border-base-200">
+              <div className="w-10 h-10 rounded-xl bg-error/15 border border-error/25 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5 text-error" />
               </div>
-              <h2 className="text-2xl font-black text-white tracking-wide">You are Locked</h2>
-              <p className="text-white/80 text-xs font-semibold mt-1 truncate px-2">
-                Student: {studentInfo?.name} • Roll: {studentInfo?.roll}
-              </p>
+              <div className="min-w-0">
+                <h2 className="text-base font-extrabold text-base-content leading-tight">
+                  You are Locked
+                </h2>
+                <p className="text-xs text-base-content/60 truncate mt-0.5">
+                  {studentInfo?.name} • Roll: {studentInfo?.roll}
+                </p>
+              </div>
             </div>
 
-            {/* Body */}
-            <div className="p-6 text-center">
-              <div className="bg-error/10 border border-error/20 rounded-2xl p-4 mb-5 text-left">
-                <p className="text-base-content text-sm font-medium leading-relaxed">
-                  You have been locked out of the quiz due to multiple integrity violations or teacher action.
-                </p>
-                <p className="text-error font-bold text-xs mt-2">
-                  You cannot proceed until you are unlocked by your teacher or your wildcard entry request is approved.
-                </p>
-              </div>
+            <p className="text-xs text-base-content/75 leading-relaxed">
+              Locked due to integrity violations or teacher action. Wait for your teacher to unlock you or plead via wildcard.
+            </p>
 
-              {/* Wildcard Section */}
-              {projectorState?.wildcardEnabled ? (
-                <div className="bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 rounded-2xl p-5 mb-3">
-                  <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/50 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl animate-bounce">
-                    🧞‍♂️
+            {/* Wildcard Action */}
+            {projectorState?.wildcardEnabled ? (
+              <div className="space-y-2.5">
+                {pleadStatus === "idle" && (
+                  <button
+                    onClick={handlePleadForWildcard}
+                    className="w-full py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-content rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                  >
+                    <Sparkles size={15} /> Plead for Wildcard Entry
+                  </button>
+                )}
+
+                {pleadStatus === "pending" && (
+                  <div className="py-2.5 px-3 bg-primary/10 border border-primary/20 rounded-lg text-primary text-xs font-semibold flex items-center justify-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    Waiting for teacher approval...
                   </div>
-                  <h4 className="font-bold text-base-content text-base mb-1">Wildcard Entry Available!</h4>
-                  <p className="text-xs text-base-content/70 mb-4 leading-relaxed">
-                    Your teacher has opened wildcard entries. You can plead to re-enter the quiz.
-                  </p>
+                )}
 
-                  {pleadStatus === "idle" && (
+                {pleadStatus === "rejected" && (
+                  <>
+                    <div className="py-2 px-3 bg-error/10 border border-error/20 rounded-lg text-error text-xs font-semibold flex items-center gap-2">
+                      <XCircle className="w-4 h-4 shrink-0" />
+                      <span>Request rejected. You remain locked.</span>
+                    </div>
                     <button
                       onClick={handlePleadForWildcard}
-                      className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-bold shadow-md hover:shadow-lg transition-all active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-content rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                     >
-                      <Sparkles size={16} /> Plead for Wildcard Entry
+                      <Sparkles size={15} /> Try Pleading Again
                     </button>
-                  )}
-
-                  {pleadStatus === "pending" && (
-                    <div className="p-3 bg-purple-100/80 dark:bg-purple-900/50 rounded-xl text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center justify-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                      Request sent! Waiting for teacher approval...
-                    </div>
-                  )}
-
-                  {pleadStatus === "rejected" && (
-                    <div className="space-y-3">
-                      <div className="p-3 bg-error/10 border border-error/20 rounded-xl text-error text-xs font-bold">
-                        ❌ Your wildcard request was rejected. You remain locked.
-                      </div>
-                      <button
-                        onClick={handlePleadForWildcard}
-                        className="text-xs text-purple-600 hover:underline font-bold cursor-pointer"
-                      >
-                        Try Pleading Again
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="bg-base-200 rounded-2xl p-5 mb-3 text-center border border-base-300">
-                  <Clock className="w-6 h-6 text-base-content/40 mx-auto mb-2 animate-pulse" />
-                  <p className="text-sm font-bold text-base-content/80">Wildcard entry is currently disabled</p>
-                  <p className="text-xs text-base-content/60 mt-1">
-                    Please inform your teacher to unlock your roll number ({studentInfo?.roll}) or open wildcard entry.
-                  </p>
-                </div>
-              )}
-            </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-xs text-base-content/60">
+                <Clock className="w-4 h-4 shrink-0 text-base-content/50" />
+                <span>Wildcard disabled. Ask your teacher to unlock Roll {studentInfo?.roll}.</span>
+              </div>
+            )}
           </div>
         </div>
       )}

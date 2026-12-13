@@ -277,22 +277,24 @@ const Landing = () => {
               initial="hidden"
               animate="visible"
               custom={3}
-              className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"
+              className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5"
             >
-              <Link
-                to="/login"
-                className="w-full sm:w-auto rounded-xl bg-primary px-7 py-3.5 text-sm font-bold text-primary-content shadow-lg shadow-primary/25 hover:brightness-95 transition-all flex items-center justify-center gap-2 active:scale-95"
-              >
-                <QrCode className="w-4 h-4" />
-                Scan &amp; Attempt
-              </Link>
-              <Link
-                to="/categories"
-                className="w-full sm:w-auto rounded-xl bg-base-100 border border-base-300 px-7 py-3.5 text-sm font-bold text-base-content hover:border-primary/50 transition-all flex items-center justify-center gap-2 active:scale-95"
-              >
-                <Play className="w-4 h-4" />
-                Practise Solo
-              </Link>
+              {[
+                { icon: Zap, text: "Speed-Based Scoring" },
+                { icon: QrCode, text: "Instant QR Join" },
+                { icon: Trophy, text: "Live Leaderboards" },
+              ].map((pill) => {
+                const Icon = pill.icon;
+                return (
+                  <span
+                    key={pill.text}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-base-200/80 border border-base-300 text-xs font-bold text-base-content/80"
+                  >
+                    <Icon className="w-3.5 h-3.5 text-primary" />
+                    {pill.text}
+                  </span>
+                );
+              })}
             </motion.div>
           </div>
 
