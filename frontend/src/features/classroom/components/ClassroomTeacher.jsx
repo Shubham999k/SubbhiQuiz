@@ -570,7 +570,7 @@ const ClassroomTeacher = () => {
       })),
       cumulativeAnswers: cumulativeStudentAnswers,
     };
-    
+
     setResultsReleased(true);
     releaseResults(resultPayload);
 
@@ -971,779 +971,771 @@ const ClassroomTeacher = () => {
 
 
 
-      {/* ── Wildcard Panel Modal ──────────────────────────────────── */}
-      {showWildcardPanel && (
-        <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-          <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
-            <button onClick={() => setShowWildcardPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
-              <X size={20} />
-            </button>
-            <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
-              <Sparkles size={26} className="text-primary" /> Wildcard Requests
-              <span className="bg-primary/10 text-primary text-sm px-3 py-1 rounded-full font-black">
-                {wildcardRequests.length}
-              </span>
-            </h3>
+        {/* ── Wildcard Panel Modal ──────────────────────────────────── */}
+        {showWildcardPanel && (
+          <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
+            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
+              <button onClick={() => setShowWildcardPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
+                <X size={20} />
+              </button>
+              <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
+                <Sparkles size={26} className="text-primary" /> Wildcard Requests
+                <span className="bg-primary/10 text-primary text-sm px-3 py-1 rounded-full font-black">
+                  {wildcardRequests.length}
+                </span>
+              </h3>
 
-            {/* Search & Bulk Actions */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
-              <div className="relative w-full sm:w-72">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={wildcardSearchQuery}
-                  onChange={(e) => setWildcardSearchQuery(e.target.value)}
-                  className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
-                />
+              {/* Search & Bulk Actions */}
+              <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
+                <div className="relative w-full sm:w-72">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={wildcardSearchQuery}
+                    onChange={(e) => setWildcardSearchQuery(e.target.value)}
+                    className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2.5 flex-wrap justify-end">
+                  <button
+                    onClick={handleApproveAllWildcard}
+                    disabled={wildcardRequests.length === 0}
+                    className="px-4 py-2 rounded-xl font-bold text-sm bg-success/15 text-success hover:bg-success/25 border border-success/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
+                  >
+                    <Check size={16} /> Accept All ({wildcardRequests.length})
+                  </button>
+                  <button
+                    onClick={handleRejectAllWildcard}
+                    disabled={wildcardRequests.length === 0}
+                    className="px-4 py-2 rounded-xl font-bold text-sm bg-error/15 text-error hover:bg-error/25 border border-error/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
+                  >
+                    <X size={16} /> Reject All
+                  </button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-wrap justify-end">
-                <button
-                  onClick={handleApproveAllWildcard}
-                  disabled={wildcardRequests.length === 0}
-                  className="px-4 py-2 rounded-xl font-bold text-sm bg-success/15 text-success hover:bg-success/25 border border-success/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
-                >
-                  <Check size={16} /> Accept All ({wildcardRequests.length})
-                </button>
-                <button
-                  onClick={handleRejectAllWildcard}
-                  disabled={wildcardRequests.length === 0}
-                  className="px-4 py-2 rounded-xl font-bold text-sm bg-error/15 text-error hover:bg-error/25 border border-error/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
-                >
-                  <X size={16} /> Reject All
-                </button>
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="flex-1 overflow-y-auto border border-base-200 rounded-2xl">
-              <table className="w-full text-left">
-                <thead className="sticky top-0 bg-base-200/80 backdrop-blur-sm border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3.5 pl-4 w-12">#</th>
-                    <th className="py-3.5">Name</th>
-                    <th className="py-3.5">Roll No.</th>
-                    <th className="py-3.5">Batch</th>
-                    <th className="py-3.5 pr-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-base-200">
-                  {(() => {
-                    const q = wildcardSearchQuery.trim().toLowerCase();
-                    const filtered = wildcardRequests.filter(
-                      (r) =>
-                        !q ||
-                        r.name?.toLowerCase().includes(q) ||
-                        String(r.roll)?.toLowerCase().includes(q) ||
-                        r.batch?.toLowerCase().includes(q)
-                    );
-                    if (filtered.length === 0) {
-                      return (
-                        <tr>
-                          <td colSpan="5" className="py-16 text-center text-base-content/50 text-sm font-medium">
-                            {wildcardRequests.length === 0
-                              ? "No pending wildcard requests."
-                              : "No wildcard requests match your search."}
-                          </td>
-                        </tr>
+              {/* Table */}
+              <div className="flex-1 overflow-y-auto border border-base-200 rounded-2xl">
+                <table className="w-full text-left">
+                  <thead className="sticky top-0 bg-base-200/80 backdrop-blur-sm border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
+                    <tr>
+                      <th className="py-3.5 pl-4 w-12">#</th>
+                      <th className="py-3.5">Name</th>
+                      <th className="py-3.5">Roll No.</th>
+                      <th className="py-3.5">Batch</th>
+                      <th className="py-3.5 pr-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-base-200">
+                    {(() => {
+                      const q = wildcardSearchQuery.trim().toLowerCase();
+                      const filtered = wildcardRequests.filter(
+                        (r) =>
+                          !q ||
+                          r.name?.toLowerCase().includes(q) ||
+                          String(r.roll)?.toLowerCase().includes(q) ||
+                          r.batch?.toLowerCase().includes(q)
                       );
-                    }
-                    return filtered.map((req, idx) => (
-                      <tr key={req.roll} className="hover:bg-base-200/50 transition-colors">
-                        <td className="py-3.5 pl-4 text-base-content/50 font-bold text-xs">{idx + 1}</td>
-                        <td className="py-3.5 font-bold text-base-content text-sm">{req.name}</td>
-                        <td className="py-3.5 text-base-content/70 font-mono text-xs">{req.roll}</td>
-                        <td className="py-3.5 text-base-content/60 text-xs">{req.batch || "—"}</td>
-                        <td className="py-3.5 pr-4">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => handleApproveWildcard(req.roll)}
-                              className="px-3 py-1.5 bg-success/15 text-success hover:bg-success/25 border border-success/30 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <Check size={14} /> Accept
-                            </button>
-                            <button
-                              onClick={() => handleRejectWildcard(req.roll)}
-                              className="px-3 py-1.5 bg-error/15 text-error hover:bg-error/25 border border-error/30 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <X size={14} /> Reject
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ));
-                  })()}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Pending Panel Modal ──────────────────────────────────── */}
-      {showPendingPanel && (
-        <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-          <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
-            <button onClick={() => setShowPendingPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
-              <X size={20} />
-            </button>
-            <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
-              <UserPlus size={26} className="text-amber-500" /> Join Requests
-              <span className="bg-amber-500/15 text-amber-500 text-sm px-3 py-1 rounded-full font-black">
-                {pendingRequests.length}
-              </span>
-            </h3>
-
-            {/* Search & Bulk Actions */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
-              <div className="relative w-full sm:w-72">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={pendingSearchQuery}
-                  onChange={(e) => setPendingSearchQuery(e.target.value)}
-                  className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
-                />
-              </div>
-
-              <div className="flex items-center gap-2.5 flex-wrap justify-end">
-                <button
-                  onClick={handleApproveAllPending}
-                  disabled={pendingRequests.length === 0}
-                  className="px-4 py-2 rounded-xl font-bold text-sm bg-success/15 text-success hover:bg-success/25 border border-success/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
-                >
-                  <Check size={16} /> Accept All ({pendingRequests.length})
-                </button>
-                <button
-                  onClick={handleRejectAllPending}
-                  disabled={pendingRequests.length === 0}
-                  className="px-4 py-2 rounded-xl font-bold text-sm bg-error/15 text-error hover:bg-error/25 border border-error/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
-                >
-                  <X size={16} /> Reject All
-                </button>
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="flex-1 overflow-y-auto border border-base-200 rounded-2xl">
-              <table className="w-full text-left">
-                <thead className="sticky top-0 bg-base-200/80 backdrop-blur-sm border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3.5 pl-4 w-12">#</th>
-                    <th className="py-3.5">Name</th>
-                    <th className="py-3.5">Roll No.</th>
-                    <th className="py-3.5">Batch</th>
-                    <th className="py-3.5 pr-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-base-200">
-                  {(() => {
-                    const q = pendingSearchQuery.trim().toLowerCase();
-                    const filtered = pendingRequests.filter(
-                      (r) =>
-                        !q ||
-                        r.name?.toLowerCase().includes(q) ||
-                        String(r.roll)?.toLowerCase().includes(q) ||
-                        r.batch?.toLowerCase().includes(q)
-                    );
-                    if (filtered.length === 0) {
-                      return (
-                        <tr>
-                          <td colSpan="5" className="py-16 text-center text-base-content/50 text-sm font-medium">
-                            {pendingRequests.length === 0
-                              ? "No pending join requests."
-                              : "No join requests match your search."}
-                          </td>
-                        </tr>
-                      );
-                    }
-                    return filtered.map((req, idx) => (
-                      <tr key={req.roll} className="hover:bg-base-200/50 transition-colors">
-                        <td className="py-3.5 pl-4 text-base-content/50 font-bold text-xs">{idx + 1}</td>
-                        <td className="py-3.5 font-bold text-base-content text-sm">{req.name}</td>
-                        <td className="py-3.5 text-base-content/70 font-mono text-xs">{req.roll}</td>
-                        <td className="py-3.5 text-base-content/60 text-xs">{req.batch || "—"}</td>
-                        <td className="py-3.5 pr-4">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => handleApprovePending(req.roll)}
-                              className="px-3 py-1.5 bg-success/15 text-success hover:bg-success/25 border border-success/30 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <Check size={14} /> Accept
-                            </button>
-                            <button
-                              onClick={() => handleRejectPending(req.roll)}
-                              className="px-3 py-1.5 bg-error/15 text-error hover:bg-error/25 border border-error/30 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <X size={14} /> Reject
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ));
-                  })()}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Removed Students Modal ─────────────────────────────────── */}
-      {showRemovedPanel && (
-        <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-          <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
-            <button onClick={() => setShowRemovedPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
-              <X size={20} />
-            </button>
-            <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
-              <X size={26} className="text-rose-500" /> Removed Students
-              <span className="bg-rose-500/15 text-rose-500 text-sm px-3 py-1 rounded-full font-black">
-                {removedStudents.length}
-              </span>
-            </h3>
-
-            {/* Search & Bulk Actions */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
-              <div className="relative w-full sm:w-72">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={removedSearchQuery}
-                  onChange={(e) => setRemovedSearchQuery(e.target.value)}
-                  className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
-                />
-              </div>
-
-              <div className="flex items-center gap-2.5 flex-wrap justify-end">
-                <button
-                  onClick={handleRestoreAllRemoved}
-                  disabled={removedStudents.length === 0}
-                  className="px-4 py-2 rounded-xl font-bold text-sm bg-success/15 text-success hover:bg-success/25 border border-success/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
-                >
-                  <Check size={16} /> Restore All ({removedStudents.length})
-                </button>
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="flex-1 overflow-y-auto border border-base-200 rounded-2xl">
-              <table className="w-full text-left">
-                <thead className="sticky top-0 bg-base-200/80 backdrop-blur-sm border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3.5 pl-4 w-12">#</th>
-                    <th className="py-3.5">Name</th>
-                    <th className="py-3.5">Roll No.</th>
-                    <th className="py-3.5">Removed At</th>
-                    <th className="py-3.5 pr-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-base-200">
-                  {(() => {
-                    const q = removedSearchQuery.trim().toLowerCase();
-                    const filtered = removedStudents.filter(
-                      (s) =>
-                        !q ||
-                        s.name?.toLowerCase().includes(q) ||
-                        String(s.roll)?.toLowerCase().includes(q) ||
-                        s.batch?.toLowerCase().includes(q)
-                    );
-                    if (filtered.length === 0) {
-                      return (
-                        <tr>
-                          <td colSpan="5" className="py-16 text-center text-base-content/50 text-sm font-medium">
-                            {removedStudents.length === 0
-                              ? "No students have been removed from this session."
-                              : "No removed students match your search."}
-                          </td>
-                        </tr>
-                      );
-                    }
-                    return filtered.map((student, idx) => (
-                      <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
-                        <td className="py-3.5 pl-4 text-base-content/50 font-bold text-xs">{idx + 1}</td>
-                        <td className="py-3.5 font-bold text-base-content text-sm">{student.name}</td>
-                        <td className="py-3.5 text-base-content/70 font-mono text-xs">
-                          {student.roll} {student.batch && `• ${student.batch}`}
-                        </td>
-                        <td className="py-3.5 text-rose-500/80 text-xs font-medium">{student.removedAt || "—"}</td>
-                        <td className="py-3.5 pr-4 text-right">
-                          <button
-                            onClick={() => handleRestoreRemoved(student.roll)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-success/15 text-success hover:bg-success/25 border border-success/30 rounded-lg text-xs font-bold transition-colors cursor-pointer"
-                          >
-                            <Check size={14} /> Restore
-                          </button>
-                        </td>
-                      </tr>
-                    ));
-                  })()}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Locked Students Modal ─────────────────────────────────── */}
-      {showLockedPanel && (
-        <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-          <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
-            <button onClick={() => setShowLockedPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
-              <X size={20} />
-            </button>
-            <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
-              <Lock size={24} className="text-pink-500" /> Locked Students
-              <span className="bg-pink-500/15 text-pink-500 text-sm px-3 py-1 rounded-full font-black">
-                {lockedCount}
-              </span>
-            </h3>
-
-            {/* Search & Bulk Actions */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
-              <div className="relative w-full sm:w-72">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={lockedSearchQuery}
-                  onChange={(e) => setLockedSearchQuery(e.target.value)}
-                  className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
-                />
-              </div>
-
-              <div className="flex items-center gap-2.5 flex-wrap justify-end">
-                <button
-                  onClick={handleUnlockAllStudents}
-                  disabled={lockedCount === 0}
-                  className="px-4 py-2 rounded-xl font-bold text-sm bg-success/15 text-success hover:bg-success/25 border border-success/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
-                >
-                  <Unlock size={16} /> Unlock All ({lockedCount})
-                </button>
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="flex-1 overflow-y-auto border border-base-200 rounded-2xl">
-              <table className="w-full text-left">
-                <thead className="sticky top-0 bg-base-200/80 backdrop-blur-sm border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3.5 pl-4 w-12">#</th>
-                    <th className="py-3.5">Name</th>
-                    <th className="py-3.5">Roll No.</th>
-                    <th className="py-3.5">Batch</th>
-                    <th className="py-3.5 pr-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-base-200">
-                  {(() => {
-                    const q = lockedSearchQuery.trim().toLowerCase();
-                    const lockedList = joinedStudents.filter((s) => studentViolations[s.roll]?.locked);
-                    const filtered = lockedList.filter(
-                      (s) =>
-                        !q ||
-                        s.name?.toLowerCase().includes(q) ||
-                        String(s.roll)?.toLowerCase().includes(q) ||
-                        s.batch?.toLowerCase().includes(q)
-                    );
-                    if (filtered.length === 0) {
-                      return (
-                        <tr>
-                          <td colSpan="5" className="py-16 text-center text-base-content/50 text-sm font-medium">
-                            {lockedList.length === 0
-                              ? "No students are currently locked."
-                              : "No locked students match your search."}
-                          </td>
-                        </tr>
-                      );
-                    }
-                    return filtered.map((student, idx) => (
-                      <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
-                        <td className="py-3.5 pl-4 text-base-content/50 font-bold text-xs">{idx + 1}</td>
-                        <td className="py-3.5 font-bold text-base-content text-sm">{student.name}</td>
-                        <td className="py-3.5 text-base-content/70 font-mono text-xs">{student.roll}</td>
-                        <td className="py-3.5 text-base-content/60 text-xs">{student.batch || "—"}</td>
-                        <td className="py-3.5 pr-4 text-right">
-                          <button
-                            onClick={() => handleUnlockStudent(student.roll)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-success/15 text-success hover:bg-success/25 border border-success/30 rounded-lg text-xs font-bold transition-colors cursor-pointer"
-                          >
-                            <Unlock size={14} /> Unlock
-                          </button>
-                        </td>
-                      </tr>
-                    ));
-                  })()}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── View All Students Modal ──────────────────────────────────── */}
-      {showViewAllModal && (
-        <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-          <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
-            <button onClick={() => setShowViewAllModal(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors">
-              <X size={20} />
-            </button>
-            <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
-              <Users size={28} className="text-primary" /> Live Students
-              <span className="bg-primary/10 text-primary text-sm px-3 py-1 rounded-full font-black">
-                {joinedStudents.length}
-              </span>
-            </h3>
-
-            {/* Tabs & Search */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
-              <div
-                ref={viewAllTabsRef}
-                className="relative flex bg-base-200 p-1 rounded-xl gap-1"
-              >
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 bottom-1 rounded-lg bg-primary shadow-sm transition-all duration-300 ease-out pointer-events-none"
-                  style={{
-                    left: `${viewAllSliderStyle.left}px`,
-                    width: `${viewAllSliderStyle.width}px`,
-                    opacity: viewAllSliderStyle.opacity,
-                  }}
-                />
-                {[
-                  {
-                    id: "all",
-                    label: "All",
-                    icon: Users,
-                    count: joinedStudents.length,
-                    badgeClass: "bg-base-300 text-base-content",
-                    textClass: "text-base-content/70 hover:text-base-content",
-                  },
-                  {
-                    id: "focused",
-                    label: "Focused",
-                    icon: CheckCircle2,
-                    count: focusedCount,
-                    badgeClass: "bg-emerald-500/20 text-emerald-500",
-                    textClass: "text-emerald-500/80 hover:text-emerald-500",
-                  },
-                  {
-                    id: "unfocused",
-                    label: "Unfocused",
-                    icon: EyeOff,
-                    count: unfocusedCount,
-                    badgeClass: "bg-amber-500/20 text-amber-500",
-                    textClass: "text-amber-500/80 hover:text-amber-500",
-                  },
-                  {
-                    id: "locked",
-                    label: "Locked",
-                    icon: Lock,
-                    count: lockedCount,
-                    badgeClass: "bg-error/20 text-error",
-                    textClass: "text-error/80 hover:text-error",
-                  },
-                ].map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive = viewAllTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      ref={(el) => {
-                        viewAllTabBtnRefs.current[tab.id] = el;
-                      }}
-                      onClick={() => setViewAllTab(tab.id)}
-                      className={`relative z-10 px-3 py-2 rounded-lg font-bold text-xs sm:text-sm transition-colors duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                        isActive
-                          ? "text-primary-content"
-                          : tab.textClass
-                      }`}
-                    >
-                      <Icon size={14} className="shrink-0" />
-                      <span>{tab.label}</span>
-                      <span
-                        className={`text-xs px-1.5 py-0.5 rounded-full font-extrabold ${
-                          isActive
-                            ? "bg-black/15 text-primary-content"
-                            : tab.badgeClass
-                        }`}
-                      >
-                        {tab.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={viewAllSearchQuery}
-                  onChange={(e) => setViewAllSearchQuery(e.target.value)}
-                  className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
-                />
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="flex-1 overflow-y-auto rounded-xl border border-base-200">
-              <table className="w-full table-fixed text-left relative">
-                <thead className="sticky top-0 bg-base-200/90 backdrop-blur-md text-xs font-bold text-base-content/50 uppercase tracking-wider z-10">
-                  <tr>
-                    <th className="py-4 pl-6 w-14">#</th>
-                    <th className="py-4 w-[26%]">Name</th>
-                    <th className="py-4 w-[18%]">Roll No.</th>
-                    <th className="py-4 w-[16%]">Batch</th>
-                    <th className="py-4 w-[20%] text-center">Status</th>
-                    <th className="py-4 w-28 text-center pr-6">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-base-200 bg-base-100">
-                  {(() => {
-                    const viewAllFiltered = joinedStudents
-                      .filter((s) => {
-                        const v = studentViolations[s.roll];
-                        if (viewAllTab === "locked") return v?.locked;
-                        if (viewAllTab === "focused") return !v?.count && !v?.locked;
-                        if (viewAllTab === "unfocused") return v?.count > 0 && !v?.locked;
-                        return true;
-                      })
-                      .filter((s) => {
-                        if (!viewAllSearchQuery) return true;
-                        const q = viewAllSearchQuery.toLowerCase();
+                      if (filtered.length === 0) {
                         return (
-                          s.name.toLowerCase().includes(q) ||
-                          s.roll.toLowerCase().includes(q) ||
-                          (s.batch && s.batch.toLowerCase().includes(q))
+                          <tr>
+                            <td colSpan="5" className="py-16 text-center text-base-content/50 text-sm font-medium">
+                              {wildcardRequests.length === 0
+                                ? "No pending wildcard requests."
+                                : "No wildcard requests match your search."}
+                            </td>
+                          </tr>
                         );
-                      });
-
-                    if (viewAllFiltered.length === 0) {
-                      return (
-                        <tr>
-                          <td colSpan={6} className="py-12 text-center text-base-content/50 font-medium">
-                            No students match your criteria.
-                          </td>
-                        </tr>
-                      );
-                    }
-
-                    return viewAllFiltered.map((student, idx) => {
-                      const vData = studentViolations[student.roll];
-                      const isUnfocused = vData && vData.count > 0;
-                      return (
-                        <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
-                          <td className="py-4 pl-6 text-base-content/50 font-bold text-sm">{idx + 1}</td>
-                          <td className="py-4 font-bold text-base-content">{student.name}</td>
-                          <td className="py-4 text-base-content/60 font-mono text-sm">{student.roll}</td>
-                          <td className="py-4 text-base-content/60 text-sm">{student.batch || "—"}</td>
-                          <td className="py-4 text-center">
-                            {vData?.locked ? (
-                              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error text-white text-xs font-bold shadow-sm">
-                                <Lock size={12} /> Locked
-                              </div>
-                            ) : isUnfocused ? (
-                              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error/10 text-error text-xs font-bold border border-error/20">
-                                <div className="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></div> Unfocused
-                              </div>
-                            ) : (
-                              <div className="inline-flex items-center gap-1.5 text-base-content/60 text-xs font-bold px-2.5 py-1">
-                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Focused
-                              </div>
-                            )}
-                          </td>
-                          <td className="py-4 pr-6">
-                            <div className="flex items-center justify-center gap-2">
-                              {vData?.locked ? (
-                                <button
-                                  onClick={() => handleUnlockStudent(student.roll)}
-                                  className="group/lock relative p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm transition-colors border border-success/30 flex items-center justify-center cursor-pointer"
-                                  aria-label="Unlock"
-                                >
-                                  <Unlock size={14} />
-                                  <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
-                                    Unlock
-                                  </span>
-                                </button>
-                              ) : (
-                                <button
-                                  onClick={() => handleLockStudent(student.roll)}
-                                  className="group/lock relative p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm transition-colors border border-error/30 flex items-center justify-center cursor-pointer"
-                                  aria-label="Lock"
-                                >
-                                  <Lock size={14} />
-                                  <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
-                                    Lock
-                                  </span>
-                                </button>
-                              )}
+                      }
+                      return filtered.map((req, idx) => (
+                        <tr key={req.roll} className="hover:bg-base-200/50 transition-colors">
+                          <td className="py-3.5 pl-4 text-base-content/50 font-bold text-xs">{idx + 1}</td>
+                          <td className="py-3.5 font-bold text-base-content text-sm">{req.name}</td>
+                          <td className="py-3.5 text-base-content/70 font-mono text-xs">{req.roll}</td>
+                          <td className="py-3.5 text-base-content/60 text-xs">{req.batch || "—"}</td>
+                          <td className="py-3.5 pr-4">
+                            <div className="flex items-center justify-end gap-2">
                               <button
-                                onClick={() => handleRemoveStudent(student.roll)}
-                                className="group/remove relative p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm transition-colors border border-rose-500/30 flex items-center justify-center cursor-pointer"
-                                aria-label="Remove"
+                                onClick={() => handleApproveWildcard(req.roll)}
+                                className="px-3 py-1.5 bg-success/15 text-success hover:bg-success/25 border border-success/30 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                               >
-                                <X size={14} />
-                                <span className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/remove:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-error z-50">
-                                  Remove
-                                </span>
+                                <Check size={14} /> Accept
+                              </button>
+                              <button
+                                onClick={() => handleRejectWildcard(req.roll)}
+                                className="px-3 py-1.5 bg-error/15 text-error hover:bg-error/25 border border-error/30 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                <X size={14} /> Reject
                               </button>
                             </div>
                           </td>
                         </tr>
+                      ));
+                    })()}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Pending Panel Modal ──────────────────────────────────── */}
+        {showPendingPanel && (
+          <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
+            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
+              <button onClick={() => setShowPendingPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
+                <X size={20} />
+              </button>
+              <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
+                <UserPlus size={26} className="text-amber-500" /> Join Requests
+                <span className="bg-amber-500/15 text-amber-500 text-sm px-3 py-1 rounded-full font-black">
+                  {pendingRequests.length}
+                </span>
+              </h3>
+
+              {/* Search & Bulk Actions */}
+              <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
+                <div className="relative w-full sm:w-72">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={pendingSearchQuery}
+                    onChange={(e) => setPendingSearchQuery(e.target.value)}
+                    className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2.5 flex-wrap justify-end">
+                  <button
+                    onClick={handleApproveAllPending}
+                    disabled={pendingRequests.length === 0}
+                    className="px-4 py-2 rounded-xl font-bold text-sm bg-success/15 text-success hover:bg-success/25 border border-success/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
+                  >
+                    <Check size={16} /> Accept All ({pendingRequests.length})
+                  </button>
+                  <button
+                    onClick={handleRejectAllPending}
+                    disabled={pendingRequests.length === 0}
+                    className="px-4 py-2 rounded-xl font-bold text-sm bg-error/15 text-error hover:bg-error/25 border border-error/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
+                  >
+                    <X size={16} /> Reject All
+                  </button>
+                </div>
+              </div>
+
+              {/* Table */}
+              <div className="flex-1 overflow-y-auto border border-base-200 rounded-2xl">
+                <table className="w-full text-left">
+                  <thead className="sticky top-0 bg-base-200/80 backdrop-blur-sm border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
+                    <tr>
+                      <th className="py-3.5 pl-4 w-12">#</th>
+                      <th className="py-3.5">Name</th>
+                      <th className="py-3.5">Roll No.</th>
+                      <th className="py-3.5">Batch</th>
+                      <th className="py-3.5 pr-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-base-200">
+                    {(() => {
+                      const q = pendingSearchQuery.trim().toLowerCase();
+                      const filtered = pendingRequests.filter(
+                        (r) =>
+                          !q ||
+                          r.name?.toLowerCase().includes(q) ||
+                          String(r.roll)?.toLowerCase().includes(q) ||
+                          r.batch?.toLowerCase().includes(q)
                       );
-                    });
-                  })()}
-                </tbody>
-              </table>
+                      if (filtered.length === 0) {
+                        return (
+                          <tr>
+                            <td colSpan="5" className="py-16 text-center text-base-content/50 text-sm font-medium">
+                              {pendingRequests.length === 0
+                                ? "No pending join requests."
+                                : "No join requests match your search."}
+                            </td>
+                          </tr>
+                        );
+                      }
+                      return filtered.map((req, idx) => (
+                        <tr key={req.roll} className="hover:bg-base-200/50 transition-colors">
+                          <td className="py-3.5 pl-4 text-base-content/50 font-bold text-xs">{idx + 1}</td>
+                          <td className="py-3.5 font-bold text-base-content text-sm">{req.name}</td>
+                          <td className="py-3.5 text-base-content/70 font-mono text-xs">{req.roll}</td>
+                          <td className="py-3.5 text-base-content/60 text-xs">{req.batch || "—"}</td>
+                          <td className="py-3.5 pr-4">
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                onClick={() => handleApprovePending(req.roll)}
+                                className="px-3 py-1.5 bg-success/15 text-success hover:bg-success/25 border border-success/30 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                <Check size={14} /> Accept
+                              </button>
+                              <button
+                                onClick={() => handleRejectPending(req.roll)}
+                                className="px-3 py-1.5 bg-error/15 text-error hover:bg-error/25 border border-error/30 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                <X size={14} /> Reject
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ));
+                    })()}
+                  </tbody>
+                </table>
+              </div>
             </div>
-
           </div>
-        </div>
-      )}
+        )}
 
-      {/* ── Controls Row (Unified Bar) ─────────────────────────────────── */}
-      {!quizCompleted && (
-        <div className="bg-base-100 rounded-2xl shadow-sm border border-base-300 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 xl:divide-x divide-base-300 mb-3">
-          {/* Join Mode */}
-          <div className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3 relative">
-            {pendingRequests.length > 0 && (
-              <div
-                onClick={() => setShowPendingPanel((p) => !p)}
-                className="absolute -top-2 -right-2 bg-warning text-warning-content w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold shadow cursor-pointer animate-bounce z-10"
-              >
-                {pendingRequests.length}
+        {/* ── Removed Students Modal ─────────────────────────────────── */}
+        {showRemovedPanel && (
+          <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
+            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
+              <button onClick={() => setShowRemovedPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
+                <X size={20} />
+              </button>
+              <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
+                <X size={26} className="text-rose-500" /> Removed Students
+                <span className="bg-rose-500/15 text-rose-500 text-sm px-3 py-1 rounded-full font-black">
+                  {removedStudents.length}
+                </span>
+              </h3>
+
+              {/* Search & Bulk Actions */}
+              <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
+                <div className="relative w-full sm:w-72">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={removedSearchQuery}
+                    onChange={(e) => setRemovedSearchQuery(e.target.value)}
+                    className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2.5 flex-wrap justify-end">
+                  <button
+                    onClick={handleRestoreAllRemoved}
+                    disabled={removedStudents.length === 0}
+                    className="px-4 py-2 rounded-xl font-bold text-sm bg-success/15 text-success hover:bg-success/25 border border-success/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
+                  >
+                    <Check size={16} /> Restore All ({removedStudents.length})
+                  </button>
+                </div>
               </div>
-            )}
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <UserPlus size={15} className="text-primary shrink-0" />
-                <h3 className="font-bold text-base-content text-xs md:text-sm truncate">Join Mode</h3>
+
+              {/* Table */}
+              <div className="flex-1 overflow-y-auto border border-base-200 rounded-2xl">
+                <table className="w-full text-left">
+                  <thead className="sticky top-0 bg-base-200/80 backdrop-blur-sm border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
+                    <tr>
+                      <th className="py-3.5 pl-4 w-12">#</th>
+                      <th className="py-3.5">Name</th>
+                      <th className="py-3.5">Roll No.</th>
+                      <th className="py-3.5">Removed At</th>
+                      <th className="py-3.5 pr-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-base-200">
+                    {(() => {
+                      const q = removedSearchQuery.trim().toLowerCase();
+                      const filtered = removedStudents.filter(
+                        (s) =>
+                          !q ||
+                          s.name?.toLowerCase().includes(q) ||
+                          String(s.roll)?.toLowerCase().includes(q) ||
+                          s.batch?.toLowerCase().includes(q)
+                      );
+                      if (filtered.length === 0) {
+                        return (
+                          <tr>
+                            <td colSpan="5" className="py-16 text-center text-base-content/50 text-sm font-medium">
+                              {removedStudents.length === 0
+                                ? "No students have been removed from this session."
+                                : "No removed students match your search."}
+                            </td>
+                          </tr>
+                        );
+                      }
+                      return filtered.map((student, idx) => (
+                        <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
+                          <td className="py-3.5 pl-4 text-base-content/50 font-bold text-xs">{idx + 1}</td>
+                          <td className="py-3.5 font-bold text-base-content text-sm">{student.name}</td>
+                          <td className="py-3.5 text-base-content/70 font-mono text-xs">
+                            {student.roll} {student.batch && `• ${student.batch}`}
+                          </td>
+                          <td className="py-3.5 text-rose-500/80 text-xs font-medium">{student.removedAt || "—"}</td>
+                          <td className="py-3.5 pr-4 text-right">
+                            <button
+                              onClick={() => handleRestoreRemoved(student.roll)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-success/15 text-success hover:bg-success/25 border border-success/30 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                            >
+                              <Check size={14} /> Restore
+                            </button>
+                          </td>
+                        </tr>
+                      ));
+                    })()}
+                  </tbody>
+                </table>
               </div>
-              <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Accept mode</p>
             </div>
-            <Dropdown
-              options={[
-                { label: "Auto", value: "Auto Allow" },
-                { label: "Manual", value: "Manual Allow" },
-              ]}
-              value={joinMode}
-              onChange={(val) => {
-                setJoinMode(val);
-                toast.success(`Join mode set to ${val}`, { duration: 2000 });
-              }}
-              className="w-24 md:w-28 text-xs shrink-0"
-            />
           </div>
+        )}
 
-          {/* Wildcard Entry */}
-          <div className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3 relative">
-            {wildcardRequests.length > 0 && (
-              <div
-                onClick={() => setShowWildcardPanel((p) => !p)}
-                className="absolute -top-2 -right-2 bg-secondary text-secondary-content w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold shadow cursor-pointer animate-bounce z-10"
-              >
-                {wildcardRequests.length}
+        {/* ── Locked Students Modal ─────────────────────────────────── */}
+        {showLockedPanel && (
+          <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
+            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
+              <button onClick={() => setShowLockedPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
+                <X size={20} />
+              </button>
+              <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
+                <Lock size={24} className="text-pink-500" /> Locked Students
+                <span className="bg-pink-500/15 text-pink-500 text-sm px-3 py-1 rounded-full font-black">
+                  {lockedCount}
+                </span>
+              </h3>
+
+              {/* Search & Bulk Actions */}
+              <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
+                <div className="relative w-full sm:w-72">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={lockedSearchQuery}
+                    onChange={(e) => setLockedSearchQuery(e.target.value)}
+                    className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2.5 flex-wrap justify-end">
+                  <button
+                    onClick={handleUnlockAllStudents}
+                    disabled={lockedCount === 0}
+                    className="px-4 py-2 rounded-xl font-bold text-sm bg-success/15 text-success hover:bg-success/25 border border-success/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
+                  >
+                    <Unlock size={16} /> Unlock All ({lockedCount})
+                  </button>
+                </div>
               </div>
-            )}
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <Sparkles size={15} className="text-primary shrink-0" />
-                <h3 className="font-bold text-base-content text-xs md:text-sm truncate">Wildcard</h3>
+
+              {/* Table */}
+              <div className="flex-1 overflow-y-auto border border-base-200 rounded-2xl">
+                <table className="w-full text-left">
+                  <thead className="sticky top-0 bg-base-200/80 backdrop-blur-sm border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
+                    <tr>
+                      <th className="py-3.5 pl-4 w-12">#</th>
+                      <th className="py-3.5">Name</th>
+                      <th className="py-3.5">Roll No.</th>
+                      <th className="py-3.5">Batch</th>
+                      <th className="py-3.5 pr-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-base-200">
+                    {(() => {
+                      const q = lockedSearchQuery.trim().toLowerCase();
+                      const lockedList = joinedStudents.filter((s) => studentViolations[s.roll]?.locked);
+                      const filtered = lockedList.filter(
+                        (s) =>
+                          !q ||
+                          s.name?.toLowerCase().includes(q) ||
+                          String(s.roll)?.toLowerCase().includes(q) ||
+                          s.batch?.toLowerCase().includes(q)
+                      );
+                      if (filtered.length === 0) {
+                        return (
+                          <tr>
+                            <td colSpan="5" className="py-16 text-center text-base-content/50 text-sm font-medium">
+                              {lockedList.length === 0
+                                ? "No students are currently locked."
+                                : "No locked students match your search."}
+                            </td>
+                          </tr>
+                        );
+                      }
+                      return filtered.map((student, idx) => (
+                        <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
+                          <td className="py-3.5 pl-4 text-base-content/50 font-bold text-xs">{idx + 1}</td>
+                          <td className="py-3.5 font-bold text-base-content text-sm">{student.name}</td>
+                          <td className="py-3.5 text-base-content/70 font-mono text-xs">{student.roll}</td>
+                          <td className="py-3.5 text-base-content/60 text-xs">{student.batch || "—"}</td>
+                          <td className="py-3.5 pr-4 text-right">
+                            <button
+                              onClick={() => handleUnlockStudent(student.roll)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-success/15 text-success hover:bg-success/25 border border-success/30 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                            >
+                              <Unlock size={14} /> Unlock
+                            </button>
+                          </td>
+                        </tr>
+                      ));
+                    })()}
+                  </tbody>
+                </table>
               </div>
-              <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Late/rejoin requests</p>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={wildcardEnabled}
-              onClick={handleToggleWildcard}
-              className={`w-12 h-6 rounded-full p-0.5 shrink-0 cursor-pointer border transition-all duration-200 ${
-                wildcardEnabled
-                  ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
-                  : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
-              }`}
-            >
-              <span
-                className={`block w-[18px] h-[18px] rounded-full bg-gradient-to-b from-white via-white to-slate-200 border border-white/80 shadow-[0_2px_5px_rgba(0,0,0,0.45),0_1px_2px_rgba(0,0,0,0.3)] transition-transform duration-200 ${
-                  wildcardEnabled ? "translate-x-6" : "translate-x-0"
-                }`}
+          </div>
+        )}
+
+        {/* ── View All Students Modal ──────────────────────────────────── */}
+        {showViewAllModal && (
+          <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
+            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
+              <button onClick={() => setShowViewAllModal(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors">
+                <X size={20} />
+              </button>
+              <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
+                <Users size={28} className="text-primary" /> Live Students
+                <span className="bg-primary/10 text-primary text-sm px-3 py-1 rounded-full font-black">
+                  {joinedStudents.length}
+                </span>
+              </h3>
+
+              {/* Tabs & Search */}
+              <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
+                <div
+                  ref={viewAllTabsRef}
+                  className="relative flex bg-base-200 p-1 rounded-xl gap-1"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1 bottom-1 rounded-lg bg-primary shadow-sm transition-all duration-300 ease-out pointer-events-none"
+                    style={{
+                      left: `${viewAllSliderStyle.left}px`,
+                      width: `${viewAllSliderStyle.width}px`,
+                      opacity: viewAllSliderStyle.opacity,
+                    }}
+                  />
+                  {[
+                    {
+                      id: "all",
+                      label: "All",
+                      icon: Users,
+                      count: joinedStudents.length,
+                      badgeClass: "bg-base-300 text-base-content",
+                      textClass: "text-base-content/70 hover:text-base-content",
+                    },
+                    {
+                      id: "focused",
+                      label: "Focused",
+                      icon: CheckCircle2,
+                      count: focusedCount,
+                      badgeClass: "bg-emerald-500/20 text-emerald-500",
+                      textClass: "text-emerald-500/80 hover:text-emerald-500",
+                    },
+                    {
+                      id: "unfocused",
+                      label: "Unfocused",
+                      icon: EyeOff,
+                      count: unfocusedCount,
+                      badgeClass: "bg-amber-500/20 text-amber-500",
+                      textClass: "text-amber-500/80 hover:text-amber-500",
+                    },
+                    {
+                      id: "locked",
+                      label: "Locked",
+                      icon: Lock,
+                      count: lockedCount,
+                      badgeClass: "bg-error/20 text-error",
+                      textClass: "text-error/80 hover:text-error",
+                    },
+                  ].map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = viewAllTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        ref={(el) => {
+                          viewAllTabBtnRefs.current[tab.id] = el;
+                        }}
+                        onClick={() => setViewAllTab(tab.id)}
+                        className={`relative z-10 px-3 py-2 rounded-lg font-bold text-xs sm:text-sm transition-colors duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${isActive
+                            ? "text-primary-content"
+                            : tab.textClass
+                          }`}
+                      >
+                        <Icon size={14} className="shrink-0" />
+                        <span>{tab.label}</span>
+                        <span
+                          className={`text-xs px-1.5 py-0.5 rounded-full font-extrabold ${isActive
+                              ? "bg-black/15 text-primary-content"
+                              : tab.badgeClass
+                            }`}
+                        >
+                          {tab.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="relative w-full sm:w-64">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={viewAllSearchQuery}
+                    onChange={(e) => setViewAllSearchQuery(e.target.value)}
+                    className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
+                  />
+                </div>
+              </div>
+
+              {/* Table */}
+              <div className="flex-1 overflow-y-auto rounded-xl border border-base-200">
+                <table className="w-full table-fixed text-left relative">
+                  <thead className="sticky top-0 bg-base-200/90 backdrop-blur-md text-xs font-bold text-base-content/50 uppercase tracking-wider z-10">
+                    <tr>
+                      <th className="py-4 pl-6 w-14">#</th>
+                      <th className="py-4 w-[26%]">Name</th>
+                      <th className="py-4 w-[18%]">Roll No.</th>
+                      <th className="py-4 w-[16%]">Batch</th>
+                      <th className="py-4 w-[20%] text-center">Status</th>
+                      <th className="py-4 w-28 text-center pr-6">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-base-200 bg-base-100">
+                    {(() => {
+                      const viewAllFiltered = joinedStudents
+                        .filter((s) => {
+                          const v = studentViolations[s.roll];
+                          if (viewAllTab === "locked") return v?.locked;
+                          if (viewAllTab === "focused") return !v?.count && !v?.locked;
+                          if (viewAllTab === "unfocused") return v?.count > 0 && !v?.locked;
+                          return true;
+                        })
+                        .filter((s) => {
+                          if (!viewAllSearchQuery) return true;
+                          const q = viewAllSearchQuery.toLowerCase();
+                          return (
+                            s.name.toLowerCase().includes(q) ||
+                            s.roll.toLowerCase().includes(q) ||
+                            (s.batch && s.batch.toLowerCase().includes(q))
+                          );
+                        });
+
+                      if (viewAllFiltered.length === 0) {
+                        return (
+                          <tr>
+                            <td colSpan={6} className="py-12 text-center text-base-content/50 font-medium">
+                              No students match your criteria.
+                            </td>
+                          </tr>
+                        );
+                      }
+
+                      return viewAllFiltered.map((student, idx) => {
+                        const vData = studentViolations[student.roll];
+                        const isUnfocused = vData && vData.count > 0;
+                        return (
+                          <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
+                            <td className="py-4 pl-6 text-base-content/50 font-bold text-sm">{idx + 1}</td>
+                            <td className="py-4 font-bold text-base-content">{student.name}</td>
+                            <td className="py-4 text-base-content/60 font-mono text-sm">{student.roll}</td>
+                            <td className="py-4 text-base-content/60 text-sm">{student.batch || "—"}</td>
+                            <td className="py-4 text-center">
+                              {vData?.locked ? (
+                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error text-white text-xs font-bold shadow-sm">
+                                  <Lock size={12} /> Locked
+                                </div>
+                              ) : isUnfocused ? (
+                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error/10 text-error text-xs font-bold border border-error/20">
+                                  <div className="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></div> Unfocused
+                                </div>
+                              ) : (
+                                <div className="inline-flex items-center gap-1.5 text-base-content/60 text-xs font-bold px-2.5 py-1">
+                                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Focused
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-4 pr-6">
+                              <div className="flex items-center justify-center gap-2">
+                                {vData?.locked ? (
+                                  <button
+                                    onClick={() => handleUnlockStudent(student.roll)}
+                                    className="group/lock relative p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm transition-colors border border-success/30 flex items-center justify-center cursor-pointer"
+                                    aria-label="Unlock"
+                                  >
+                                    <Unlock size={14} />
+                                    <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
+                                      Unlock
+                                    </span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    onClick={() => handleLockStudent(student.roll)}
+                                    className="group/lock relative p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm transition-colors border border-error/30 flex items-center justify-center cursor-pointer"
+                                    aria-label="Lock"
+                                  >
+                                    <Lock size={14} />
+                                    <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
+                                      Lock
+                                    </span>
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => handleRemoveStudent(student.roll)}
+                                  className="group/remove relative p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm transition-colors border border-rose-500/30 flex items-center justify-center cursor-pointer"
+                                  aria-label="Remove"
+                                >
+                                  <X size={14} />
+                                  <span className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/remove:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-error z-50">
+                                    Remove
+                                  </span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      });
+                    })()}
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+        )}
+
+        {/* ── Controls Row (Unified Bar) ─────────────────────────────────── */}
+        {!quizCompleted && (
+          <div className="bg-base-100 rounded-2xl shadow-sm border border-base-300 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 xl:divide-x divide-base-300 mb-3">
+            {/* Join Mode */}
+            <div className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3 relative">
+              {pendingRequests.length > 0 && (
+                <div
+                  onClick={() => setShowPendingPanel((p) => !p)}
+                  className="absolute -top-2 -right-2 bg-warning text-warning-content w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold shadow cursor-pointer animate-bounce z-10"
+                >
+                  {pendingRequests.length}
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <UserPlus size={15} className="text-primary shrink-0" />
+                  <h3 className="font-bold text-base-content text-xs md:text-sm truncate">Join Mode</h3>
+                </div>
+                <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Accept mode</p>
+              </div>
+              <Dropdown
+                options={[
+                  { label: "Auto", value: "Auto Allow" },
+                  { label: "Manual", value: "Manual Allow" },
+                ]}
+                value={joinMode}
+                onChange={(val) => {
+                  setJoinMode(val);
+                  toast.success(`Join mode set to ${val}`, { duration: 2000 });
+                }}
+                className="w-24 md:w-28 text-xs shrink-0"
               />
-            </button>
-          </div>
-
-          {/* Auto Next */}
-          <div className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <Play size={15} className="text-primary shrink-0" />
-                <h3 className="font-bold text-base-content text-xs md:text-sm truncate">Auto Next</h3>
-              </div>
-              <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Move next automatically</p>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={autoNext}
-              onClick={() => {
-                const newVal = !autoNext;
-                setAutoNext(newVal);
-                toast.success(newVal ? "Auto Next enabled" : "Auto Next disabled", { duration: 2000 });
-              }}
-              className={`w-12 h-6 rounded-full p-0.5 shrink-0 cursor-pointer border transition-all duration-200 ${
-                autoNext
-                  ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
-                  : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
-              }`}
-            >
-              <span
-                className={`block w-[18px] h-[18px] rounded-full bg-gradient-to-b from-white via-white to-slate-200 border border-white/80 shadow-[0_2px_5px_rgba(0,0,0,0.45),0_1px_2px_rgba(0,0,0,0.3)] transition-transform duration-200 ${
-                  autoNext ? "translate-x-6" : "translate-x-0"
-                }`}
-              />
-            </button>
-          </div>
 
-          {/* Show QR */}
-          <div
-            onClick={() => {
-              setShowQR((prev) => {
-                const next = !prev;
-                if (next) setQrShownOnce(true);
-                return next;
-              });
-            }}
-            className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-base-200/60 transition-colors rounded-b-2xl xl:rounded-b-none xl:rounded-r-2xl"
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <QrCode size={15} className="text-primary shrink-0" />
-                <h3 className="font-bold text-primary text-xs md:text-sm truncate">Show QR</h3>
+            {/* Wildcard Entry */}
+            <div className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3 relative">
+              {wildcardRequests.length > 0 && (
+                <div
+                  onClick={() => setShowWildcardPanel((p) => !p)}
+                  className="absolute -top-2 -right-2 bg-secondary text-secondary-content w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold shadow cursor-pointer animate-bounce z-10"
+                >
+                  {wildcardRequests.length}
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <Sparkles size={15} className="text-primary shrink-0" />
+                  <h3 className="font-bold text-base-content text-xs md:text-sm truncate">Wildcard</h3>
+                </div>
+                <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Late/rejoin requests</p>
               </div>
-              <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Generate joining QR</p>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={wildcardEnabled}
+                onClick={handleToggleWildcard}
+                className={`w-12 h-6 rounded-full p-0.5 shrink-0 cursor-pointer border transition-all duration-200 ${wildcardEnabled
+                    ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
+                    : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
+                  }`}
+              >
+                <span
+                  className={`block w-[18px] h-[18px] rounded-full bg-gradient-to-b from-white via-white to-slate-200 border border-white/80 shadow-[0_2px_5px_rgba(0,0,0,0.45),0_1px_2px_rgba(0,0,0,0.3)] transition-transform duration-200 ${wildcardEnabled ? "translate-x-6" : "translate-x-0"
+                    }`}
+                />
+              </button>
             </div>
+
+            {/* Auto Next */}
+            <div className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <Play size={15} className="text-primary shrink-0" />
+                  <h3 className="font-bold text-base-content text-xs md:text-sm truncate">Auto Next</h3>
+                </div>
+                <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Move next automatically</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={autoNext}
+                onClick={() => {
+                  const newVal = !autoNext;
+                  setAutoNext(newVal);
+                  toast.success(newVal ? "Auto Next enabled" : "Auto Next disabled", { duration: 2000 });
+                }}
+                className={`w-12 h-6 rounded-full p-0.5 shrink-0 cursor-pointer border transition-all duration-200 ${autoNext
+                    ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
+                    : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
+                  }`}
+              >
+                <span
+                  className={`block w-[18px] h-[18px] rounded-full bg-gradient-to-b from-white via-white to-slate-200 border border-white/80 shadow-[0_2px_5px_rgba(0,0,0,0.45),0_1px_2px_rgba(0,0,0,0.3)] transition-transform duration-200 ${autoNext ? "translate-x-6" : "translate-x-0"
+                    }`}
+                />
+              </button>
+            </div>
+
+            {/* Show QR */}
             <div
-              className={`w-12 h-6 rounded-full p-0.5 shrink-0 border transition-all duration-200 ${
-                showQR
-                  ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
-                  : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
-              }`}
+              onClick={() => {
+                setShowQR((prev) => {
+                  const next = !prev;
+                  if (next) setQrShownOnce(true);
+                  return next;
+                });
+              }}
+              className="p-3 md:px-4 md:py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-base-200/60 transition-colors rounded-b-2xl xl:rounded-b-none xl:rounded-r-2xl"
             >
-              <span
-                className={`block w-[18px] h-[18px] rounded-full bg-gradient-to-b from-white via-white to-slate-200 border border-white/80 shadow-[0_2px_5px_rgba(0,0,0,0.45),0_1px_2px_rgba(0,0,0,0.3)] transition-transform duration-200 ${
-                  showQR ? "translate-x-6" : "translate-x-0"
-                }`}
-              />
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <QrCode size={15} className="text-primary shrink-0" />
+                  <h3 className="font-bold text-primary text-xs md:text-sm truncate">Show QR</h3>
+                </div>
+                <p className="text-[10px] md:text-xs text-base-content/60 font-medium truncate">Generate joining QR</p>
+              </div>
+              <div
+                className={`w-12 h-6 rounded-full p-0.5 shrink-0 border transition-all duration-200 ${showQR
+                    ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
+                    : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
+                  }`}
+              >
+                <span
+                  className={`block w-[18px] h-[18px] rounded-full bg-gradient-to-b from-white via-white to-slate-200 border border-white/80 shadow-[0_2px_5px_rgba(0,0,0,0.45),0_1px_2px_rgba(0,0,0,0.3)] transition-transform duration-200 ${showQR ? "translate-x-6" : "translate-x-0"
+                    }`}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      )}
-      {/* ── 3. Stats Row ────────────────────────────────────────────────── */}
-      <div className="mb-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
+        )}
+        {/* ── 3. Stats Row ────────────────────────────────────────────────── */}
+        <div className="mb-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
           <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2.5 flex items-center gap-2.5 min-w-0">
             <div className="p-2 rounded-lg bg-sky-500/15 text-sky-500 shrink-0">
               <Users size={18} />
@@ -1808,652 +1800,650 @@ const ClassroomTeacher = () => {
             </div>
           </div>
 
-        {!quizStarted ? (
-          <button
-            onClick={() => {
-              if (!qrShownOnce) {
-                toast.error("Please show the QR Code first so students can join!");
-                return;
-              }
-              setQuizStarted(true);
-              setShowQR(false);
-              setIsTimerPaused(false);
-            }}
-            className={`w-full h-full px-3 py-2.5 rounded-xl font-bold transition-colors flex items-center justify-center gap-2 text-sm shadow-sm border whitespace-nowrap ${!qrShownOnce ? 'bg-base-200 text-base-content/40 border-base-300 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600 cursor-pointer'}`}
-          >
-            <Play size={16} fill="currentColor" /> Start Quiz
-          </button>
-        ) : !quizCompleted ? (
-          <button
-            onClick={!isSubmitting ? handleEndQuiz : undefined}
-            className={`w-full h-full bg-error hover:bg-error/90 text-error-content px-3 py-2.5 rounded-xl font-bold transition-colors flex items-center justify-center gap-2 text-sm shadow-sm whitespace-nowrap ${isSubmitting ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-          >
-            <Square size={16} fill="currentColor" /> End Quiz
-          </button>
-        ) : (
-          <div />
-        )}
-      </div>
-
-      {/* ── 4. Main Content (Two Columns) ─────────────────────────────── */}
-      {quizCompleted ? (
-        <div className="flex-1 bg-base-100 rounded-2xl shadow-sm border border-base-200 flex flex-col p-8">
-          <div className="flex justify-between items-center mb-8 border-b border-base-200 pb-4">
-            <div>
-              <h2 className="text-xl font-bold text-base-content">Leaderboard Management</h2>
-              <p className="text-base-content/60 mt-1 font-medium">Submissions: {joinedStudents.length}</p>
-            </div>
-            <div className={`px-4 py-2 rounded-full font-bold flex items-center gap-2 ${resultsReleased ? "bg-success/10 text-success border border-success/20" : "bg-warning/10 text-warning border border-warning/20"}`}>
-              {resultsReleased ? <><Unlock size={18} /> Results: Released</> : <><Lock size={18} /> Results: Hidden</>}
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-base-200 text-base-content/70 uppercase text-xs tracking-wider font-bold">
-                <tr>
-                  <th className="p-4 rounded-tl-lg">Student</th>
-                  <th className="p-4">Roll No</th>
-                  <th className="p-4 text-center">Score</th>
-                  <th className="p-4 text-center">Correct</th>
-                  <th className="p-4 text-center">Violations</th>
-                  <th className="p-4 rounded-tr-lg" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-base-200/50">
-                {[...joinedStudents]
-                  .sort((a, b) => (studentScores[b.roll] || 0) - (studentScores[a.roll] || 0))
-                  .map((student, index) => {
-                    const vData = studentViolations[student.roll];
-                    return (
-                      <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
-                        <td className="p-4 flex items-center gap-3">
-                          <span className="font-bold text-base-content/40 w-6">#{index + 1}</span>
-                          <div>
-                            <span className="font-bold text-base-content">{student.name}</span>
-                            {student.isWildcard && <span className="ml-2 text-[10px] bg-purple-500/20 text-purple-400 px-1.5 py-0.5 rounded uppercase font-bold tracking-wider border border-purple-500/30">WC</span>}
-                          </div>
-                        </td>
-                        <td className="p-4 text-base-content/60 font-mono text-sm">{student.roll}</td>
-                        <td className="p-4 text-center font-bold text-primary text-lg">{studentScores[student.roll] || 0}</td>
-                        <td className="p-4 text-center text-base-content/70 font-medium">{studentCorrectCount[student.roll] || 0} / {endedAtQuestionCount ?? questions.length}</td>
-                        <td className="p-4 text-center">
-                          {vData ? (
-                            <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${vData.locked ? "bg-error/10 text-error border-error/20" : vData.count >= 2 ? "bg-warning/10 text-warning border-warning/20" : "bg-success/10 text-success border-success/20"}`}>
-                              {vData.locked ? "🔒 Locked" : `⚠️ ${vData.count}`}
-                            </span>
-                          ) : (
-                            <span className="text-base-content/20">—</span>
-                          )}
-                        </td>
-                        <td className="p-4" />
-                      </tr>
-                    );
-                  })}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-8 flex flex-wrap justify-center border-t border-base-200 pt-6 gap-4">
-            {!resultsReleased ? (
-              <button onClick={handleReleaseResults} className="px-8 py-3.5 bg-primary hover:opacity-90 text-primary-content rounded-xl font-bold text-lg shadow transition-colors flex items-center gap-2">
-                <Unlock size={20} /> Release Ranks
-              </button>
-            ) : (
-              <button disabled className="px-8 py-3.5 bg-success/10 text-success border border-success/20 rounded-xl font-bold text-lg cursor-not-allowed flex items-center gap-2">
-                <CheckCircle2 size={20} /> Ranks Released
-              </button>
-            )}
-            {!summaryReleased ? (
-              <button onClick={handleReleaseSummary} className="px-8 py-3.5 bg-secondary hover:opacity-90 text-secondary-content rounded-xl font-bold text-lg shadow transition-colors flex items-center gap-2">
-                <BookMarked size={20} /> Release Answer Summary
-              </button>
-            ) : (
-              <button disabled className="px-8 py-3.5 bg-warning/10 text-warning border border-warning/20 rounded-xl font-bold text-lg cursor-not-allowed flex items-center gap-2">
-                <CheckCircle2 size={20} /> Summary Released
-              </button>
-            )}
-          </div>
+          {!quizStarted ? (
+            <button
+              onClick={() => {
+                if (!qrShownOnce) {
+                  toast.error("Please show the QR Code first so students can join!");
+                  return;
+                }
+                setQuizStarted(true);
+                setShowQR(false);
+                setIsTimerPaused(false);
+              }}
+              className={`w-full h-full px-3 py-2.5 rounded-xl font-bold transition-colors flex items-center justify-center gap-2 text-sm shadow-sm border whitespace-nowrap ${!qrShownOnce ? 'bg-base-200 text-base-content/40 border-base-300 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600 cursor-pointer'}`}
+            >
+              <Play size={16} fill="currentColor" /> Start Quiz
+            </button>
+          ) : !quizCompleted ? (
+            <button
+              onClick={!isSubmitting ? handleEndQuiz : undefined}
+              className={`w-full h-full bg-error hover:bg-error/90 text-error-content px-3 py-2.5 rounded-xl font-bold transition-colors flex items-center justify-center gap-2 text-sm shadow-sm whitespace-nowrap ${isSubmitting ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+            >
+              <Square size={16} fill="currentColor" /> End Quiz
+            </button>
+          ) : (
+            <div />
+          )}
         </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0 items-stretch">
-          {/* ── Left Column: Question Area / Waiting State ──────────────── */}
-          <div className="lg:col-span-7 flex flex-col gap-4 min-h-0 h-full">
-            {!quizStarted ? (
-              <div className="bg-base-100 rounded-2xl shadow-sm border border-base-200 flex flex-col items-center justify-center p-6 relative overflow-hidden flex-1 min-h-0">
-                {/* Waiting State */}
-                <div className="z-10 w-full grid grid-cols-1 md:grid-cols-12 gap-6 items-center my-auto">
-                  <div className="md:col-span-7 text-center md:text-left space-y-4">
-                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
-                      <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      Room Code: <span className="tracking-wider">{sessionCode}</span>
-                    </span>
-                    <div className="md:border-l-2 md:border-primary md:pl-4">
-                      <h2 className="text-3xl sm:text-4xl font-extrabold text-base-content mb-2">
-                        Ready to <span className="text-primary">begin?</span>
-                      </h2>
-                      <p className="text-sm text-base-content/70 leading-relaxed max-w-md mx-auto md:mx-0">
-                        Share the QR code or room code so students can join. Once everyone is in, click Start Quiz.
-                      </p>
+
+        {/* ── 4. Main Content (Two Columns) ─────────────────────────────── */}
+        {quizCompleted ? (
+          <div className="flex-1 bg-base-100 rounded-2xl shadow-sm border border-base-200 flex flex-col p-8">
+            <div className="flex justify-between items-center mb-8 border-b border-base-200 pb-4">
+              <div>
+                <h2 className="text-xl font-bold text-base-content">Leaderboard Management</h2>
+                <p className="text-base-content/60 mt-1 font-medium">Submissions: {joinedStudents.length}</p>
+              </div>
+              <div className={`px-4 py-2 rounded-full font-bold flex items-center gap-2 ${resultsReleased ? "bg-success/10 text-success border border-success/20" : "bg-warning/10 text-warning border border-warning/20"}`}>
+                {resultsReleased ? <><Unlock size={18} /> Results: Released</> : <><Lock size={18} /> Results: Hidden</>}
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="bg-base-200 text-base-content/70 uppercase text-xs tracking-wider font-bold">
+                  <tr>
+                    <th className="p-4 rounded-tl-lg">Student</th>
+                    <th className="p-4">Roll No</th>
+                    <th className="p-4 text-center">Score</th>
+                    <th className="p-4 text-center">Correct</th>
+                    <th className="p-4 text-center">Violations</th>
+                    <th className="p-4 rounded-tr-lg" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-base-200/50">
+                  {[...joinedStudents]
+                    .sort((a, b) => (studentScores[b.roll] || 0) - (studentScores[a.roll] || 0))
+                    .map((student, index) => {
+                      const vData = studentViolations[student.roll];
+                      return (
+                        <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
+                          <td className="p-4 flex items-center gap-3">
+                            <span className="font-bold text-base-content/40 w-6">#{index + 1}</span>
+                            <div>
+                              <span className="font-bold text-base-content">{student.name}</span>
+                              {student.isWildcard && <span className="ml-2 text-[10px] bg-purple-500/20 text-purple-400 px-1.5 py-0.5 rounded uppercase font-bold tracking-wider border border-purple-500/30">WC</span>}
+                            </div>
+                          </td>
+                          <td className="p-4 text-base-content/60 font-mono text-sm">{student.roll}</td>
+                          <td className="p-4 text-center font-bold text-primary text-lg">{studentScores[student.roll] || 0}</td>
+                          <td className="p-4 text-center text-base-content/70 font-medium">{studentCorrectCount[student.roll] || 0} / {endedAtQuestionCount ?? questions.length}</td>
+                          <td className="p-4 text-center">
+                            {vData ? (
+                              <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${vData.locked ? "bg-error/10 text-error border-error/20" : vData.count >= 2 ? "bg-warning/10 text-warning border-warning/20" : "bg-success/10 text-success border-success/20"}`}>
+                                {vData.locked ? "🔒 Locked" : `⚠️ ${vData.count}`}
+                              </span>
+                            ) : (
+                              <span className="text-base-content/20">—</span>
+                            )}
+                          </td>
+                          <td className="p-4" />
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-8 flex flex-wrap justify-center border-t border-base-200 pt-6 gap-4">
+              {!resultsReleased ? (
+                <button onClick={handleReleaseResults} className="px-8 py-3.5 bg-primary hover:opacity-90 text-primary-content rounded-xl font-bold text-lg shadow transition-colors flex items-center gap-2">
+                  <Unlock size={20} /> Release Ranks
+                </button>
+              ) : (
+                <button disabled className="px-8 py-3.5 bg-success/10 text-success border border-success/20 rounded-xl font-bold text-lg cursor-not-allowed flex items-center gap-2">
+                  <CheckCircle2 size={20} /> Ranks Released
+                </button>
+              )}
+              {!summaryReleased ? (
+                <button onClick={handleReleaseSummary} className="px-8 py-3.5 bg-secondary hover:opacity-90 text-secondary-content rounded-xl font-bold text-lg shadow transition-colors flex items-center gap-2">
+                  <BookMarked size={20} /> Release Answer Summary
+                </button>
+              ) : (
+                <button disabled className="px-8 py-3.5 bg-warning/10 text-warning border border-warning/20 rounded-xl font-bold text-lg cursor-not-allowed flex items-center gap-2">
+                  <CheckCircle2 size={20} /> Summary Released
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0 items-stretch">
+            {/* ── Left Column: Question Area / Waiting State ──────────────── */}
+            <div className="lg:col-span-7 flex flex-col gap-4 min-h-0 h-full">
+              {!quizStarted ? (
+                <div className="bg-base-100 rounded-2xl shadow-sm border border-base-200 flex flex-col items-center justify-center p-6 relative overflow-hidden flex-1 min-h-0">
+                  {/* Waiting State */}
+                  <div className="z-10 w-full grid grid-cols-1 md:grid-cols-12 gap-6 items-center my-auto">
+                    <div className="md:col-span-7 text-center md:text-left space-y-4">
+                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
+                        <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                        Room Code: <span className="tracking-wider">{sessionCode}</span>
+                      </span>
+                      <div className="md:border-l-2 md:border-primary md:pl-4">
+                        <h2 className="text-3xl sm:text-4xl font-extrabold text-base-content mb-2">
+                          Ready to <span className="text-primary">begin?</span>
+                        </h2>
+                        <p className="text-sm text-base-content/70 leading-relaxed max-w-md mx-auto md:mx-0">
+                          Share the QR code or room code so students can join. Once everyone is in, click Start Quiz.
+                        </p>
+                      </div>
+                      <div className="pt-1">
+                        <button
+                          onClick={() => {
+                            if (!qrShownOnce) {
+                              toast.error("Please show the QR Code first so students can join!");
+                              return;
+                            }
+                            setQuizStarted(true);
+                            setShowQR(false);
+                            setIsTimerPaused(false);
+                          }}
+                          className={`px-7 py-3 rounded-xl font-bold text-base inline-flex items-center justify-center gap-2 transition-all shadow-lg ${!qrShownOnce ? 'bg-base-200 text-base-content/40 cursor-not-allowed shadow-none border border-base-300' : 'bg-primary hover:brightness-95 text-primary-content shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 cursor-pointer'}`}
+                        >
+                          <Play size={18} fill="currentColor" /> Start Quiz
+                        </button>
+                      </div>
                     </div>
-                    <div className="pt-1">
-                      <button
+
+                    <div className="md:col-span-5 flex flex-col items-center justify-center gap-3">
+                      <div
                         onClick={() => {
-                          if (!qrShownOnce) {
-                            toast.error("Please show the QR Code first so students can join!");
-                            return;
-                          }
-                          setQuizStarted(true);
-                          setShowQR(false);
-                          setIsTimerPaused(false);
+                          setShowQR(true);
+                          setQrShownOnce(true);
                         }}
-                        className={`px-7 py-3 rounded-xl font-bold text-base inline-flex items-center justify-center gap-2 transition-all shadow-lg ${!qrShownOnce ? 'bg-base-200 text-base-content/40 cursor-not-allowed shadow-none border border-base-300' : 'bg-primary hover:brightness-95 text-primary-content shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 cursor-pointer'}`}
+                        className="relative p-4 rounded-2xl bg-base-200/80 border border-base-300 shadow-inner cursor-pointer hover:border-primary/50 transition-all group"
                       >
-                        <Play size={18} fill="currentColor" /> Start Quiz
+                        <span className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-primary rounded-tl-md" />
+                        <span className="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-primary rounded-tr-md" />
+                        <span className="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-primary rounded-bl-md" />
+                        <span className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-primary rounded-br-md" />
+                        <div className="p-2.5 bg-white rounded-xl">
+                          <QrCodeComponent value={joinUrl} size={120} bgColor="#ffffff" fgColor="#000000" level="M" includeMargin={false} />
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowQR(true);
+                          setQrShownOnce(true);
+                        }}
+                        className="px-4 py-2 rounded-xl border border-base-300 bg-base-200 hover:bg-base-300 text-xs font-bold text-base-content flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <QrCode className="w-3.5 h-3.5 text-primary" />
+                        Show / Share QR
                       </button>
                     </div>
                   </div>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-primary/15 via-primary/5 to-transparent" />
+                </div>
+              ) : (
+                <div className="bg-transparent border-0 shadow-none p-0 sm:bg-base-100 sm:rounded-2xl sm:shadow-sm sm:border sm:border-base-200 sm:p-4 lg:p-5 flex flex-col h-full">
 
-                  <div className="md:col-span-5 flex flex-col items-center justify-center gap-3">
-                    <div
-                      onClick={() => {
-                        setShowQR(true);
-                        setQrShownOnce(true);
-                      }}
-                      className="relative p-4 rounded-2xl bg-base-200/80 border border-base-300 shadow-inner cursor-pointer hover:border-primary/50 transition-all group"
-                    >
-                      <span className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-primary rounded-tl-md" />
-                      <span className="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-primary rounded-tr-md" />
-                      <span className="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-primary rounded-bl-md" />
-                      <span className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-primary rounded-br-md" />
-                      <div className="p-2.5 bg-white rounded-xl">
-                        <QrCodeComponent value={joinUrl} size={120} bgColor="#ffffff" fgColor="#000000" level="M" includeMargin={false} />
+                  {/* Question Header */}
+                  <div className="flex flex-wrap md:flex-nowrap justify-between items-center gap-2 pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-base-200">
+                    <div className="flex items-center gap-2 min-w-0 w-full md:w-auto md:flex-1">
+                      <h2 className="text-sm sm:text-base lg:text-lg font-extrabold text-base-content shrink-0 whitespace-nowrap">
+                        Q{currentQuestionIndex + 1} of {questions?.length || 0}
+                      </h2>
+                      <div
+                        title={currentQuiz?.category || "General"}
+                        className="h-7 sm:h-8 flex-initial max-w-full md:max-w-[14rem] lg:max-w-[16rem] bg-primary/10 text-primary px-2.5 rounded-sm flex items-center overflow-hidden min-w-0"
+                      >
+                        <AutoScrollText
+                          as="span"
+                          text={currentQuiz?.category || "General"}
+                          className="text-[11px] sm:text-xs font-bold tracking-wide"
+                          containerClassName="w-full min-w-0"
+                        />
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowQR(true);
-                        setQrShownOnce(true);
-                      }}
-                      className="px-4 py-2 rounded-xl border border-base-300 bg-base-200 hover:bg-base-300 text-xs font-bold text-base-content flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <QrCode className="w-3.5 h-3.5 text-primary" />
-                      Show / Share QR
-                    </button>
-                  </div>
-                </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-primary/15 via-primary/5 to-transparent" />
-              </div>
-            ) : (
-              <div className="bg-transparent border-0 shadow-none p-0 sm:bg-base-100 sm:rounded-2xl sm:shadow-sm sm:border sm:border-base-200 sm:p-4 lg:p-5 flex flex-col h-full">
 
-              {/* Question Header */}
-              <div className="flex flex-wrap md:flex-nowrap justify-between items-center gap-2 pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-base-200">
-                <div className="flex items-center gap-2 min-w-0 w-full md:w-auto md:flex-1">
-                  <h2 className="text-sm sm:text-base lg:text-lg font-extrabold text-base-content shrink-0 whitespace-nowrap">
-                    Q{currentQuestionIndex + 1} of {questions?.length || 0}
-                  </h2>
-                  <div
-                    title={currentQuiz?.category || "General"}
-                    className="h-7 sm:h-8 flex-initial max-w-full md:max-w-[14rem] lg:max-w-[16rem] bg-primary/10 text-primary px-2.5 rounded-sm flex items-center overflow-hidden min-w-0"
-                  >
-                    <AutoScrollText
-                      as="span"
-                      text={currentQuiz?.category || "General"}
-                      className="text-[11px] sm:text-xs font-bold tracking-wide"
-                      containerClassName="w-full min-w-0"
-                    />
-                  </div>
-                </div>
+                    <div className="flex items-center justify-between md:justify-end gap-2 w-full md:w-auto shrink-0">
+                      {/* Fixed-size Timer Capsule */}
+                      <div className="h-7 sm:h-8 flex items-center gap-1.5 bg-base-200/80 border border-base-300 rounded-sm px-2 sm:px-2.5 shrink-0">
+                        <Clock size={13} className="text-primary shrink-0" />
+                        <span className="font-mono font-black text-xs sm:text-sm text-base-content w-10 sm:w-11 text-center">
+                          {formatTime(timeRemaining)}
+                        </span>
+                        <button
+                          onClick={() => {
+                            if (timeRemaining <= 0) {
+                              setTimeRemaining(currentQuiz?.timeLimit || 60);
+                            }
+                            setIsTimerPaused(!isTimerPaused);
+                          }}
+                          className="h-5 sm:h-6 px-1.5 sm:px-2 rounded-sm bg-amber-500/15 hover:bg-amber-500/25 text-amber-500 text-[11px] sm:text-xs font-bold flex items-center gap-1 transition-colors border border-amber-500/25 cursor-pointer shrink-0 whitespace-nowrap"
+                        >
+                          {isTimerPaused ? <><Play size={10} fill="currentColor" /> Resume</> : <><Pause size={10} fill="currentColor" /> Pause</>}
+                        </button>
+                      </div>
 
-                <div className="flex items-center justify-between md:justify-end gap-2 w-full md:w-auto shrink-0">
-                  {/* Fixed-size Timer Capsule */}
-                  <div className="h-7 sm:h-8 flex items-center gap-1.5 bg-base-200/80 border border-base-300 rounded-sm px-2 sm:px-2.5 shrink-0">
-                    <Clock size={13} className="text-primary shrink-0" />
-                    <span className="font-mono font-black text-xs sm:text-sm text-base-content w-10 sm:w-11 text-center">
-                      {formatTime(timeRemaining)}
-                    </span>
-                    <button
-                      onClick={() => {
-                        if (timeRemaining <= 0) {
-                          setTimeRemaining(currentQuiz?.timeLimit || 60);
-                        }
-                        setIsTimerPaused(!isTimerPaused);
-                      }}
-                      className="h-5 sm:h-6 px-1.5 sm:px-2 rounded-sm bg-amber-500/15 hover:bg-amber-500/25 text-amber-500 text-[11px] sm:text-xs font-bold flex items-center gap-1 transition-colors border border-amber-500/25 cursor-pointer shrink-0 whitespace-nowrap"
-                    >
-                      {isTimerPaused ? <><Play size={10} fill="currentColor" /> Resume</> : <><Pause size={10} fill="currentColor" /> Pause</>}
-                    </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button onClick={handlePrev} disabled={currentQuestionIndex === 0} className="h-7 sm:h-8 flex items-center gap-1 px-2 sm:px-2.5 border border-base-200 rounded-sm text-base-content/70 font-bold text-xs hover:bg-base-200 disabled:opacity-30 transition-colors cursor-pointer whitespace-nowrap">
+                          <ChevronLeft size={14} /> Prev
+                        </button>
+                        <button onClick={handleNext} disabled={isLastQuestion} className="h-7 sm:h-8 flex items-center gap-1 px-2 sm:px-2.5 border border-base-200 rounded-sm text-base-content/70 font-bold text-xs hover:bg-base-200 disabled:opacity-30 transition-colors cursor-pointer whitespace-nowrap">
+                          Next <ChevronRight size={14} />
+                        </button>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button onClick={handlePrev} disabled={currentQuestionIndex === 0} className="h-7 sm:h-8 flex items-center gap-1 px-2 sm:px-2.5 border border-base-200 rounded-sm text-base-content/70 font-bold text-xs hover:bg-base-200 disabled:opacity-30 transition-colors cursor-pointer whitespace-nowrap">
-                      <ChevronLeft size={14} /> Prev
-                    </button>
-                    <button onClick={handleNext} disabled={isLastQuestion} className="h-7 sm:h-8 flex items-center gap-1 px-2 sm:px-2.5 border border-base-200 rounded-sm text-base-content/70 font-bold text-xs hover:bg-base-200 disabled:opacity-30 transition-colors cursor-pointer whitespace-nowrap">
-                      Next <ChevronRight size={14} />
-                    </button>
-                  </div>
-                </div>
-              </div>
+                  {currentQuestion ? (
+                    <>
+                      {/* Question Text */}
+                      <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-base-content mb-3 sm:mb-5 leading-snug whitespace-pre-line">
+                        {currentQuestion.question}
+                      </h3>
 
-              {currentQuestion ? (
-                <>
-                  {/* Question Text */}
-                  <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-base-content mb-3 sm:mb-5 leading-snug whitespace-pre-line">
-                    {currentQuestion.question}
-                  </h3>
+                      {/* Options Grid */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-3 sm:mb-5">
+                        {currentQuestion.options.map((option, idx) => {
+                          const label = String.fromCharCode(65 + idx);
+                          const correctOption = currentQuestion.correctAnswer || currentQuestion.correctOption;
+                          const isCorrect = isAnswerRevealed && option === correctOption;
 
-                  {/* Options Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-3 sm:mb-5">
-                    {currentQuestion.options.map((option, idx) => {
-                      const label = String.fromCharCode(65 + idx);
-                      const correctOption = currentQuestion.correctAnswer || currentQuestion.correctOption;
-                      const isCorrect = isAnswerRevealed && option === correctOption;
+                          let cardClass = "bg-base-100 border-base-200 text-base-content";
+                          let circleClass = "border-base-200 text-base-content/50 font-bold";
 
-                      let cardClass = "bg-base-100 border-base-200 text-base-content";
-                      let circleClass = "border-base-200 text-base-content/50 font-bold";
+                          if (isCorrect) {
+                            cardClass = "bg-success/10 border-success text-success shadow-sm ring-1 ring-success";
+                            circleClass = "bg-success border-success text-success-content";
+                          } else if (isAnswerRevealed) {
+                            cardClass = "bg-base-200 border-base-200 text-base-content/40 opacity-60";
+                            circleClass = "border-base-200 text-base-content/40";
+                          }
 
-                      if (isCorrect) {
-                        cardClass = "bg-success/10 border-success text-success shadow-sm ring-1 ring-success";
-                        circleClass = "bg-success border-success text-success-content";
-                      } else if (isAnswerRevealed) {
-                        cardClass = "bg-base-200 border-base-200 text-base-content/40 opacity-60";
-                        circleClass = "border-base-200 text-base-content/40";
-                      }
+                          return (
+                            <div key={idx} className={`p-2.5 sm:p-3 rounded-xl border-2 flex items-center gap-2.5 sm:gap-3 transition-all ${cardClass}`}>
+                              <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center text-xs shrink-0 ${circleClass}`}>
+                                {label}
+                              </div>
+                              <span className="text-sm sm:text-base font-semibold flex-1 break-words">{option}</span>
+                              {classResponses[label] > 0 && (
+                                <span className="bg-primary/10 text-primary px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-xs sm:text-sm font-bold shadow-sm shrink-0">
+                                  {classResponses[label]}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
 
-                      return (
-                        <div key={idx} className={`p-2.5 sm:p-3 rounded-xl border-2 flex items-center gap-2.5 sm:gap-3 transition-all ${cardClass}`}>
-                          <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center text-xs shrink-0 ${circleClass}`}>
-                            {label}
-                          </div>
-                          <span className="text-sm sm:text-base font-semibold flex-1 break-words">{option}</span>
-                          {classResponses[label] > 0 && (
-                            <span className="bg-primary/10 text-primary px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-xs sm:text-sm font-bold shadow-sm shrink-0">
-                              {classResponses[label]}
-                            </span>
-                          )}
+                      {/* Explanation if revealed */}
+                      {isAnswerRevealed && currentQuestion.explanation && (
+                        <div className="mb-4 sm:mb-6 bg-info/10 border border-info/30 rounded-xl p-3 sm:p-4 text-xs sm:text-sm">
+                          <h4 className="font-bold text-info mb-1 flex items-center gap-2"><Sparkles size={15} /> Explanation</h4>
+                          <p className="text-base-content/90">{currentQuestion.explanation}</p>
                         </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Explanation if revealed */}
-                  {isAnswerRevealed && currentQuestion.explanation && (
-                    <div className="mb-4 sm:mb-6 bg-info/10 border border-info/30 rounded-xl p-3 sm:p-4 text-xs sm:text-sm">
-                      <h4 className="font-bold text-info mb-1 flex items-center gap-2"><Sparkles size={15} /> Explanation</h4>
-                      <p className="text-base-content/90">{currentQuestion.explanation}</p>
+                      )}
+                    </>
+                  ) : (
+                    <div className="flex-1 flex items-center justify-center">
+                      <span className="loading loading-spinner loading-lg text-primary"></span>
                     </div>
                   )}
-                </>
-              ) : (
-                <div className="flex-1 flex items-center justify-center">
-                  <span className="loading loading-spinner loading-lg text-primary"></span>
+
+                  <div className="mt-auto"></div>
+
+                  {/* Bottom Actions Row: Reveal Answer + Next Question */}
+                  <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-base-200">
+                    {/* Reveal Answer */}
+                    <button
+                      onClick={revealAnswer}
+                      disabled={isAnswerRevealed || !currentQuestion}
+                      className="bg-[#d9663b] hover:bg-[#c25a34] disabled:bg-base-200 disabled:text-base-content/40 text-white rounded-xl flex flex-col items-center justify-center p-2.5 sm:p-3 shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <div className="flex items-center gap-1.5 sm:gap-2 font-bold text-xs sm:text-base sm:mb-0.5">
+                        <CheckCircle2 size={16} /> Reveal Answer
+                      </div>
+                      <div className="hidden sm:block text-xs opacity-80">Show correct answer to all students</div>
+                    </button>
+
+                    {/* Next Question */}
+                    <button
+                      onClick={handleNext}
+                      disabled={isLastQuestion}
+                      className="bg-base-200 hover:bg-base-300 border border-base-300 disabled:opacity-40 text-base-content rounded-xl flex flex-col items-center justify-center p-2.5 sm:p-3 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <div className="flex items-center gap-1 sm:gap-2 font-bold text-xs sm:text-base sm:mb-0.5">
+                        Next Question <ChevronRight size={16} />
+                      </div>
+                      <div className="hidden sm:block text-xs text-base-content/60">Move to the next question</div>
+                    </button>
+                  </div>
                 </div>
               )}
-
-              <div className="mt-auto"></div>
-
-              {/* Bottom Actions Row: Reveal Answer + Next Question */}
-              <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-base-200">
-                {/* Reveal Answer */}
-                <button
-                  onClick={revealAnswer}
-                  disabled={isAnswerRevealed || !currentQuestion}
-                  className="bg-[#d9663b] hover:bg-[#c25a34] disabled:bg-base-200 disabled:text-base-content/40 text-white rounded-xl flex flex-col items-center justify-center p-2.5 sm:p-3 shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
-                >
-                  <div className="flex items-center gap-1.5 sm:gap-2 font-bold text-xs sm:text-base sm:mb-0.5">
-                    <CheckCircle2 size={16} /> Reveal Answer
-                  </div>
-                  <div className="hidden sm:block text-xs opacity-80">Show correct answer to all students</div>
-                </button>
-
-                {/* Next Question */}
-                <button
-                  onClick={handleNext}
-                  disabled={isLastQuestion}
-                  className="bg-base-200 hover:bg-base-300 border border-base-300 disabled:opacity-40 text-base-content rounded-xl flex flex-col items-center justify-center p-2.5 sm:p-3 transition-colors cursor-pointer disabled:cursor-not-allowed"
-                >
-                  <div className="flex items-center gap-1 sm:gap-2 font-bold text-xs sm:text-base sm:mb-0.5">
-                    Next Question <ChevronRight size={16} />
-                  </div>
-                  <div className="hidden sm:block text-xs text-base-content/60">Move to the next question</div>
-                </button>
-              </div>
             </div>
-            )}
-          </div>
 
-          {/* ── Right Column: Live Tracker ──────────────────────────────── */}
-          <div className="lg:col-span-5 flex flex-col gap-4 min-h-0 h-full">
+            {/* ── Right Column: Live Tracker ──────────────────────────────── */}
+            <div className="lg:col-span-5 flex flex-col gap-4 min-h-0 h-full">
 
-            <div className="bg-transparent border-0 shadow-none p-0 sm:bg-base-100 sm:rounded-2xl sm:shadow-sm sm:border sm:border-base-200 sm:p-4 lg:p-5 flex flex-col flex-1 min-h-0 h-auto lg:h-full">
+              <div className="bg-transparent border-0 shadow-none p-0 sm:bg-base-100 sm:rounded-2xl sm:shadow-sm sm:border sm:border-base-200 sm:p-4 lg:p-5 flex flex-col flex-1 min-h-0 h-auto lg:h-full">
 
-              <div className="flex justify-between items-center pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-base-200 min-h-[2rem]">
-                <h3 className="text-base sm:text-lg font-bold text-base-content flex items-center gap-2 sm:h-8">
-                  <Users size={18} className="text-primary shrink-0" />
-                  Live Students ({joinedStudents.length})
-                </h3>
-                <button 
-                  onClick={() => setShowViewAllModal(true)}
-                  className="text-primary font-bold text-xs sm:text-sm flex items-center gap-1 hover:text-primary-focus transition-colors cursor-pointer sm:h-8"
+                <div className="flex justify-between items-center pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-base-200 min-h-[2rem]">
+                  <h3 className="text-base sm:text-lg font-bold text-base-content flex items-center gap-2 sm:h-8">
+                    <Users size={18} className="text-primary shrink-0" />
+                    Live Students ({joinedStudents.length})
+                  </h3>
+                  <button
+                    onClick={() => setShowViewAllModal(true)}
+                    className="text-primary font-bold text-xs sm:text-sm flex items-center gap-1 hover:text-primary-focus transition-colors cursor-pointer sm:h-8"
+                  >
+                    View All <ChevronRight size={16} />
+                  </button>
+                </div>
+
+                {/* Status Filters */}
+                <div
+                  ref={filterTabsRef}
+                  className="relative flex flex-row justify-between bg-base-200 p-1 rounded-xl mb-3 sm:mb-4 w-full gap-1"
                 >
-                  View All <ChevronRight size={16} />
-                </button>
-              </div>
-
-              {/* Status Filters */}
-              <div
-                ref={filterTabsRef}
-                className="relative flex flex-row justify-between bg-base-200 p-1 rounded-xl mb-3 sm:mb-4 w-full gap-1"
-              >
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 bottom-1 rounded-lg bg-primary shadow-sm transition-all duration-300 ease-out pointer-events-none"
-                  style={{
-                    left: `${tabSliderStyle.left}px`,
-                    width: `${tabSliderStyle.width}px`,
-                    opacity: tabSliderStyle.opacity,
-                  }}
-                />
-                {[
-                  {
-                    id: "all",
-                    label: "All",
-                    icon: Users,
-                    count: joinedStudents.length,
-                    badgeClass: "bg-base-300 text-base-content",
-                    textClass: "text-base-content/70 hover:text-base-content",
-                  },
-                  {
-                    id: "focused",
-                    label: "Focused",
-                    icon: CheckCircle2,
-                    count: focusedCount,
-                    badgeClass: "bg-emerald-500/20 text-emerald-500",
-                    textClass: "text-emerald-500/80 hover:text-emerald-500",
-                  },
-                  {
-                    id: "unfocused",
-                    label: "Unfocused",
-                    icon: EyeOff,
-                    count: unfocusedCount,
-                    badgeClass: "bg-amber-500/20 text-amber-500",
-                    textClass: "text-amber-500/80 hover:text-amber-500",
-                  },
-                  {
-                    id: "locked",
-                    label: "Locked",
-                    icon: Lock,
-                    count: lockedCount,
-                    badgeClass: "bg-error/20 text-error",
-                    textClass: "text-error/80 hover:text-error",
-                  },
-                ].map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive =
-                    tab.id === "all"
-                      ? studentFilter === "all" || !studentFilter
-                      : studentFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      ref={(el) => {
-                        filterTabBtnRefs.current[tab.id] = el;
-                      }}
-                      onClick={() => setStudentFilter(tab.id)}
-                      title={tab.label}
-                      className={`relative z-10 px-2.5 min-[440px]:px-2 py-1.5 sm:py-2 rounded-lg font-bold text-[11px] xl:text-xs transition-colors duration-200 flex items-center justify-center min-[440px]:justify-start gap-1.5 min-[440px]:flex-auto cursor-pointer min-w-0 ${
-                        isActive
-                          ? "text-primary-content"
-                          : tab.textClass
-                      }`}
-                    >
-                      <Icon size={13} className="shrink-0" />
-                      <span className={`${isActive ? "inline whitespace-nowrap" : "hidden min-[440px]:inline whitespace-nowrap"}`}>
-                        {tab.label}
-                      </span>
-                      <span
-                        className={`text-[10px] xl:text-[11px] px-1.5 py-0.5 rounded-full font-extrabold shrink-0 min-[440px]:ml-auto ${
-                          isActive
-                            ? "bg-black/15 text-primary-content"
-                            : tab.badgeClass
-                        }`}
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1 bottom-1 rounded-lg bg-primary shadow-sm transition-all duration-300 ease-out pointer-events-none"
+                    style={{
+                      left: `${tabSliderStyle.left}px`,
+                      width: `${tabSliderStyle.width}px`,
+                      opacity: tabSliderStyle.opacity,
+                    }}
+                  />
+                  {[
+                    {
+                      id: "all",
+                      label: "All",
+                      icon: Users,
+                      count: joinedStudents.length,
+                      badgeClass: "bg-base-300 text-base-content",
+                      textClass: "text-base-content/70 hover:text-base-content",
+                    },
+                    {
+                      id: "focused",
+                      label: "Focused",
+                      icon: CheckCircle2,
+                      count: focusedCount,
+                      badgeClass: "bg-emerald-500/20 text-emerald-500",
+                      textClass: "text-emerald-500/80 hover:text-emerald-500",
+                    },
+                    {
+                      id: "unfocused",
+                      label: "Unfocused",
+                      icon: EyeOff,
+                      count: unfocusedCount,
+                      badgeClass: "bg-amber-500/20 text-amber-500",
+                      textClass: "text-amber-500/80 hover:text-amber-500",
+                    },
+                    {
+                      id: "locked",
+                      label: "Locked",
+                      icon: Lock,
+                      count: lockedCount,
+                      badgeClass: "bg-error/20 text-error",
+                      textClass: "text-error/80 hover:text-error",
+                    },
+                  ].map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive =
+                      tab.id === "all"
+                        ? studentFilter === "all" || !studentFilter
+                        : studentFilter === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        ref={(el) => {
+                          filterTabBtnRefs.current[tab.id] = el;
+                        }}
+                        onClick={() => setStudentFilter(tab.id)}
+                        title={tab.label}
+                        className={`relative z-10 px-2.5 min-[440px]:px-2 py-1.5 sm:py-2 rounded-lg font-bold text-[11px] xl:text-xs transition-colors duration-200 flex items-center justify-center min-[440px]:justify-start gap-1.5 min-[440px]:flex-auto cursor-pointer min-w-0 ${isActive
+                            ? "text-primary-content"
+                            : tab.textClass
+                          }`}
                       >
-                        {tab.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                        <Icon size={13} className="shrink-0" />
+                        <span className={`${isActive ? "inline whitespace-nowrap" : "hidden min-[440px]:inline whitespace-nowrap"}`}>
+                          {tab.label}
+                        </span>
+                        <span
+                          className={`text-[10px] xl:text-[11px] px-1.5 py-0.5 rounded-full font-extrabold shrink-0 min-[440px]:ml-auto ${isActive
+                              ? "bg-black/15 text-primary-content"
+                              : tab.badgeClass
+                            }`}
+                        >
+                          {tab.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-              {/* Search Bar */}
-              <div className="relative mb-3 sm:mb-4">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
-                <input
-                  type="text"
-                  placeholder="Search by name or roll number..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-base-200 border border-base-300 rounded-lg pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-base-content placeholder:text-base-content/40"
-                />
-              </div>
+                {/* Search Bar */}
+                <div className="relative mb-3 sm:mb-4">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
+                  <input
+                    type="text"
+                    placeholder="Search by name or roll number..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full bg-base-200 border border-base-300 rounded-lg pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-base-content placeholder:text-base-content/40"
+                  />
+                </div>
 
-              {/* Mobile Student List (< sm, full width without card wrappers) */}
-              <div className="sm:hidden divide-y divide-base-200 border-t border-base-200">
-                {filteredStudents.length > 0 ? filteredStudents.slice((studentPage - 1) * 10, studentPage * 10).map((student, idx) => {
-                  const vData = studentViolations[student.roll];
-                  const isUnfocused = vData && vData.count > 0;
-                  return (
-                    <div key={student.roll} className="flex items-center justify-between gap-2 py-2.5">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] font-bold text-base-content/40">#{(studentPage - 1) * 10 + idx + 1}</span>
-                          <span className="font-bold text-sm text-base-content truncate">{student.name}</span>
+                {/* Mobile Student List (< sm, full width without card wrappers) */}
+                <div className="sm:hidden divide-y divide-base-200 border-t border-base-200">
+                  {filteredStudents.length > 0 ? filteredStudents.slice((studentPage - 1) * 10, studentPage * 10).map((student, idx) => {
+                    const vData = studentViolations[student.roll];
+                    const isUnfocused = vData && vData.count > 0;
+                    return (
+                      <div key={student.roll} className="flex items-center justify-between gap-2 py-2.5">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[11px] font-bold text-base-content/40">#{(studentPage - 1) * 10 + idx + 1}</span>
+                            <span className="font-bold text-sm text-base-content truncate">{student.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5 text-[11px] text-base-content/60 font-mono truncate">
+                            <span>{student.roll}</span>
+                            {student.batch && <span>• {student.batch}</span>}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-base-content/60 font-mono truncate">
-                          <span>{student.roll}</span>
-                          {student.batch && <span>• {student.batch}</span>}
+                        <div className="flex items-center gap-1.5 shrink-0 ml-auto xl:ml-0">
+                          {vData?.locked ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-error text-white text-[10px] font-bold">
+                              <Lock size={9} /> Locked
+                            </span>
+                          ) : isUnfocused ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-error/10 text-error text-[10px] font-bold border border-error/20">
+                              Unfocused
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-base-content/50 text-[10px] font-bold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Focused
+                            </span>
+                          )}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              vData?.locked ? handleUnlockStudent(student.roll) : handleLockStudent(student.roll);
+                            }}
+                            className={`p-1.5 rounded-sm border cursor-pointer ${vData?.locked ? "text-success bg-success/15 border-success/30" : "text-error bg-error/15 border-error/30"}`}
+                            aria-label={vData?.locked ? "Unlock" : "Lock"}
+                          >
+                            {vData?.locked ? <Unlock size={13} /> : <Lock size={13} />}
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRemoveStudent(student.roll);
+                            }}
+                            className="p-1.5 text-rose-500 bg-rose-500/15 rounded-sm border border-rose-500/30 cursor-pointer"
+                            aria-label="Remove"
+                          >
+                            <X size={13} />
+                          </button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0 ml-auto xl:ml-0">
-                        {vData?.locked ? (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-error text-white text-[10px] font-bold">
-                            <Lock size={9} /> Locked
-                          </span>
-                        ) : isUnfocused ? (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-error/10 text-error text-[10px] font-bold border border-error/20">
-                            Unfocused
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-base-content/50 text-[10px] font-bold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Focused
-                          </span>
-                        )}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            vData?.locked ? handleUnlockStudent(student.roll) : handleLockStudent(student.roll);
-                          }}
-                          className={`p-1.5 rounded-sm border cursor-pointer ${vData?.locked ? "text-success bg-success/15 border-success/30" : "text-error bg-error/15 border-error/30"}`}
-                          aria-label={vData?.locked ? "Unlock" : "Lock"}
-                        >
-                          {vData?.locked ? <Unlock size={13} /> : <Lock size={13} />}
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRemoveStudent(student.roll);
-                          }}
-                          className="p-1.5 text-rose-500 bg-rose-500/15 rounded-sm border border-rose-500/30 cursor-pointer"
-                          aria-label="Remove"
-                        >
-                          <X size={13} />
-                        </button>
-                      </div>
+                    );
+                  }) : (
+                    <div className="py-8 text-center flex flex-col items-center justify-center gap-1.5 text-base-content/60">
+                      <Users className="w-9 h-9 text-primary/70 mb-1" />
+                      <p className="font-bold text-sm text-base-content">
+                        {joinedStudents.length === 0 ? "No students yet" : "No students match your criteria."}
+                      </p>
+                      <p className="text-xs text-base-content/60">
+                        {joinedStudents.length === 0 ? "Students will appear here once they join the quiz." : "Try adjusting your search or filter."}
+                      </p>
                     </div>
-                  );
-                }) : (
-                  <div className="py-8 text-center flex flex-col items-center justify-center gap-1.5 text-base-content/60">
-                    <Users className="w-9 h-9 text-primary/70 mb-1" />
-                    <p className="font-bold text-sm text-base-content">
-                      {joinedStudents.length === 0 ? "No students yet" : "No students match your criteria."}
-                    </p>
-                    <p className="text-xs text-base-content/60">
-                      {joinedStudents.length === 0 ? "Students will appear here once they join the quiz." : "Try adjusting your search or filter."}
-                    </p>
+                  )}
+                </div>
+
+                {/* Desktop/Tablet Table (sm+) */}
+                <div className="hidden sm:block flex-1 min-h-[300px] overflow-visible">
+                  <table className="w-full table-fixed text-left">
+                    <thead className="sticky top-0 z-10 bg-base-100 border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
+                      <tr>
+                        <th className="pb-3 pl-2 w-7">#</th>
+                        <th className="pb-3 w-[23%]">Name</th>
+                        <th className="pb-3 w-[18%]">Roll No.</th>
+                        <th className="pb-3 w-[16%]">Batch</th>
+                        <th className="pb-3 w-[22%] text-center">Status</th>
+                        <th className="pb-3 w-20 text-center">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-base-200">
+                      {filteredStudents.length > 0 ? filteredStudents.slice((studentPage - 1) * 10, studentPage * 10).map((student, idx) => {
+                        const vData = studentViolations[student.roll];
+                        const isUnfocused = vData && vData.count > 0;
+                        return (
+                          <tr key={student.roll} className="hover:bg-base-200 transition-colors">
+                            <td className="py-3 pl-2 text-base-content/50 font-bold text-xs">{(studentPage - 1) * 10 + idx + 1}</td>
+                            <td className="py-3 font-bold text-base-content text-sm truncate pr-2" title={student.name}>{student.name}</td>
+                            <td className="py-3 text-base-content/60 font-mono text-xs truncate pr-2" title={student.roll}>{student.roll}</td>
+                            <td className="py-3 text-base-content/60 text-xs truncate pr-2" title={student.batch || "—"}>{student.batch || "—"}</td>
+                            <td className="py-3 text-center">
+                              {vData?.locked ? (
+                                <div className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-error text-white text-xs font-bold shadow-sm">
+                                  <Lock size={10} /> Locked
+                                </div>
+                              ) : isUnfocused ? (
+                                <div className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-error/10 text-error text-xs font-bold border border-error/20">
+                                  <div className="w-1.5 h-1.5 rounded-full bg-error shrink-0"></div> Unfocused
+                                </div>
+                              ) : (
+                                <div className="inline-flex items-center justify-center gap-1 text-base-content/50 text-xs font-bold">
+                                  <div className="w-1.5 h-1.5 rounded-full bg-base-300 shrink-0"></div> Focused
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3 text-center">
+                              <div className="flex items-center justify-center gap-2">
+                                {vData?.locked ? (
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleUnlockStudent(student.roll);
+                                    }}
+                                    className="group/lock relative p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm transition-colors border border-success/30 flex items-center justify-center cursor-pointer"
+                                    aria-label="Unlock"
+                                  >
+                                    <Unlock size={14} />
+                                    <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
+                                      Unlock
+                                    </span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleLockStudent(student.roll);
+                                    }}
+                                    className="group/lock relative p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm transition-colors border border-error/30 flex items-center justify-center cursor-pointer"
+                                    aria-label="Lock"
+                                  >
+                                    <Lock size={14} />
+                                    <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
+                                      Lock
+                                    </span>
+                                  </button>
+                                )}
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleRemoveStudent(student.roll);
+                                  }}
+                                  className="group/remove relative p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm transition-colors border border-rose-500/30 flex items-center justify-center cursor-pointer"
+                                  aria-label="Remove"
+                                >
+                                  <X size={14} />
+                                  <span className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/remove:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-error z-50">
+                                    Remove
+                                  </span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      }) : (
+                        <tr>
+                          <td colSpan="6" className="py-12 text-center">
+                            <div className="flex flex-col items-center justify-center gap-2 text-base-content/60">
+                              <Users className="w-11 h-11 text-primary/70 mb-1" />
+                              <p className="font-bold text-base text-base-content">
+                                {joinedStudents.length === 0 ? "No students yet" : "No students match your criteria."}
+                              </p>
+                              <p className="text-xs text-base-content/60">
+                                {joinedStudents.length === 0
+                                  ? "Students will appear here once they join the quiz."
+                                  : "Try adjusting your search or filter."}
+                              </p>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                {filteredStudents.length > 10 && (
+                  <div className="pt-3 mt-3 border-t border-base-200 flex items-center justify-between text-xs font-bold text-base-content/70 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setStudentPage((p) => Math.max(1, p - 1))}
+                      disabled={studentPage === 1}
+                      className="px-3 py-1.5 rounded-lg border border-base-300 hover:bg-base-200 disabled:opacity-40 cursor-pointer"
+                    >
+                      Prev
+                    </button>
+                    <span>
+                      Page {studentPage} of {Math.ceil(filteredStudents.length / 10)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setStudentPage((p) =>
+                          Math.min(Math.ceil(filteredStudents.length / 10), p + 1),
+                        )
+                      }
+                      disabled={studentPage >= Math.ceil(filteredStudents.length / 10)}
+                      className="px-3 py-1.5 rounded-lg border border-base-300 hover:bg-base-200 disabled:opacity-40 cursor-pointer"
+                    >
+                      Next
+                    </button>
                   </div>
                 )}
               </div>
 
-              {/* Desktop/Tablet Table (sm+) */}
-              <div className="hidden sm:block flex-1 min-h-[300px] overflow-visible">
-                <table className="w-full table-fixed text-left">
-                  <thead className="sticky top-0 z-10 bg-base-100 border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
-                    <tr>
-                      <th className="pb-3 pl-2 w-7">#</th>
-                      <th className="pb-3 w-[23%]">Name</th>
-                      <th className="pb-3 w-[18%]">Roll No.</th>
-                      <th className="pb-3 w-[16%]">Batch</th>
-                      <th className="pb-3 w-[22%] text-center">Status</th>
-                      <th className="pb-3 w-20 text-center">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-base-200">
-                    {filteredStudents.length > 0 ? filteredStudents.slice((studentPage - 1) * 10, studentPage * 10).map((student, idx) => {
-                      const vData = studentViolations[student.roll];
-                      const isUnfocused = vData && vData.count > 0;
-                      return (
-                        <tr key={student.roll} className="hover:bg-base-200 transition-colors">
-                          <td className="py-3 pl-2 text-base-content/50 font-bold text-xs">{(studentPage - 1) * 10 + idx + 1}</td>
-                          <td className="py-3 font-bold text-base-content text-sm truncate pr-2" title={student.name}>{student.name}</td>
-                          <td className="py-3 text-base-content/60 font-mono text-xs truncate pr-2" title={student.roll}>{student.roll}</td>
-                          <td className="py-3 text-base-content/60 text-xs truncate pr-2" title={student.batch || "—"}>{student.batch || "—"}</td>
-                          <td className="py-3 text-center">
-                            {vData?.locked ? (
-                              <div className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-error text-white text-xs font-bold shadow-sm">
-                                <Lock size={10} /> Locked
-                              </div>
-                            ) : isUnfocused ? (
-                              <div className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-error/10 text-error text-xs font-bold border border-error/20">
-                                <div className="w-1.5 h-1.5 rounded-full bg-error shrink-0"></div> Unfocused
-                              </div>
-                            ) : (
-                              <div className="inline-flex items-center justify-center gap-1 text-base-content/50 text-xs font-bold">
-                                <div className="w-1.5 h-1.5 rounded-full bg-base-300 shrink-0"></div> Focused
-                              </div>
-                            )}
-                          </td>
-                          <td className="py-3 text-center">
-                            <div className="flex items-center justify-center gap-2">
-                              {vData?.locked ? (
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleUnlockStudent(student.roll);
-                                  }}
-                                  className="group/lock relative p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm transition-colors border border-success/30 flex items-center justify-center cursor-pointer"
-                                  aria-label="Unlock"
-                                >
-                                  <Unlock size={14} />
-                                  <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
-                                    Unlock
-                                  </span>
-                                </button>
-                              ) : (
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleLockStudent(student.roll);
-                                  }}
-                                  className="group/lock relative p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm transition-colors border border-error/30 flex items-center justify-center cursor-pointer"
-                                  aria-label="Lock"
-                                >
-                                  <Lock size={14} />
-                                  <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
-                                    Lock
-                                  </span>
-                                </button>
-                              )}
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleRemoveStudent(student.roll);
-                                }}
-                                className="group/remove relative p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm transition-colors border border-rose-500/30 flex items-center justify-center cursor-pointer"
-                                aria-label="Remove"
-                              >
-                                <X size={14} />
-                                <span className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/remove:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-error z-50">
-                                  Remove
-                                </span>
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    }) : (
-                      <tr>
-                        <td colSpan="6" className="py-12 text-center">
-                          <div className="flex flex-col items-center justify-center gap-2 text-base-content/60">
-                            <Users className="w-11 h-11 text-primary/70 mb-1" />
-                            <p className="font-bold text-base text-base-content">
-                              {joinedStudents.length === 0 ? "No students yet" : "No students match your criteria."}
-                            </p>
-                            <p className="text-xs text-base-content/60">
-                              {joinedStudents.length === 0
-                                ? "Students will appear here once they join the quiz."
-                                : "Try adjusting your search or filter."}
-                            </p>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              {filteredStudents.length > 10 && (
-                <div className="pt-3 mt-3 border-t border-base-200 flex items-center justify-between text-xs font-bold text-base-content/70 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setStudentPage((p) => Math.max(1, p - 1))}
-                    disabled={studentPage === 1}
-                    className="px-3 py-1.5 rounded-lg border border-base-300 hover:bg-base-200 disabled:opacity-40 cursor-pointer"
-                  >
-                    Prev
-                  </button>
-                  <span>
-                    Page {studentPage} of {Math.ceil(filteredStudents.length / 10)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setStudentPage((p) =>
-                        Math.min(Math.ceil(filteredStudents.length / 10), p + 1),
-                      )
-                    }
-                    disabled={studentPage >= Math.ceil(filteredStudents.length / 10)}
-                    className="px-3 py-1.5 rounded-lg border border-base-300 hover:bg-base-200 disabled:opacity-40 cursor-pointer"
-                  >
-                    Next
-                  </button>
-                </div>
-              )}
             </div>
-
           </div>
-        </div>
-      )}
+        )}
 
       </div>
 
       {/* ── QR Modal ────────────────────────────────────────────── */}
       {showQR && (
         <div className="fixed inset-0 bg-black/65 backdrop-blur-sm z-[150] flex items-center justify-center p-3 sm:p-4">
-          <div className="relative max-w-md w-full animate-in zoom-in-95 duration-200">
+          <div className="relative max-w-[300px] min-[400px]:max-w-[330px] sm:max-w-[360px] w-full animate-in zoom-in-95 duration-200">
             {/* Thick Animated Running Gradient Border */}
-            <div className="relative rounded-2xl sm:rounded-3xl p-[3px] sm:p-[3.5px] overflow-hidden shadow-2xl">
+            <div className="relative rounded-md p-[3px] sm:p-[3.5px] overflow-hidden shadow-2xl">
               <div
                 aria-hidden="true"
                 className="absolute inset-[-65%] animate-[spin_4s_linear_infinite] pointer-events-none"
@@ -2464,7 +2454,7 @@ const ClassroomTeacher = () => {
               />
 
               {/* Inner Modal Surface */}
-              <div className="relative z-10 bg-base-100 rounded-[14px] sm:rounded-[21px] px-3.5 sm:px-5 pt-4 sm:pt-6 pb-4 sm:pb-5 flex flex-col items-center overflow-hidden">
+              <div className="relative z-10 bg-base-100 rounded-[4px] px-4 sm:px-5 pt-6 sm:pt-7 pb-5 sm:pb-6 flex flex-col items-center overflow-hidden">
                 {/* Subtle theme glow accents */}
                 <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-40 rounded-full bg-primary/15 blur-2xl" />
                 <div className="pointer-events-none absolute -bottom-16 -right-12 w-48 h-32 rounded-full bg-secondary/15 blur-2xl" />
@@ -2480,28 +2470,28 @@ const ClassroomTeacher = () => {
 
                 {/* Icon + Title inside on the left */}
                 <div className="relative z-10 flex items-center justify-center gap-2 sm:gap-3 pr-8">
-                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-primary/20 via-secondary/15 to-accent/20 border border-primary/40 shadow-sm flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-gradient-to-br from-primary/20 via-secondary/15 to-accent/20 border border-primary/40 shadow-sm flex items-center justify-center shrink-0">
                     <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
                   </div>
-                  <h2 className="text-xl sm:text-3xl font-black tracking-tight text-base-content whitespace-nowrap">
+                  <h2 className="text-xl sm:text-2xl font-black tracking-tight text-base-content whitespace-nowrap">
                     Join the <span className="text-primary">Class</span>
                   </h2>
                 </div>
-                <div className="w-14 sm:w-16 h-0.5 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent my-1.5 sm:my-2" />
-                <p className="relative z-10 text-[11px] sm:text-xs text-base-content/70 text-center mb-3 sm:mb-4">
+                <div className="w-14 sm:w-16 h-0.5 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent my-2" />
+                <p className="relative z-10 text-[11px] sm:text-xs text-base-content/70 text-center mb-4 sm:mb-5">
                   Scan the QR code or use the class code / link to join.
                 </p>
 
-                {/* QR Container + Corner Brackets + Pedestal */}
-                <div className="relative z-10 flex flex-col items-center mb-3.5 sm:mb-5">
+                {/* QR Container + Corner Brackets */}
+                <div className="relative z-10 flex flex-col items-center mb-5 sm:mb-6">
                   <div className="relative p-1.5 sm:p-2">
                     {/* Scanner Corner Brackets */}
-                    <span className="pointer-events-none absolute top-0 left-0 w-4 h-4 sm:w-5 sm:h-5 border-t-[3px] border-l-[3px] border-primary rounded-tl-xl" />
-                    <span className="pointer-events-none absolute top-0 right-0 w-4 h-4 sm:w-5 sm:h-5 border-t-[3px] border-r-[3px] border-primary rounded-tr-xl" />
-                    <span className="pointer-events-none absolute bottom-0 left-0 w-4 h-4 sm:w-5 sm:h-5 border-b-[3px] border-l-[3px] border-primary rounded-bl-xl" />
-                    <span className="pointer-events-none absolute bottom-0 right-0 w-4 h-4 sm:w-5 sm:h-5 border-b-[3px] border-r-[3px] border-primary rounded-br-xl" />
+                    <span className="pointer-events-none absolute top-0 left-0 w-4 h-4 sm:w-5 sm:h-5 border-t-[3px] border-l-[3px] border-primary rounded-tl-md" />
+                    <span className="pointer-events-none absolute top-0 right-0 w-4 h-4 sm:w-5 sm:h-5 border-t-[3px] border-r-[3px] border-primary rounded-tr-md" />
+                    <span className="pointer-events-none absolute bottom-0 left-0 w-4 h-4 sm:w-5 sm:h-5 border-b-[3px] border-l-[3px] border-primary rounded-bl-md" />
+                    <span className="pointer-events-none absolute bottom-0 right-0 w-4 h-4 sm:w-5 sm:h-5 border-b-[3px] border-r-[3px] border-primary rounded-br-md" />
 
-                    <div className="bg-white p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-lg border border-base-200 w-[184px] h-[184px] min-[400px]:w-[212px] min-[400px]:h-[212px] sm:w-[260px] sm:h-[260px] flex items-center justify-center">
+                    <div className="bg-white p-2.5 sm:p-3 rounded-md shadow-lg border border-base-200 w-[184px] h-[184px] min-[400px]:w-[204px] min-[400px]:h-[204px] sm:w-[228px] sm:h-[228px] flex items-center justify-center">
                       {/* Kept QR container white to ensure high contrast scanning in all themes */}
                       <QrCodeComponent
                         value={joinUrl}
@@ -2519,7 +2509,7 @@ const ClassroomTeacher = () => {
                 {/* Class Code & Class Link Pills */}
                 <div className="relative z-10 w-full space-y-2 sm:space-y-2.5">
                   {/* Class Code Row */}
-                  <div className="w-full rounded-xl bg-base-200/80 border border-primary/25 px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between gap-2 shadow-sm">
+                  <div className="w-full rounded-md bg-base-200/80 border border-primary/25 px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between gap-2 shadow-sm">
                     <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                       <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                         <Users size={14} />
@@ -2554,7 +2544,7 @@ const ClassroomTeacher = () => {
                   </div>
 
                   {/* Class Link Row */}
-                  <div className="w-full rounded-xl bg-base-200/80 border border-primary/25 px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between gap-2 shadow-sm overflow-hidden">
+                  <div className="w-full rounded-md bg-base-200/80 border border-primary/25 px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between gap-2 shadow-sm overflow-hidden">
                     <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
                       <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                         <Link2 size={14} />
