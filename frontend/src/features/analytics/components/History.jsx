@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { LayoutGroup, motion } from "framer-motion";
 import { useLoader } from "../../../hooks/useLoader";
 import { api } from "../../../services/api";
 import {
@@ -149,69 +149,106 @@ const History = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-4">
-      <div className="flex w-full flex-col justify-between gap-4 xl:flex-row xl:items-center">
-        {/* Time Filters */}
-        <div className="flex w-full items-center justify-between gap-1 rounded-xl border border-base-300 bg-base-200 p-1.5 shadow-sm xl:w-auto xl:justify-start xl:gap-2">
-          {historyFilters.map(({ value, label, Icon }) => {
-            const isActive = filter === value;
-            return (
+      <div className="-mx-4 -mt-4 sticky top-0 z-40 border-b border-base-300/80 bg-base-200/95 px-4 pt-3 pb-3 backdrop-blur">
+        <div className="flex w-full flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
+          {/* Time Filters */}
+          <LayoutGroup id="history-filter-tabs">
+            <div className="flex w-full items-center gap-1 rounded-xl border border-base-300 bg-base-200 p-1 xl:w-auto xl:gap-2">
+              {historyFilters.map(({ value, label, Icon }) => {
+                const isActive = filter === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setFilter(value)}
+                    title={label}
+                    aria-label={`${label} history (${getTabCount(value)})`}
+                    aria-pressed={isActive}
+                    className={`relative inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-0 whitespace-nowrap rounded-lg px-0 text-[10px] font-bold capitalize transition-colors duration-200 sm:gap-1 sm:px-1 sm:text-xs lg:flex-none lg:gap-2 lg:px-3 lg:text-sm ${
+                      isActive
+                        ? "text-primary-content"
+                        : "text-base-content/65 hover:bg-base-300/60 hover:text-base-content"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="history-filter-slider"
+                        initial={false}
+                        className="absolute inset-0 z-0 rounded-lg bg-primary shadow-sm"
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 34,
+                        }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon
+                      className="relative z-10 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={`relative z-10 max-w-[3.5rem] truncate ${
+                        isActive ? "" : "hidden lg:inline"
+                      }`}
+                    >
+                      {label}
+                    </span>
+                    <span
+                      className={`relative z-10 hidden rounded-full px-2 py-0.5 text-[10px] xl:inline-flex ${
+                        isActive
+                          ? "bg-primary-content/20 text-primary-content"
+                          : "bg-primary/10 text-primary"
+                      }`}
+                    >
+                      {getTabCount(value)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
+
+          {/* View Limit Selector */}
+          <div
+            className={`grid w-full items-center gap-2 xl:w-auto xl:grid-cols-none xl:flex ${
+              history.length > 0
+                ? "grid-cols-[minmax(0,1fr)_9rem]"
+                : "grid-cols-1"
+            }`}
+          >
+            <div className="min-w-0 xl:w-32">
+              <Dropdown
+                options={[
+                  { label: "Top 10", value: 10 },
+                  { label: "Top 50", value: 50 },
+                  { label: "Top 100", value: 100 },
+                  { label: "All", value: "all" },
+                ]}
+                value={viewLimit}
+                onChange={(val) => setViewLimit(val)}
+                className="w-full"
+              />
+            </div>
+            {history.length > 0 && (
               <button
-                key={value}
                 type="button"
-                onClick={() => setFilter(value)}
-                title={label}
-                aria-label={`${label} history (${getTabCount(value)})`}
-                aria-pressed={isActive}
-                className={`inline-flex min-w-10 flex-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-bold capitalize transition-all duration-200 md:flex-1 xl:flex-none xl:px-4 ${
-                  isActive
-                    ? "scale-[1.02] bg-base-100 text-primary shadow-md"
-                    : "text-base-content/60 hover:bg-base-300/50 hover:text-base-content"
-                }`}
+                onClick={() => {
+                  setDeleteModalData({ type: "clear" });
+                  setDeleteConfirmText("");
+                }}
+                className="inline-flex h-10 w-36 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-error/10 px-2 text-xs font-bold text-error transition-colors hover:bg-error hover:text-white xl:w-auto xl:px-3"
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className={isActive ? "" : "hidden lg:inline"}>
-                  {label}
-                </span>
-                <span className="hidden rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary xl:inline-flex">
-                  {getTabCount(value)}
-                </span>
+                <Trash2 size={16} />
+                Clear {filter.replace("_", " ")}
               </button>
-            );
-          })}
-        </div>
-        
-        {/* View Limit Selector */}
-        <div className="flex w-full items-center justify-end gap-2 xl:w-auto">
-          <div className="w-32">
-            <Dropdown
-              options={[
-                { label: "Top 10", value: 10 },
-                { label: "Top 50", value: 50 },
-                { label: "Top 100", value: 100 },
-                { label: "All", value: "all" }
-              ]}
-              value={viewLimit}
-              onChange={(val) => setViewLimit(val)}
-              className="w-full"
-            />
+            )}
           </div>
-          {history.length > 0 && (
-            <button
-              onClick={() => {
-                setDeleteModalData({ type: "clear" });
-                setDeleteConfirmText("");
-              }}
-              className="px-4 py-2 bg-error/10 text-error rounded-lg hover:bg-error hover:text-white transition-all font-bold flex items-center gap-2 whitespace-nowrap"
-            >
-              <Trash2 size={16} />
-              Clear {filter.replace("_", " ")}
-            </button>
-          )}
         </div>
       </div>
 
       {filteredHistory.length === 0 ? (
-        <div className="text-center py-16 bg-base-100 rounded-xl shadow-sm border border-base-300">
+        <div className="border-0 bg-transparent py-12 text-center shadow-none lg:rounded-xl lg:border lg:border-base-300 lg:bg-base-100 lg:py-16 lg:shadow-sm">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
             <BookOpen className="h-8 w-8 text-primary" />
           </div>
@@ -233,15 +270,18 @@ const History = () => {
           )}
         </div>
       ) : (
-        <div className="bg-base-100 shadow-sm rounded-xl border border-base-300 overflow-hidden">
-          <div className="divide-y divide-base-300 lg:hidden">
+        <div className="overflow-visible rounded-none border-0 bg-transparent shadow-none lg:overflow-hidden lg:rounded-xl lg:border lg:border-base-300 lg:bg-base-100 lg:shadow-sm">
+          <div className="space-y-3 py-2 lg:hidden">
             {filteredHistory.map((attempt, index) => {
               const attemptId = attempt._id || attempt.id;
               const accuracy = Math.round(attempt.accuracy || 0);
               const isHighScore = accuracy >= 70;
 
               return (
-                <article key={attemptId || index} className="space-y-3 p-3">
+                <article
+                  key={attemptId || index}
+                  className="space-y-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition-shadow hover:shadow-md"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate text-sm font-bold capitalize text-base-content">
