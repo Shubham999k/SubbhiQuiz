@@ -519,7 +519,7 @@ const StudentJoin = () => {
                       type="text"
                       value={roll}
                       onChange={(e) => setRoll(e.target.value)}
-                      placeholder="e.g. 84431"
+                      placeholder="84431"
                       className="w-full pl-9 pr-3 py-2 bg-base-100 border border-base-300 rounded-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-sm placeholder:text-base-content/30 shadow-sm"
                       required
                       maxLength={30}
