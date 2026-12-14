@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { LayoutGroup, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useLoader } from "../../../hooks/useLoader";
 import { api } from "../../../services/api";
 import {
@@ -142,6 +142,10 @@ const History = () => {
       return true;
     }).length;
   };
+  const activeFilterIndex = Math.max(
+    0,
+    historyFilters.findIndex(({ value }) => value === filter),
+  );
 
   if (loading) {
     return <Loader message="Loading History..." />;
@@ -152,8 +156,19 @@ const History = () => {
       <div className="-mx-4 -mt-4 sticky top-0 z-40 border-b border-base-300/80 bg-base-200/95 px-4 pt-3 pb-3 backdrop-blur">
         <div className="flex w-full flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
           {/* Time Filters */}
-          <LayoutGroup id="history-filter-tabs">
-            <div className="flex w-full items-center gap-1 rounded-xl border border-base-300 bg-base-200 p-1 xl:w-auto xl:gap-2">
+          <div className="w-full rounded-xl border border-base-300 bg-base-200 p-1 xl:w-[34rem]">
+            <div className="relative isolate grid w-full grid-cols-4">
+              <motion.span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 z-0 w-1/4 rounded-lg bg-primary shadow-sm"
+                initial={false}
+                animate={{ x: `${activeFilterIndex * 100}%` }}
+                transition={{
+                  type: "spring",
+                  stiffness: 420,
+                  damping: 34,
+                }}
+              />
               {historyFilters.map(({ value, label, Icon }) => {
                 const isActive = filter === value;
                 return (
@@ -164,38 +179,25 @@ const History = () => {
                     title={label}
                     aria-label={`${label} history (${getTabCount(value)})`}
                     aria-pressed={isActive}
-                    className={`relative inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-0 whitespace-nowrap rounded-lg px-0 text-[10px] font-bold capitalize transition-colors duration-200 sm:gap-1 sm:px-1 sm:text-xs lg:flex-none lg:gap-2 lg:px-3 lg:text-sm ${
+                    className={`relative z-10 inline-flex h-10 w-full min-w-0 items-center justify-center gap-0 whitespace-nowrap rounded-lg px-0 text-[10px] font-bold capitalize transition-colors duration-200 sm:gap-1 sm:px-1 sm:text-xs lg:gap-2 lg:px-3 lg:text-sm ${
                       isActive
                         ? "text-primary-content"
                         : "text-base-content/65 hover:bg-base-300/60 hover:text-base-content"
                     }`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="history-filter-slider"
-                        initial={false}
-                        className="absolute inset-0 z-0 rounded-lg bg-primary shadow-sm"
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 34,
-                        }}
-                        aria-hidden="true"
-                      />
-                    )}
                     <Icon
-                      className="relative z-10 h-4 w-4 shrink-0"
+                      className="h-4 w-4 shrink-0"
                       aria-hidden="true"
                     />
                     <span
-                      className={`relative z-10 max-w-[3.5rem] truncate ${
+                      className={`max-w-[3.5rem] truncate ${
                         isActive ? "" : "hidden lg:inline"
                       }`}
                     >
                       {label}
                     </span>
                     <span
-                      className={`relative z-10 hidden rounded-full px-2 py-0.5 text-[10px] xl:inline-flex ${
+                      className={`hidden rounded-full px-2 py-0.5 text-[10px] xl:inline-flex ${
                         isActive
                           ? "bg-primary-content/20 text-primary-content"
                           : "bg-primary/10 text-primary"
@@ -207,7 +209,7 @@ const History = () => {
                 );
               })}
             </div>
-          </LayoutGroup>
+          </div>
 
           {/* View Limit Selector */}
           <div
