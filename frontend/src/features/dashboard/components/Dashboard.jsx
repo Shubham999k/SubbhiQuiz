@@ -148,8 +148,14 @@ const Dashboard = () => {
   );
 
   const handleScan = (url) => {
+    const raw = (url || "").trim();
+    if (/^[A-Za-z0-9]{6}$/.test(raw)) {
+      setIsScannerOpen(false);
+      navigate(`/student/join?session=${raw.toUpperCase()}`);
+      return;
+    }
     try {
-      const urlObj = new URL(url);
+      const urlObj = new URL(raw);
       const sessionParam = urlObj.searchParams.get("session");
       if (sessionParam) {
         setIsScannerOpen(false);
@@ -209,10 +215,10 @@ const Dashboard = () => {
               <div className="space-y-3">
                 <Link
                   to="/categories"
-                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-primary hover:bg-gray-50 dark:hover:bg-[#1e1e1e] transition-all group"
+                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-primary hover:bg-primary/5 hover:scale-[1.01] active:scale-[0.97] active:border-primary active:ring-2 active:ring-primary/40 active:bg-primary/10 transition-all duration-150 group"
                 >
                   <div className="flex items-center">
-                    <div className="bg-primary/20 p-2 rounded-lg text-primary mr-4">
+                    <div className="bg-primary/20 p-2 rounded-lg text-primary mr-4 transition-transform duration-150 group-hover:scale-105 group-active:scale-95">
                       <Play size={20} />
                     </div>
                     <div>
@@ -226,34 +232,34 @@ const Dashboard = () => {
                   </div>
                   <ArrowRight
                     size={20}
-                    className="text-base-content/30 group-hover:text-primary transition-colors"
+                    className="text-base-content/30 group-hover:text-primary group-hover:translate-x-1 group-active:translate-x-1.5 transition-all duration-150"
                   />
                 </Link>
 
                 <Link
                   to="/history"
-                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-primary hover:bg-gray-50 dark:hover:bg-[#1e1e1e] transition-all group"
+                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-primary hover:bg-primary/5 hover:scale-[1.01] active:scale-[0.97] active:border-primary active:ring-2 active:ring-primary/40 active:bg-primary/10 transition-all duration-150 group"
                 >
                   <div className="flex items-center">
-                    <div className="bg-primary/20 p-2 rounded-md mr-3">
+                    <div className="bg-primary/20 p-2 rounded-md mr-3 transition-transform duration-150 group-hover:scale-105 group-active:scale-95">
                       <BookOpen className="w-5 h-5 text-primary" />
                     </div>
-                    <span className="font-medium text-base-content">
+                    <span className="font-medium text-base-content group-hover:text-primary transition-colors">
                       Review History
                     </span>
                   </div>
                   <ArrowRight
                     size={20}
-                    className="text-base-content/30 group-hover:text-primary transition-colors"
+                    className="text-base-content/30 group-hover:text-primary group-hover:translate-x-1 group-active:translate-x-1.5 transition-all duration-150"
                   />
                 </Link>
 
                 <Link
                   to="/leaderboard"
-                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-purple-500 hover:bg-gray-50 dark:hover:bg-[#1e1e1e] transition-all group"
+                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-purple-500 hover:bg-purple-500/5 hover:scale-[1.01] active:scale-[0.97] active:border-purple-500 active:ring-2 active:ring-purple-500/40 active:bg-purple-500/10 transition-all duration-150 group"
                 >
                   <div className="flex items-center">
-                    <div className="bg-purple-500/20 p-2 rounded-md mr-3 text-purple-500">
+                    <div className="bg-purple-500/20 p-2 rounded-md mr-3 text-purple-500 transition-transform duration-150 group-hover:scale-105 group-active:scale-95">
                       <Trophy className="w-5 h-5" />
                     </div>
                     <span className="font-medium text-base-content group-hover:text-purple-500 transition-colors">
@@ -262,16 +268,16 @@ const Dashboard = () => {
                   </div>
                   <ArrowRight
                     size={20}
-                    className="text-base-content/30 group-hover:text-purple-500 transition-colors"
+                    className="text-base-content/30 group-hover:text-purple-500 group-hover:translate-x-1 group-active:translate-x-1.5 transition-all duration-150"
                   />
                 </Link>
 
                 <button
                   onClick={() => setIsScannerOpen(true)}
-                  className="w-full flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-success hover:bg-gray-50 dark:hover:bg-[#1e1e1e] transition-all group text-left"
+                  className="w-full flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-success hover:bg-success/5 hover:scale-[1.01] active:scale-[0.97] active:border-success active:ring-2 active:ring-success/40 active:bg-success/10 transition-all duration-150 group text-left cursor-pointer"
                 >
                   <div className="flex items-center">
-                    <div className="bg-success/20 p-2 rounded-lg text-success mr-4">
+                    <div className="bg-success/20 p-2 rounded-lg text-success mr-4 transition-transform duration-150 group-hover:scale-105 group-active:scale-95">
                       <QrCode size={20} />
                     </div>
                     <div>
@@ -285,7 +291,7 @@ const Dashboard = () => {
                   </div>
                   <ArrowRight
                     size={20}
-                    className="text-base-content/30 group-hover:text-success transition-colors"
+                    className="text-base-content/30 group-hover:text-success group-hover:translate-x-1 group-active:translate-x-1.5 transition-all duration-150"
                   />
                 </button>
               </div>

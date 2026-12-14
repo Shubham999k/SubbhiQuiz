@@ -26,13 +26,19 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
   const [cameraStatus, setCameraStatus] = useState("idle"); // "idle" | "starting" | "active" | "error"
   const [cameraError, setCameraError] = useState("");
   const [cameraRetryKey, setCameraRetryKey] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef(null);
   const tabsRef = useRef(null);
   const tabBtnRefs = useRef({});
   const [sliderStyle, setSliderStyle] = useState({ left: 4, width: 0, opacity: 0 });
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setCodeChars(["", "", "", "", "", ""]);
+      setUploadError("");
+      setIsUploading(false);
+      return;
+    }
     const handleEscape = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -68,66 +74,148 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
   }, [isOpen, activeTab]);
 
   useEffect(() => {
-    if (!isOpen || activeTab !== "camera") return;
+    if (isOpen && activeTab === "code") {
+      const timer = setTimeout(() => {
+        codeInputRefs.current[0]?.focus();
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, activeTab]);
 
-    let html5QrCode = null;
-    let isMounted = true;
+  const startCameraFlow = useCallback(async (isActiveCheck, qrInstanceRef) => {
+    setCameraStatus("starting");
+    setCameraError("");
 
-    const startCamera = async () => {
-      setCameraStatus("starting");
-      setCameraError("");
+    if (!window.isSecureContext && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+      setCameraStatus("error");
+      setCameraError("Camera access requires HTTPS on mobile devices. Please open via HTTPS or use Upload Image / Class Code.");
+      return;
+    }
 
-      // Ensure #qr-reader container is mounted and empty
-      const readerEl = document.getElementById("qr-reader");
-      if (!readerEl || !isMounted) return;
-      readerEl.innerHTML = "";
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraStatus("error");
+      setCameraError("Camera API is not supported in this browser. Use Upload Image or Class Code.");
+      return;
+    }
 
-      html5QrCode = new Html5Qrcode("qr-reader");
-      const config = { fps: 10, qrbox: { width: 200, height: 200 }, aspectRatio: 1.0 };
-      const onSuccess = (decodedText) => {
-        if (isMounted) {
-          onScan(decodedText);
-        }
-        if (html5QrCode?.isScanning) {
-          html5QrCode.stop().catch(() => {});
-        }
-      };
-
+    // Explicitly ask the browser for camera permission first so mobile prompts appear reliably
+    let permStream = null;
+    try {
+      permStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
+    } catch {
       try {
-        await html5QrCode.start({ facingMode: "environment" }, config, onSuccess, () => {});
-        if (isMounted) setCameraStatus("active");
-      } catch {
-        // Fallback to any available camera (e.g. desktop webcam / front camera)
-        try {
-          const cameras = await Html5Qrcode.getCameras();
-          if (!isMounted) return;
-          if (cameras && cameras.length > 0) {
-            await html5QrCode.start(cameras[0].id, config, onSuccess, () => {});
-            if (isMounted) setCameraStatus("active");
-          } else {
-            throw new Error("No camera device found on this device.");
-          }
-        } catch (err) {
-          if (isMounted) {
-            setCameraStatus("error");
-            setCameraError(err?.message || "Camera access denied or unavailable.");
-          }
+        permStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      } catch (permErr) {
+        if (!isActiveCheck()) return;
+        const errName = permErr?.name || "";
+        const errMsg = permErr?.message || "";
+        setCameraStatus("error");
+        if (errName === "NotAllowedError" || errName === "PermissionDeniedError" || /denied|permission/i.test(errMsg)) {
+          setCameraError("Camera permission denied. Tap Allow Camera below or enable camera access in browser site settings.");
+        } else if (errName === "NotFoundError" || errName === "DevicesNotFoundError") {
+          setCameraError("No camera found on this device. Please use Upload Image or Class Code.");
+        } else {
+          setCameraError(errMsg || "Could not access camera. Please allow camera permission and retry.");
         }
+        return;
+      }
+    } finally {
+      if (permStream) {
+        permStream.getTracks().forEach((track) => track.stop());
+      }
+    }
+
+    if (!isActiveCheck()) return;
+
+    const readerEl = document.getElementById("qr-reader");
+    if (!readerEl) return;
+    readerEl.innerHTML = "";
+
+    const html5QrCode = new Html5Qrcode("qr-reader");
+    qrInstanceRef.current = html5QrCode;
+    const config = { fps: 10, qrbox: { width: 200, height: 200 }, aspectRatio: 1.0 };
+    const onSuccess = (decodedText) => {
+      if (isActiveCheck()) {
+        onScan(decodedText);
+      }
+      if (html5QrCode?.isScanning) {
+        html5QrCode.stop().catch(() => {});
       }
     };
 
-    const timer = setTimeout(startCamera, 50);
+    try {
+      await html5QrCode.start({ facingMode: "environment" }, config, onSuccess, () => {});
+      if (!isActiveCheck()) {
+        if (html5QrCode.isScanning) html5QrCode.stop().catch(() => {});
+        return;
+      }
+      setCameraStatus("active");
+    } catch {
+      try {
+        const cameras = await Html5Qrcode.getCameras();
+        if (!isActiveCheck()) return;
+        if (cameras && cameras.length > 0) {
+          await html5QrCode.start(cameras[0].id, config, onSuccess, () => {});
+          if (!isActiveCheck()) {
+            if (html5QrCode.isScanning) html5QrCode.stop().catch(() => {});
+            return;
+          }
+          setCameraStatus("active");
+        } else {
+          throw new Error("No camera device found on this device.");
+        }
+      } catch (err) {
+        if (isActiveCheck()) {
+          setCameraStatus("error");
+          setCameraError(err?.message || "Camera access denied or unavailable.");
+        }
+      }
+    }
+  }, [onScan]);
+
+  const qrInstanceRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen || activeTab !== "camera") return;
+
+    let isMounted = true;
+    const isActiveCheck = () => isMounted;
+
+    const timer = setTimeout(() => {
+      startCameraFlow(isActiveCheck, qrInstanceRef);
+    }, 50);
 
     return () => {
       isMounted = false;
       clearTimeout(timer);
-      if (html5QrCode && html5QrCode.isScanning) {
-        html5QrCode.stop().catch(() => {});
+      const instance = qrInstanceRef.current;
+      if (instance && instance.isScanning) {
+        instance.stop().catch(() => {});
       }
+      qrInstanceRef.current = null;
     };
-  }, [isOpen, activeTab, onScan, cameraRetryKey]);
+  }, [isOpen, activeTab, cameraRetryKey, startCameraFlow]);
 
-  const handleRetryCamera = useCallback(() => {
+  const handleRetryCamera = useCallback(async () => {
+    const instance = qrInstanceRef.current;
+    if (instance && instance.isScanning) {
+      await instance.stop().catch(() => {});
+    }
+    // Request camera permission directly inside the user click gesture for mobile browsers
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
+        stream.getTracks().forEach((t) => t.stop());
+      } catch {
+        // startCameraFlow will handle fallback or show the exact permission message
+      }
+    }
     setCameraRetryKey((k) => k + 1);
   }, []);
 
@@ -135,14 +223,30 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadError("");
+    setIsUploading(true);
+    let html5QrCode = null;
     try {
-      const html5QrCode = new Html5Qrcode("qr-file-reader-temp");
+      html5QrCode = new Html5Qrcode("qr-file-reader-temp");
       const decodedText = await html5QrCode.scanFile(file, false);
-      html5QrCode.clear();
+      const isValidSessionUrl = (() => {
+        try {
+          return Boolean(new URL(decodedText).searchParams.get("session"));
+        } catch {
+          return /^[A-Za-z0-9]{6}$/.test(decodedText.trim());
+        }
+      })();
+      if (!isValidSessionUrl) {
+        setUploadError("This QR code is not a valid classroom join QR.");
+        return;
+      }
       onScan(decodedText);
     } catch {
       setUploadError("Could not detect a valid QR code in this image.");
     } finally {
+      try {
+        html5QrCode?.clear();
+      } catch {}
+      setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
@@ -315,7 +419,7 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
                       onClick={handleRetryCamera}
                       className="px-3.5 py-1.5 rounded-lg bg-primary text-primary-content text-xs font-bold flex items-center gap-1.5 hover:brightness-95 transition-all cursor-pointer"
                     >
-                      <RefreshCw size={13} /> Retry Camera
+                      <RefreshCw size={13} /> Allow Camera
                     </button>
                   </div>
                 )}
@@ -339,13 +443,18 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
               <RunningGradientBox className="bg-base-100 h-[240px]">
                 <button
                   type="button"
+                  disabled={isUploading}
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full h-full px-4 bg-primary/5 hover:bg-primary/10 text-sm font-bold text-base-content flex flex-col items-center justify-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full h-full px-4 bg-primary/5 hover:bg-primary/10 text-sm font-bold text-base-content flex flex-col items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-70"
                 >
                   <div className="w-12 h-12 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center">
-                    <Upload className="w-6 h-6 text-primary" />
+                    {isUploading ? (
+                      <Loader2 className="w-6 h-6 text-primary animate-spin" />
+                    ) : (
+                      <Upload className="w-6 h-6 text-primary" />
+                    )}
                   </div>
-                  <span>Choose QR Image to Scan</span>
+                  <span>{isUploading ? "Scanning QR Image..." : "Choose QR Image to Scan"}</span>
                   <span className="text-xs font-normal text-base-content/60">
                     PNG, JPG, or screenshot supported
                   </span>
