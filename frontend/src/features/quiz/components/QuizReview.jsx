@@ -22,6 +22,8 @@ const QuizReview = () => {
   const [loading, setLoading] = useLoader(true);
   const [selectedStudentRoll, setSelectedStudentRoll] = useState(null);
   const [showAnswerLegend, setShowAnswerLegend] = useState(false);
+  const [isAnswerLegendHovered, setIsAnswerLegendHovered] = useState(false);
+  const isAnswerLegendOpen = showAnswerLegend || isAnswerLegendHovered;
   const answerLegendRef = useRef(null);
   const navigate = useNavigate();
   const { quizId } = useParams();
@@ -53,17 +55,24 @@ const QuizReview = () => {
   }, [quizId]);
 
   useEffect(() => {
-    if (!showAnswerLegend) return undefined;
+    if (!isAnswerLegendOpen) return undefined;
 
     const closeOnOutsideInteraction = (event) => {
       if (!answerLegendRef.current?.contains(event.target)) {
         setShowAnswerLegend(false);
+        setIsAnswerLegendHovered(false);
       }
     };
     const closeOnEscape = (event) => {
-      if (event.key === "Escape") setShowAnswerLegend(false);
+      if (event.key === "Escape") {
+        setShowAnswerLegend(false);
+        setIsAnswerLegendHovered(false);
+      }
     };
-    const closeOnScroll = () => setShowAnswerLegend(false);
+    const closeOnScroll = () => {
+      setShowAnswerLegend(false);
+      setIsAnswerLegendHovered(false);
+    };
 
     document.addEventListener("pointerdown", closeOnOutsideInteraction);
     document.addEventListener("focusin", closeOnOutsideInteraction);
@@ -76,7 +85,7 @@ const QuizReview = () => {
       document.removeEventListener("keydown", closeOnEscape);
       document.removeEventListener("scroll", closeOnScroll, true);
     };
-  }, [showAnswerLegend]);
+  }, [isAnswerLegendOpen]);
 
   if (loading) {
     return <div className="min-h-screen bg-base-200"><Loader message="Loading Quiz Results..." /></div>;
@@ -203,39 +212,66 @@ const QuizReview = () => {
               
               return (
               <div className="lg:bg-base-100 lg:rounded-xl lg:shadow-sm lg:border lg:border-base-300 p-1 sm:p-2 lg:p-6 flex flex-col h-full min-h-0">
-                <div ref={answerLegendRef} className="flex items-center gap-3 shrink-0 mb-2 relative">
+                <div
+                  ref={answerLegendRef}
+                  onMouseEnter={() => setIsAnswerLegendHovered(true)}
+                  onMouseLeave={() => setIsAnswerLegendHovered(false)}
+                  className="flex items-center gap-3 shrink-0 mb-2 relative"
+                >
                   <button
                     type="button"
-                    onClick={() => setShowAnswerLegend((open) => !open)}
+                    onClick={() =>
+                      setShowAnswerLegend((open) => {
+                        const nextOpen = !open;
+                        if (!nextOpen) setIsAnswerLegendHovered(false);
+                        return nextOpen;
+                      })
+                    }
                     aria-label="View answer icon details"
-                    aria-expanded={showAnswerLegend}
+                    aria-expanded={isAnswerLegendOpen}
                     aria-controls="answer-icon-legend"
-                    title="Click to view answer icon details"
+                    title="Click to pin or close the icon guide; hover to preview"
                     className="p-2 rounded-full bg-primary text-primary-content shadow-md ring-2 ring-primary/20 hover:scale-105 hover:shadow-lg transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <Info className="w-5 h-5" aria-hidden="true" />
                   </button>
                   <div>
-                    <h3 className="font-bold text-base-content">Your Answer Summary</h3>
+                    <h3 className="font-bold text-base-content">Answers Summary</h3>
                     <p className="text-xs text-base-content/60">Click the info button to view icon details</p>
                   </div>
-                  {showAnswerLegend && (
+                  {isAnswerLegendOpen && (
                     <div
                       id="answer-icon-legend"
-                      className="absolute left-0 top-full z-20 mt-1 w-64 p-3 rounded-lg bg-base-100 border border-base-300 shadow-lg text-xs text-base-content/80 space-y-2"
+                      className="absolute left-0 top-full z-20 mt-1 w-64 max-h-[min(70vh,28rem)] overflow-y-auto p-3 rounded-lg bg-base-100 border border-base-300 shadow-lg text-xs"
                     >
-                      <p className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                        Green check: the response is correct; on an option, it marks the correct answer.
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <CircleHelp className="w-4 h-4 text-warning shrink-0" />
-                        Amber question mark: no answer was submitted.
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <XCircle className="w-4 h-4 text-error shrink-0" />
-                        Red cross: the response is incorrect; on an option, it marks your selected wrong answer.
-                      </p>
+                      <div className="flex flex-col gap-1 pb-2">
+                        <h4 className="flex items-center gap-2 font-bold text-success">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          Correct
+                        </h4>
+                        <p className="text-base-content/70">A green check marks a correct response or the correct option.</p>
+                      </div>
+                      <div className="border-t border-base-300 pt-2 flex flex-col gap-1">
+                        <h4 className="flex items-center gap-2 font-bold text-warning">
+                          <CircleHelp className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          Unanswered
+                        </h4>
+                        <p className="text-base-content/70">An amber question mark means no answer was submitted.</p>
+                      </div>
+                      <div className="border-t border-base-300 pt-2 mt-2 flex flex-col gap-1">
+                        <h4 className="flex items-center gap-2 font-bold text-error">
+                          <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          Incorrect
+                        </h4>
+                        <p className="text-base-content/70">A red cross marks an incorrect response or your selected wrong option.</p>
+                      </div>
+                      <div className="border-t border-base-300 pt-2 mt-2 flex flex-col gap-1">
+                        <h4 className="flex items-center gap-2 font-bold text-primary">
+                          <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          Explanation
+                        </h4>
+                        <p className="text-base-content/70">The lightbulb marks the explanation shown below the answer options.</p>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -277,23 +313,11 @@ const QuizReview = () => {
                     >
                       {/* Question Header */}
                       <div
-                        className={`px-2 py-3 sm:px-6 sm:py-4 border-b flex items-start justify-between gap-2 ${
-                          isCorrect
-                            ? "bg-success/10 border-green-100"
-                            : isUnanswered
-                              ? "bg-warning/10 border-amber-100"
-                              : "bg-error/10 border-error/20"
-                        }`}
+                        className="px-2 py-3 sm:px-6 sm:py-4 rounded-t-xl border-b border-base-300 bg-base-200 flex items-start justify-between gap-2"
                       >
                         <div className="flex items-start">
                           <span
-                            className={`flex-shrink-0 inline-flex items-center justify-center h-5 w-5 sm:h-6 sm:w-6 rounded-full text-xs font-bold mr-2 sm:mr-3 mt-0.5 ${
-                              isCorrect
-                                ? "bg-green-200 text-success"
-                                : isUnanswered
-                                  ? "bg-amber-200 text-warning"
-                                  : "bg-red-200 text-error"
-                            }`}
+                            className="flex-shrink-0 inline-flex min-w-8 h-8 px-1 sm:min-w-9 sm:h-9 sm:px-1.5 items-center justify-center rounded-full bg-primary/15 text-primary text-base sm:text-lg font-black tabular-nums leading-none mr-2 sm:mr-3 mt-0.5"
                           >
                             {idx + 1}
                           </span>
@@ -336,9 +360,9 @@ const QuizReview = () => {
 
                           if (isActuallyCorrect) {
                             optionClass +=
-                              "border-success bg-success/10 text-green-900 font-medium";
+                              "border-success bg-success/10 text-success font-medium";
                           } else if (isSelected && !isActuallyCorrect) {
-                            optionClass += "border-red-400 bg-error/10 text-red-900 font-medium";
+                            optionClass += "border-error bg-error/10 text-error font-medium";
                           } else {
                             optionClass +=
                               "border-base-300 bg-base-200 text-base-content/70 opacity-60";
@@ -355,7 +379,7 @@ const QuizReview = () => {
 
                               {isActuallyCorrect && (
                                 <span
-                                  className="ml-auto flex items-center gap-1 text-green-700 bg-success/20 p-1 rounded"
+                                  className="ml-auto flex items-center gap-1 text-success bg-success/20 p-1 rounded"
                                   aria-label="Correct answer"
                                   title="Correct answer"
                                 >
@@ -364,7 +388,7 @@ const QuizReview = () => {
                               )}
                               {isSelected && !isActuallyCorrect && (
                                 <span
-                                  className="ml-auto flex items-center gap-1 text-red-700 bg-error/20 p-1 rounded"
+                                  className="ml-auto flex items-center gap-1 text-error bg-error/20 p-1 rounded"
                                   aria-label="Selected incorrect answer"
                                   title="Selected incorrect answer"
                                 >
@@ -377,9 +401,9 @@ const QuizReview = () => {
                       </div>
                       {q.explanation && (
                         <div className="px-2 pb-2 sm:px-4 sm:pb-4">
-                          <p className="text-xs text-base-content/70 bg-base-200/70 rounded-lg p-3 border border-base-300">
-                            <span className="font-bold text-base-content">Explanation: </span>
-                            {q.explanation}
+                          <p className="flex items-start gap-2 text-xs text-base-content/70 bg-base-200/70 rounded-lg p-3 border border-base-300">
+                            <Lightbulb className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
+                            <span>{q.explanation}</span>
                           </p>
                         </div>
                       )}
