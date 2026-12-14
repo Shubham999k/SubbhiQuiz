@@ -316,7 +316,7 @@ const ClassroomProjector = () => {
       {/* Main Content Area */}
       <div className="flex-1 p-4 sm:p-8 lg:p-12 flex flex-col justify-center overflow-y-auto">
         <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium text-base-content mb-6 sm:mb-12 leading-tight whitespace-pre-line text-center">
-          {currentQuestion.question}
+          {currentQuestion.question || currentQuestion.text || currentQuestion.questionText || currentQuestion.description || "Question text not available"}
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-4 max-w-6xl mx-auto w-full">

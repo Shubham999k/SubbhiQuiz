@@ -39,6 +39,24 @@ const activeSessions = {};
 
 export const getActiveSession = (sessionCode) => activeSessions[sessionCode];
 
+export function resolveCorrectOption(question) {
+  const answer = question?.correctAnswer ?? question?.correctOption;
+  const options = question?.options;
+  if (typeof answer === "string" && options?.includes(answer)) {
+    return answer;
+  }
+  const answerIndex =
+    typeof answer === "number"
+      ? answer
+      : typeof answer === "string" && /^\d+$/.test(answer)
+        ? Number(answer)
+        : -1;
+  if (Number.isInteger(answerIndex) && answerIndex >= 0) {
+    return Array.isArray(options) ? options[answerIndex] ?? null : null;
+  }
+  return typeof answer === "string" && answer.length > 0 ? answer : null;
+}
+
 // Helper: ensure session exists in memory
 function ensureSession(sessionCode) {
   if (!activeSessions[sessionCode]) {
@@ -570,8 +588,8 @@ export const setupSocket = (io) => {
         callback({ success: false, reason: "Question not found." });
         return;
       }
-      const correctHint = question.correctAnswer || question.correctOption;
-      if (!correctHint) {
+      const correctHint = resolveCorrectOption(question);
+      if (correctHint === null) {
         callback({ success: false, reason: "Correct answer missing." });
         return;
       }

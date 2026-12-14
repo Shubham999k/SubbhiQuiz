@@ -15,11 +15,13 @@ import {
   Clock,
   Sparkles,
   Lock,
+  ChevronLeft,
+  ChevronRight,
+  Lightbulb,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useClassroomSync } from "../../../features/classroom/hooks/useClassroomSync";
 import { useQuizRestrictions } from "../hooks/useQuizRestrictions";
-import ChiragLifeline from "./ChiragLifeline";
 
 const StudentActive = () => {
   const [searchParams] = useSearchParams();
@@ -33,13 +35,15 @@ const StudentActive = () => {
   });
 
   const [myAnswerData, setMyAnswerData] = useState({ index: -1, answer: null });
+  const [localQIndex, setLocalQIndex] = useState(0);
   const [personalResult, setPersonalResult] = useState(null);
   const [sanitizedLeaderboard, setSanitizedLeaderboard] = useState(null);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
 
   // Lifeline state
   const [lifelinesRemaining, setLifelinesRemaining] = useState(2);
-  const [hintOption, setHintOption] = useState(null); // the correct answer revealed by Jinni
+  const [hintOption, setHintOption] = useState(null); // the correct answer revealed by lifeline
+  const [isActivatingLifeline, setIsActivatingLifeline] = useState(false);
 
   const [pleadStatus, setPleadStatus] = useState("idle"); // idle, pending, rejected
   const [showExitModal, setShowExitModal] = useState(false);
@@ -108,7 +112,10 @@ const StudentActive = () => {
     });
 
 
-  const currentQIndex = projectorState?.currentQuestionIndex;
+  const isOverallMode = projectorState?.currentQuiz?.timerType !== "per_question";
+  const currentQIndex = isOverallMode
+    ? localQIndex
+    : projectorState?.currentQuestionIndex;
 
   // Restore answer from localStorage on refresh or question change
   useEffect(() => {
@@ -230,7 +237,7 @@ const StudentActive = () => {
     if (!socket || !studentInfo || !projectorState?.questions) return { success: false };
 
     const questions = projectorState.questions;
-    const qIndex = projectorState.currentQuestionIndex;
+    const qIndex = currentQIndex ?? 0;
     const question = questions[qIndex];
     if (!question) return { success: false };
 
@@ -239,14 +246,36 @@ const StudentActive = () => {
       setLifelinesRemaining(result.remaining);
     }
     return result;
-  }, [socket, studentInfo, projectorState, requestLifeline]);
+  }, [socket, studentInfo, projectorState, currentQIndex, requestLifeline]);
 
   const handleHintReceived = useCallback(
-    (correctOption) => {
-      setHintOption(correctOption);
+    (answer) => {
+      const options = projectorState?.questions?.[currentQIndex ?? 0]?.options || [];
+      const answerIndex =
+        typeof answer === "number"
+          ? answer
+          : typeof answer === "string" && /^\d+$/.test(answer)
+            ? Number(answer)
+            : -1;
+      setHintOption(Number.isInteger(answerIndex) ? options[answerIndex] ?? answer : answer);
     },
-    []
+    [projectorState?.questions, currentQIndex]
   );
+
+  const handleBulbLifeline = async () => {
+    if (isActivatingLifeline || lifelinesRemaining <= 0 || !!myAnswer || isAnswerRevealed || isLocked || !isQuizActive) return;
+    setIsActivatingLifeline(true);
+    try {
+      const result = await handleLifelineActivate();
+      if (result?.success) {
+        handleHintReceived(result.hintOption);
+      } else {
+        toast.error(result?.reason || "Could not load the hint. Please try again.");
+      }
+    } finally {
+      setIsActivatingLifeline(false);
+    }
+  };
 
   // ─── Nav guard ───────────────────────────────────────────────────
   useEffect(() => {
@@ -269,6 +298,7 @@ const StudentActive = () => {
     broadcastEvent("STUDENT_ANSWER", {
       roll: studentInfo.roll,
       option,
+      questionIndex: currentQIndex,
       timeRemaining: projectorState.timeRemaining || 0,
     });
   };
@@ -717,7 +747,19 @@ const StudentActive = () => {
   if (isLocked) {
     return (
       <div className="min-h-screen bg-base-200 flex items-center justify-center p-4">
-        <div className="bg-base-100 rounded-2xl shadow-2xl max-w-sm w-full border border-base-300 p-5 space-y-4 animate-in zoom-in-95 duration-200">
+        <style>{`
+          @keyframes lock-card-scale-up {
+            from { opacity: 0; transform: scale(0.72); }
+            to { opacity: 1; transform: scale(1); }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .lock-card-scale-up { animation: none !important; }
+          }
+        `}</style>
+        <div
+          className="lock-card-scale-up bg-base-100 rounded-2xl shadow-2xl max-w-sm w-full border border-base-300 p-5 space-y-4"
+          style={{ animation: "lock-card-scale-up 380ms cubic-bezier(0.16, 1, 0.3, 1) both" }}
+        >
           {/* Header */}
           <div className="flex items-center gap-3 pb-3.5 border-b border-base-200">
             <div className="w-10 h-10 rounded-xl bg-error/15 border border-error/25 flex items-center justify-center shrink-0">
@@ -801,7 +843,8 @@ const StudentActive = () => {
     );
   }
 
-  const currentQuestion = questions ? questions[currentQuestionIndex] : null;
+  const activeQuestionIndex = currentQIndex ?? 0;
+  const currentQuestion = questions ? questions[activeQuestionIndex] : null;
 
   // ─── Active Quiz UI ───────────────────────────────────────────────
   if (quizStarted && !currentQuestion) {
@@ -915,7 +958,7 @@ const StudentActive = () => {
           )}
         </div>
         <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
-          <div className="font-bold text-primary-content text-xs sm:text-base whitespace-nowrap">Q {currentQuestionIndex + 1}/{questions.length}</div>
+          <div className="font-bold text-primary-content text-xs sm:text-base whitespace-nowrap">Q {activeQuestionIndex + 1}/{questions.length}</div>
           <div className="relative">
             {projectorState?.timeRemaining <= 10 && projectorState?.timeRemaining >= 0 && (
               <div className="absolute inset-0 bg-red-400 rounded-md animate-ping opacity-75 z-0" />
@@ -940,7 +983,7 @@ const StudentActive = () => {
         {/* Question card */}
         <div className="bg-base-100 rounded-md shadow-sm border border-base-300 p-3 mb-2">
           <h2 className="text-lg font-bold text-base-content leading-snug whitespace-pre-wrap">
-            {currentQuestion.question}
+            {currentQuestion.question || currentQuestion.text || currentQuestion.questionText || currentQuestion.description || "Question text not available"}
           </h2>
         </div>
 
@@ -964,8 +1007,8 @@ const StudentActive = () => {
               btnClass = "bg-error/10 border-error text-error shadow-md";
               labelClass = "bg-error text-white border-error";
             } else if (isHinted) {
-              btnClass = "bg-amber-50 border-amber-400 text-amber-800 shadow-md ring-2 ring-amber-300/50 animate-pulse";
-              labelClass = "bg-amber-400 text-white border-amber-400";
+              btnClass = "bg-warning/15 border-warning text-warning shadow-md ring-2 ring-warning/50 animate-pulse";
+              labelClass = "bg-warning text-warning-content border-warning";
             } else if (isSelected) {
               btnClass = "bg-primary/10 border-primary text-primary shadow-md";
               labelClass = "bg-indigo-500 text-white border-primary";
@@ -979,12 +1022,14 @@ const StudentActive = () => {
                 onClick={() => handleSelectOption(option)}
                 disabled={isAnswerRevealed || myAnswer !== null || isLocked}
                 className={`w-full p-2 rounded-md border-2 text-left flex items-center gap-2 transition-all ${btnClass}`}
+                style={isHinted ? {
+                  boxShadow: "0 0 0 2px var(--color-warning), 0 0 22px 6px color-mix(in srgb, var(--color-warning) 45%, transparent)",
+                } : undefined}
               >
                 <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center font-bold shrink-0 text-sm ${labelClass}`}>
                   {isCorrectAnswer ? <CheckCircle2 size={20} /> : isIncorrectSelected ? <XCircle size={20} /> : isHinted ? "✨" : label}
                 </div>
                 <span className="font-medium text-lg flex-1">{option}</span>
-                {isHinted && <span className="text-amber-600 text-xs font-bold">Jinni's Hint</span>}
               </button>
             );
           })}
@@ -1003,31 +1048,77 @@ const StudentActive = () => {
         </div>
       </main>
 
-      {/* ── Bottom bar — Chirag lives here, no overlap ─────────────── */}
+      {/* ── Fixed Bottom Bar: Prev • Bulb Lifeline • Next ───────────── */}
       <div className="shrink-0 bg-base-100 border-t border-base-300 relative z-10">
-
-        {/* Chirag anchored to top-left of bar, pops above it */}
-        <div className="absolute -top-12 left-3 z-50">
-          <ChiragLifeline
-            lifelinesRemaining={lifelinesRemaining}
-            onActivate={handleLifelineActivate}
-            disabled={!!myAnswer || isAnswerRevealed || isLocked || !isQuizActive}
-            onHintReceived={handleHintReceived}
-          />
-        </div>
-
-        {/* "Answer submitted" — pl-16 keeps it right of Chirag */}
         {myAnswer && !isAnswerRevealed && (
-          <div className="pl-16 pr-4 pt-2 pb-0 text-primary text-xs font-semibold animate-pulse flex items-center gap-1">
+          <div className="px-4 pt-2 pb-0 text-primary text-xs font-semibold animate-pulse flex items-center justify-center gap-1">
             <CheckCircle2 size={13} /> Answer submitted. Waiting for results...
           </div>
         )}
 
-        {/* Session info */}
-        <div className="px-4 py-2 flex items-center justify-end">
-          <div className="text-right">
-            <div className="text-xs text-base-content/50 font-mono">Session</div>
-            <div className="text-xs font-bold text-base-content/70">{sessionCode}</div>
+        <div className="px-3 sm:px-4 py-2.5 grid grid-cols-3 items-center gap-2">
+          {/* Left: Prev button */}
+          <div className="justify-self-start">
+            {isOverallMode && (
+              <button
+                type="button"
+                onClick={() => setLocalQIndex((prev) => Math.max(0, prev - 1))}
+                disabled={activeQuestionIndex <= 0}
+                className="px-3 sm:px-4 py-2 rounded-md border border-base-300 bg-base-200 hover:bg-base-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-base-content flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <ChevronLeft size={16} /> Prev
+              </button>
+            )}
+          </div>
+
+          {/* Center: Bulb Lifeline button */}
+          <div className="justify-self-center">
+            {(() => {
+              const bulbDisabled = isActivatingLifeline || lifelinesRemaining <= 0 || !!myAnswer || isAnswerRevealed || isLocked || !isQuizActive;
+              return (
+                <button
+                  type="button"
+                  onClick={handleBulbLifeline}
+                  disabled={bulbDisabled}
+                  title={
+                    lifelinesRemaining <= 0
+                      ? "No Jinni hints remaining"
+                      : `Click for a hint — ${lifelinesRemaining} remaining`
+                  }
+                  aria-label={`Hint — ${lifelinesRemaining} remaining`}
+                  className={`relative w-11 h-11 rounded-full border-2 flex items-center justify-center transition-all ${
+                    bulbDisabled
+                      ? "bg-base-200 border-base-300 text-base-content/35 cursor-not-allowed"
+                      : "bg-warning/15 border-warning/50 text-warning hover:bg-warning/25 hover:scale-105 active:scale-95 shadow-md shadow-warning/15 cursor-pointer"
+                  }`}
+                >
+                  <Lightbulb size={20} className={isActivatingLifeline ? "animate-pulse" : ""} />
+                  <span
+                    className={`absolute -top-1 -right-1 w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center border border-base-100 shadow-sm ${
+                      lifelinesRemaining <= 0
+                        ? "bg-base-300 text-base-content/60"
+                        : "bg-success text-success-content"
+                    }`}
+                  >
+                    {lifelinesRemaining}
+                  </span>
+                </button>
+              );
+            })()}
+          </div>
+
+          {/* Right: Next button */}
+          <div className="justify-self-end">
+            {isOverallMode && (
+              <button
+                type="button"
+                onClick={() => setLocalQIndex((prev) => Math.min((questions?.length || 1) - 1, prev + 1))}
+                disabled={activeQuestionIndex >= (questions?.length || 1) - 1}
+                className="px-3 sm:px-4 py-2 rounded-md bg-primary hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-primary-content flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                Next <ChevronRight size={16} />
+              </button>
+            )}
           </div>
         </div>
       </div>

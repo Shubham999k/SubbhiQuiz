@@ -408,7 +408,7 @@ const ClassroomTeacher = () => {
         const isCurrentAndRevealed = idx === currentQuestionIndex && isAnswerRevealed;
         return {
           id: q.id,
-          question: q.question,
+          question: q.question || q.text || q.questionText || q.description,
           options: q.options,
           ...(isCurrentAndRevealed ? { correctAnswer: q.correctAnswer || q.correctOption, explanation: q.explanation } : {}),
         };
@@ -2286,7 +2286,7 @@ const ClassroomTeacher = () => {
                     <>
                       {/* Question Text */}
                       <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-base-content mb-3 sm:mb-5 leading-snug whitespace-pre-line">
-                        {currentQuestion.question}
+                        {currentQuestion.question || currentQuestion.text || currentQuestion.questionText || currentQuestion.description || "Question text not available"}
                       </h3>
 
                       {/* Options Grid */}

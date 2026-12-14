@@ -294,9 +294,9 @@ const StudentJoin = () => {
             <motion.div
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-              className="w-16 h-16 bg-gradient-to-br from-primary/20 to-secondary/20 border border-primary/30 rounded-md flex items-center justify-center mx-auto mb-5 text-3xl"
+              className="w-16 h-16 bg-gradient-to-br from-primary/20 to-secondary/20 border border-primary/30 rounded-md flex items-center justify-center mx-auto mb-5 text-primary"
             >
-              🧞‍♂️
+              <Sparkles size={28} />
             </motion.div>
             <h3 className="text-xl sm:text-2xl font-extrabold text-base-content mb-2">
               Wildcard Request Sent!
@@ -565,20 +565,15 @@ const StudentJoin = () => {
               )}
 
               {/* Wildcard notice */}
-              <div className="bg-secondary/10 border border-secondary/25 rounded-md p-4 mb-4">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="text-2xl animate-bounce">🧞‍♂️</div>
-                  <div>
-                    <h3 className="font-bold text-base-content">Quiz Already Started</h3>
-                    <p className="text-secondary text-xs font-semibold mt-0.5">Wildcard Entry is available</p>
-                  </div>
+              <div className="bg-secondary/10 border border-secondary/25 rounded-md p-3 mb-3.5 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-md bg-secondary/20 border border-secondary/30 text-secondary flex items-center justify-center shrink-0">
+                  <Sparkles size={18} />
                 </div>
-                <p className="text-base-content/75 text-sm">
-                  The quiz is in progress. Fill your details and request wildcard entry. Your teacher must approve before you can join.
-                </p>
-                <div className="flex items-center gap-2 mt-3 text-secondary text-xs font-medium">
-                  <Clock size={13} />
-                  You'll join at the current question with remaining time.
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm text-base-content leading-tight">Quiz Already Started</h3>
+                  <p className="text-secondary text-xs font-medium mt-0.5">
+                    Wildcard entry is open — teacher approval required.
+                  </p>
                 </div>
               </div>
 
