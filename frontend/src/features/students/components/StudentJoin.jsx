@@ -18,7 +18,6 @@ import {
 import { useClassroomSync } from "../../../features/classroom/hooks/useClassroomSync";
 import ThemeSelector from "../../../components/common/ThemeSelector";
 import { api } from "../../../services/api";
-import { useAuth } from "../../../app/providers/AuthContext";
 
 const DelayedMarquee = ({ children, className }) => {
   const [startAnimation, setStartAnimation] = useState(false);
@@ -60,8 +59,6 @@ const StudentJoin = () => {
   const sessionCode = searchParams.get("session");
   const navigate = useNavigate();
 
-  const { user } = useAuth();
-
   const [name, setName] = useState(() => {
     try {
       const saved = localStorage.getItem(`student_session_${sessionCode}`);
@@ -70,7 +67,7 @@ const StudentJoin = () => {
         if (parsed.name) return parsed.name;
       }
     } catch (e) {}
-    return user?.name || "";
+    return "";
   });
   const [roll, setRoll] = useState(() => {
     try {
@@ -80,7 +77,7 @@ const StudentJoin = () => {
         if (parsed.roll) return parsed.roll;
       }
     } catch (e) {}
-    return user?.email || "";
+    return "";
   });
   const [batch, setBatch] = useState("");
   const [error, setError] = useState("");
@@ -405,6 +402,7 @@ const StudentJoin = () => {
                       </div>
                       <input
                         type="text"
+                        autoComplete="off"
                         value={value}
                         onChange={(e) => setter(e.target.value)}
                         placeholder={placeholder}
@@ -450,7 +448,7 @@ const StudentJoin = () => {
 
           /* ── Normal join form ───────────────────────────────────── */
           ) : (
-            <form onSubmit={handleJoin} className="flex flex-col gap-2 relative z-10">
+            <form onSubmit={handleJoin} autoComplete="off" className="flex flex-col gap-2 relative z-10">
               {error && (
                 <div className="bg-error/10 text-error p-2 rounded-md text-xs font-medium border border-error/20 text-center">
                   {error}
