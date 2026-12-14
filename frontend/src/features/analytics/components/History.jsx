@@ -156,7 +156,7 @@ const History = () => {
       <div className="-mx-4 -mt-4 sticky top-0 z-40 border-b border-base-300/80 bg-base-200/95 px-4 pt-3 pb-3 backdrop-blur">
         <div className="flex w-full flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
           {/* Time Filters */}
-          <div className="w-full rounded-xl border border-base-300 bg-base-200 p-1 xl:w-[34rem]">
+          <div className="w-full rounded-xl border border-base-300 bg-base-200 p-1 xl:w-[40rem]">
             <div className="relative isolate grid w-full grid-cols-4">
               <motion.span
                 aria-hidden="true"
@@ -179,7 +179,7 @@ const History = () => {
                     title={label}
                     aria-label={`${label} history (${getTabCount(value)})`}
                     aria-pressed={isActive}
-                    className={`relative z-10 inline-flex h-10 w-full min-w-0 items-center justify-center gap-0 whitespace-nowrap rounded-lg px-0 text-[10px] font-bold capitalize transition-colors duration-200 sm:gap-1 sm:px-1 sm:text-xs lg:gap-2 lg:px-3 lg:text-sm ${
+                    className={`relative z-10 inline-flex h-10 w-full min-w-0 items-center justify-center gap-0 whitespace-nowrap rounded-lg px-0 text-[10px] font-bold capitalize transition-colors duration-200 sm:gap-1 sm:px-1 sm:text-xs md:gap-1.5 md:px-2 lg:gap-2 lg:px-3 lg:text-sm ${
                       isActive
                         ? "text-primary-content"
                         : "text-base-content/65 hover:bg-base-300/60 hover:text-base-content"
@@ -190,14 +190,16 @@ const History = () => {
                       aria-hidden="true"
                     />
                     <span
-                      className={`max-w-[3.5rem] truncate ${
-                        isActive ? "" : "hidden lg:inline"
+                      className={`${
+                        isActive
+                          ? "max-w-[2rem] truncate sm:max-w-[3.5rem] md:max-w-none md:overflow-visible"
+                          : "hidden md:inline"
                       }`}
                     >
                       {label}
                     </span>
                     <span
-                      className={`hidden rounded-full px-2 py-0.5 text-[10px] xl:inline-flex ${
+                      className={`inline-flex shrink-0 rounded-full px-1 py-0.5 text-[9px] sm:px-1.5 sm:text-[10px] ${
                         isActive
                           ? "bg-primary-content/20 text-primary-content"
                           : "bg-primary/10 text-primary"
@@ -429,8 +431,11 @@ const History = () => {
                   >
                     Time
                   </th>
-                  <th scope="col" className="relative px-6 py-4 whitespace-nowrap">
-                    <span className="sr-only">Actions</span>
+                  <th
+                    scope="col"
+                    className="px-6 py-4 text-right text-xs font-bold text-base-content/70 uppercase tracking-wider whitespace-nowrap"
+                  >
+                    Actions
                   </th>
                 </tr>
               </thead>
