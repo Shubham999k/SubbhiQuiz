@@ -1983,18 +1983,6 @@ const ClassroomTeacher = () => {
                   </div>
                 </div>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-primary/15 via-primary/5 to-transparent" />
-                <div className="z-10 w-full mt-auto pt-6">
-                  <button
-                    onClick={handleNext}
-                    disabled={!quizStarted || isLastQuestion}
-                    className="w-full bg-base-200/80 hover:bg-base-300 border border-base-300 disabled:opacity-50 text-base-content rounded-xl flex items-center justify-center gap-3 p-3.5 transition-colors"
-                  >
-                    <ChevronRight size={18} className="text-base-content/70" />
-                    <span className="font-bold text-sm">Next Question</span>
-                    <span className="text-base-content/30">|</span>
-                    <span className="text-xs font-medium text-base-content/60">Move to the next question</span>
-                  </button>
-                </div>
               </div>
             ) : (
               <div className="bg-transparent border-0 shadow-none p-0 sm:bg-base-100 sm:rounded-2xl sm:shadow-sm sm:border sm:border-base-200 sm:p-4 lg:p-5 flex flex-col h-full">
@@ -2461,10 +2449,10 @@ const ClassroomTeacher = () => {
 
       {/* ── QR Modal ────────────────────────────────────────────── */}
       {showQR && (
-        <div className="fixed inset-0 bg-black/65 backdrop-blur-sm z-[150] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/65 backdrop-blur-sm z-[150] flex items-center justify-center p-3 sm:p-4">
           <div className="relative max-w-md w-full animate-in zoom-in-95 duration-200">
             {/* Thick Animated Running Gradient Border */}
-            <div className="relative rounded-3xl p-[3.5px] overflow-hidden shadow-2xl">
+            <div className="relative rounded-2xl sm:rounded-3xl p-[3px] sm:p-[3.5px] overflow-hidden shadow-2xl">
               <div
                 aria-hidden="true"
                 className="absolute inset-[-65%] animate-[spin_4s_linear_infinite] pointer-events-none"
@@ -2475,7 +2463,7 @@ const ClassroomTeacher = () => {
               />
 
               {/* Inner Modal Surface */}
-              <div className="relative z-10 bg-base-100 rounded-[21px] px-5 pt-6 pb-5 flex flex-col items-center overflow-hidden">
+              <div className="relative z-10 bg-base-100 rounded-[14px] sm:rounded-[21px] px-3.5 sm:px-5 pt-4 sm:pt-6 pb-4 sm:pb-5 flex flex-col items-center overflow-hidden">
                 {/* Subtle theme glow accents */}
                 <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-40 rounded-full bg-primary/15 blur-2xl" />
                 <div className="pointer-events-none absolute -bottom-16 -right-12 w-48 h-32 rounded-full bg-secondary/15 blur-2xl" />
@@ -2483,67 +2471,71 @@ const ClassroomTeacher = () => {
                 {/* Close Button */}
                 <button
                   onClick={() => setShowQR(false)}
-                  className="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-lg bg-base-200/90 hover:bg-base-300 border border-base-300 text-base-content/70 hover:text-base-content flex items-center justify-center transition-colors cursor-pointer"
+                  className="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-base-200/90 hover:bg-base-300 border border-base-300 text-base-content/70 hover:text-base-content flex items-center justify-center transition-colors cursor-pointer"
                   aria-label="Close QR modal"
                 >
-                  <X size={16} />
+                  <X size={15} />
                 </button>
 
                 {/* Icon + Title inside on the left */}
-                <div className="relative z-10 flex items-center justify-center gap-3 pr-6">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary/20 via-secondary/15 to-accent/20 border border-primary/40 shadow-sm flex items-center justify-center shrink-0">
-                    <GraduationCap size={24} className="text-primary" />
+                <div className="relative z-10 flex items-center justify-center gap-2 sm:gap-3 pr-8">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-primary/20 via-secondary/15 to-accent/20 border border-primary/40 shadow-sm flex items-center justify-center shrink-0">
+                    <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
                   </div>
-                  <h2 className="text-3xl font-black tracking-tight text-base-content">
+                  <h2 className="text-xl sm:text-3xl font-black tracking-tight text-base-content whitespace-nowrap">
                     Join the <span className="text-primary">Class</span>
                   </h2>
                 </div>
-                <div className="w-16 h-0.5 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent my-2" />
-                <p className="relative z-10 text-xs text-base-content/70 text-center mb-4">
+                <div className="w-14 sm:w-16 h-0.5 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent my-1.5 sm:my-2" />
+                <p className="relative z-10 text-[11px] sm:text-xs text-base-content/70 text-center mb-3 sm:mb-4">
                   Scan the QR code or use the class code / link to join.
                 </p>
 
                 {/* QR Container + Corner Brackets + Pedestal */}
-                <div className="relative z-10 flex flex-col items-center mb-5">
-                  <div className="relative p-2">
+                <div className="relative z-10 flex flex-col items-center mb-3.5 sm:mb-5">
+                  <div className="relative p-1.5 sm:p-2">
                     {/* Scanner Corner Brackets */}
-                    <span className="pointer-events-none absolute top-0 left-0 w-5 h-5 border-t-[3px] border-l-[3px] border-primary rounded-tl-xl" />
-                    <span className="pointer-events-none absolute top-0 right-0 w-5 h-5 border-t-[3px] border-r-[3px] border-primary rounded-tr-xl" />
-                    <span className="pointer-events-none absolute bottom-0 left-0 w-5 h-5 border-b-[3px] border-l-[3px] border-primary rounded-bl-xl" />
-                    <span className="pointer-events-none absolute bottom-0 right-0 w-5 h-5 border-b-[3px] border-r-[3px] border-primary rounded-br-xl" />
+                    <span className="pointer-events-none absolute top-0 left-0 w-4 h-4 sm:w-5 sm:h-5 border-t-[3px] border-l-[3px] border-primary rounded-tl-xl" />
+                    <span className="pointer-events-none absolute top-0 right-0 w-4 h-4 sm:w-5 sm:h-5 border-t-[3px] border-r-[3px] border-primary rounded-tr-xl" />
+                    <span className="pointer-events-none absolute bottom-0 left-0 w-4 h-4 sm:w-5 sm:h-5 border-b-[3px] border-l-[3px] border-primary rounded-bl-xl" />
+                    <span className="pointer-events-none absolute bottom-0 right-0 w-4 h-4 sm:w-5 sm:h-5 border-b-[3px] border-r-[3px] border-primary rounded-br-xl" />
 
-                    <div className="bg-white p-3.5 rounded-2xl shadow-lg border border-base-200">
+                    <div className="bg-white p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-lg border border-base-200 w-[184px] h-[184px] min-[400px]:w-[212px] min-[400px]:h-[212px] sm:w-[260px] sm:h-[260px] flex items-center justify-center">
                       {/* Kept QR container white to ensure high contrast scanning in all themes */}
-                      <QrCodeComponent value={joinUrl} size={268} bgColor="#ffffff" fgColor="#000000" level="H" includeMargin={false} />
+                      <QrCodeComponent
+                        value={joinUrl}
+                        size={260}
+                        style={{ width: "100%", height: "100%" }}
+                        bgColor="#ffffff"
+                        fgColor="#000000"
+                        level="H"
+                        includeMargin={false}
+                      />
                     </div>
                   </div>
-
-                  {/* Theme-aware Pedestal Base */}
-                  <div className="w-72 h-3 -mt-1 rounded-full bg-gradient-to-r from-base-300 via-primary/35 to-base-300 border border-primary/40 shadow-md" />
-                  <div className="w-56 h-1 -mt-0.5 rounded-full bg-primary/50 blur-[2px]" />
                 </div>
 
                 {/* Class Code & Class Link Pills */}
-                <div className="relative z-10 w-full space-y-2.5">
+                <div className="relative z-10 w-full space-y-2 sm:space-y-2.5">
                   {/* Class Code Row */}
-                  <div className="w-full rounded-xl bg-base-200/80 border border-primary/25 px-3 py-2 flex items-center justify-between gap-2.5 shadow-sm">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
-                        <Users size={15} />
+                  <div className="w-full rounded-xl bg-base-200/80 border border-primary/25 px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between gap-2 shadow-sm">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                        <Users size={14} />
                       </div>
-                      <span className="w-px h-5 bg-base-content/15 shrink-0" />
+                      <span className="w-px h-4 sm:h-5 bg-base-content/15 shrink-0" />
                       <span className="text-xs sm:text-sm font-bold text-base-content whitespace-nowrap">
                         Class Code
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                       <span
                         onClick={() => {
                           navigator.clipboard.writeText(sessionCode);
                           toast.success("Class code copied!");
                         }}
                         title="Click to copy class code"
-                        className="px-4 py-1.5 rounded-lg bg-primary text-primary-content font-black tracking-widest text-sm shadow-sm hover:brightness-110 transition-all cursor-pointer select-all"
+                        className="px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg bg-primary text-primary-content font-black tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-sm hover:brightness-110 transition-all cursor-pointer select-all"
                       >
                         {sessionCode}
                       </span>
@@ -2553,20 +2545,20 @@ const ClassroomTeacher = () => {
                           toast.success("Class code copied!");
                         }}
                         title="Copy class code"
-                        className="w-8 h-8 rounded-lg bg-base-300/70 hover:bg-primary/20 border border-base-content/15 text-base-content/80 hover:text-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-base-300/70 hover:bg-primary/20 border border-base-content/15 text-base-content/80 hover:text-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                       >
-                        <Copy size={14} />
+                        <Copy size={13} />
                       </button>
                     </div>
                   </div>
 
                   {/* Class Link Row */}
-                  <div className="w-full rounded-xl bg-base-200/80 border border-primary/25 px-3 py-2 flex items-center justify-between gap-2 shadow-sm overflow-hidden">
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
-                        <Link2 size={15} />
+                  <div className="w-full rounded-xl bg-base-200/80 border border-primary/25 px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between gap-2 shadow-sm overflow-hidden">
+                    <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                        <Link2 size={14} />
                       </div>
-                      <span className="w-px h-5 bg-base-content/15 shrink-0" />
+                      <span className="w-px h-4 sm:h-5 bg-base-content/15 shrink-0" />
                       <span className="text-xs sm:text-sm font-bold text-base-content whitespace-nowrap">
                         Class Link
                       </span>
@@ -2580,9 +2572,9 @@ const ClassroomTeacher = () => {
                         toast.success("Link copied!");
                       }}
                       title="Copy class link"
-                      className="w-8 h-8 rounded-lg bg-base-300/70 hover:bg-primary/20 border border-base-content/15 text-base-content/80 hover:text-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-base-300/70 hover:bg-primary/20 border border-base-content/15 text-base-content/80 hover:text-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                     >
-                      <Copy size={14} />
+                      <Copy size={13} />
                     </button>
                   </div>
                 </div>
