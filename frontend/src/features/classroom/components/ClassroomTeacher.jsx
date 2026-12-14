@@ -16,6 +16,7 @@ import {
   GraduationCap,
   Copy,
   BookMarked,
+  BookOpen,
   AlertTriangle,
   Check,
   X,
@@ -2549,7 +2550,7 @@ const ClassroomTeacher = () => {
         <div className="fixed inset-0 bg-black/65 backdrop-blur-sm z-[150] flex items-center justify-center p-3 sm:p-4">
           <div className="relative max-w-[300px] min-[400px]:max-w-[330px] sm:max-w-[360px] w-full animate-in zoom-in-95 duration-200">
             {/* Thick Animated Running Gradient Border */}
-            <div className="relative rounded-md p-[3px] sm:p-[3.5px] overflow-hidden shadow-2xl">
+            <div className="relative rounded-md lg:rounded-xl p-[3px] sm:p-[3.5px] overflow-hidden shadow-2xl">
               <div
                 aria-hidden="true"
                 className="absolute inset-[-65%] animate-[spin_4s_linear_infinite] pointer-events-none"
@@ -2560,7 +2561,7 @@ const ClassroomTeacher = () => {
               />
 
               {/* Inner Modal Surface */}
-              <div className="relative z-10 bg-base-100 rounded-[4px] px-4 sm:px-5 pt-6 sm:pt-7 pb-5 sm:pb-6 flex flex-col items-center overflow-hidden">
+              <div className="relative z-10 bg-base-100 rounded-[4px] lg:rounded-[9px] px-4 sm:px-5 pt-6 sm:pt-7 pb-5 sm:pb-6 flex flex-col items-center overflow-hidden">
                 {/* Subtle theme glow accents */}
                 <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-40 rounded-full bg-primary/15 blur-2xl" />
                 <div className="pointer-events-none absolute -bottom-16 -right-12 w-48 h-32 rounded-full bg-secondary/15 blur-2xl" />
