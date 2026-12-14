@@ -1,12 +1,35 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { Html5Qrcode } from "html5-qrcode";
-import { X, Camera, Upload, KeyRound, ArrowRight } from "lucide-react";
+import { X, Camera, Upload, KeyRound, ArrowRight, Loader2, RefreshCw } from "lucide-react";
+
+const RunningGradientBox = ({ children, className = "" }) => (
+  <div className="relative rounded-xl p-[2.5px] overflow-hidden shadow-md">
+    <div
+      aria-hidden="true"
+      className="absolute inset-[-75%] animate-[spin_4s_linear_infinite] pointer-events-none"
+      style={{
+        background:
+          "conic-gradient(from 0deg, var(--color-primary), var(--color-secondary), var(--color-accent), var(--color-primary))",
+      }}
+    />
+    <div className={`relative z-10 rounded-[10px] overflow-hidden ${className}`}>
+      {children}
+    </div>
+  </div>
+);
 
 const QRScannerModal = ({ isOpen, onClose, onScan }) => {
   const [activeTab, setActiveTab] = useState("camera"); // "camera" | "upload" | "code"
-  const [classCode, setClassCode] = useState("");
+  const [codeChars, setCodeChars] = useState(["", "", "", "", "", ""]);
+  const codeInputRefs = useRef([]);
   const [uploadError, setUploadError] = useState("");
+  const [cameraStatus, setCameraStatus] = useState("idle"); // "idle" | "starting" | "active" | "error"
+  const [cameraError, setCameraError] = useState("");
+  const [cameraRetryKey, setCameraRetryKey] = useState(0);
   const fileInputRef = useRef(null);
+  const tabsRef = useRef(null);
+  const tabBtnRefs = useRef({});
+  const [sliderStyle, setSliderStyle] = useState({ left: 4, width: 0, opacity: 0 });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -18,32 +41,95 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
   }, [isOpen, onClose]);
 
   useEffect(() => {
+    if (!isOpen) return;
+    const updateSlider = () => {
+      const btn = tabBtnRefs.current[activeTab];
+      const container = tabsRef.current;
+      if (btn && container) {
+        setSliderStyle({
+          left: btn.offsetLeft,
+          width: btn.offsetWidth,
+          opacity: 1,
+        });
+      }
+    };
+    const raf = requestAnimationFrame(updateSlider);
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined" && tabsRef.current) {
+      ro = new ResizeObserver(updateSlider);
+      ro.observe(tabsRef.current);
+    }
+    window.addEventListener("resize", updateSlider);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", updateSlider);
+    };
+  }, [isOpen, activeTab]);
+
+  useEffect(() => {
     if (!isOpen || activeTab !== "camera") return;
 
-    const html5QrCode = new Html5Qrcode("qr-reader");
+    let html5QrCode = null;
     let isMounted = true;
 
-    html5QrCode
-      .start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-          if (isMounted) {
-            onScan(decodedText);
-          }
+    const startCamera = async () => {
+      setCameraStatus("starting");
+      setCameraError("");
+
+      // Ensure #qr-reader container is mounted and empty
+      const readerEl = document.getElementById("qr-reader");
+      if (!readerEl || !isMounted) return;
+      readerEl.innerHTML = "";
+
+      html5QrCode = new Html5Qrcode("qr-reader");
+      const config = { fps: 10, qrbox: { width: 200, height: 200 }, aspectRatio: 1.0 };
+      const onSuccess = (decodedText) => {
+        if (isMounted) {
+          onScan(decodedText);
+        }
+        if (html5QrCode?.isScanning) {
           html5QrCode.stop().catch(() => {});
-        },
-        () => {},
-      )
-      .catch(() => {});
+        }
+      };
+
+      try {
+        await html5QrCode.start({ facingMode: "environment" }, config, onSuccess, () => {});
+        if (isMounted) setCameraStatus("active");
+      } catch {
+        // Fallback to any available camera (e.g. desktop webcam / front camera)
+        try {
+          const cameras = await Html5Qrcode.getCameras();
+          if (!isMounted) return;
+          if (cameras && cameras.length > 0) {
+            await html5QrCode.start(cameras[0].id, config, onSuccess, () => {});
+            if (isMounted) setCameraStatus("active");
+          } else {
+            throw new Error("No camera device found on this device.");
+          }
+        } catch (err) {
+          if (isMounted) {
+            setCameraStatus("error");
+            setCameraError(err?.message || "Camera access denied or unavailable.");
+          }
+        }
+      }
+    };
+
+    const timer = setTimeout(startCamera, 50);
 
     return () => {
       isMounted = false;
-      if (html5QrCode.isScanning) {
+      clearTimeout(timer);
+      if (html5QrCode && html5QrCode.isScanning) {
         html5QrCode.stop().catch(() => {});
       }
     };
-  }, [isOpen, activeTab, onScan]);
+  }, [isOpen, activeTab, onScan, cameraRetryKey]);
+
+  const handleRetryCamera = useCallback(() => {
+    setCameraRetryKey((k) => k + 1);
+  }, []);
 
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -61,10 +147,74 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
     }
   };
 
+  const handleCodeChange = (index, rawValue) => {
+    const cleaned = rawValue.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!cleaned) {
+      setCodeChars((prev) => {
+        const next = [...prev];
+        next[index] = "";
+        return next;
+      });
+      return;
+    }
+
+    // Handle multi-char input (e.g. mobile autofill or quick typing)
+    setCodeChars((prev) => {
+      const next = [...prev];
+      for (let i = 0; i < cleaned.length && index + i < 6; i++) {
+        next[index + i] = cleaned[i];
+      }
+      return next;
+    });
+
+    const nextFocus = Math.min(index + cleaned.length, 5);
+    codeInputRefs.current[nextFocus]?.focus();
+  };
+
+  const handleCodeKeyDown = (index, e) => {
+    if (e.key === "Backspace") {
+      if (codeChars[index]) {
+        setCodeChars((prev) => {
+          const next = [...prev];
+          next[index] = "";
+          return next;
+        });
+      } else if (index > 0) {
+        setCodeChars((prev) => {
+          const next = [...prev];
+          next[index - 1] = "";
+          return next;
+        });
+        codeInputRefs.current[index - 1]?.focus();
+      }
+    } else if (e.key === "ArrowLeft" && index > 0) {
+      e.preventDefault();
+      codeInputRefs.current[index - 1]?.focus();
+    } else if (e.key === "ArrowRight" && index < 5) {
+      e.preventDefault();
+      codeInputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleCodePaste = (e) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData("text") || "";
+    const sessionMatch = pasted.match(/session=([A-Za-z0-9]{1,6})/i);
+    const raw = sessionMatch ? sessionMatch[1] : pasted;
+    const cleaned = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    if (!cleaned) return;
+    const next = ["", "", "", "", "", ""];
+    for (let i = 0; i < cleaned.length; i++) {
+      next[i] = cleaned[i];
+    }
+    setCodeChars(next);
+    codeInputRefs.current[Math.min(cleaned.length, 5)]?.focus();
+  };
+
   const handleCodeSubmit = (e) => {
     e.preventDefault();
-    const trimmed = classCode.trim().toUpperCase();
-    if (!trimmed) return;
+    const trimmed = codeChars.join("").trim().toUpperCase();
+    if (trimmed.length !== 6) return;
     onScan(`${window.location.origin}/student/join?session=${trimmed}`);
   };
 
@@ -77,61 +227,105 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
       <div className="bg-base-100 rounded-2xl shadow-xl border border-base-300 w-full max-w-md overflow-hidden relative">
-        <div className="p-4 border-b border-base-300 flex justify-between items-center bg-base-200">
-          <h3 className="text-lg font-bold text-base-content">
+        <div className="px-4 py-3.5 border-b border-base-300 flex justify-between items-center bg-base-200">
+          <h3 className="text-base sm:text-lg font-bold text-base-content">
             Join Classroom
           </h3>
           <button
             onClick={onClose}
             className="p-1 rounded-md text-base-content/70 hover:text-base-content hover:bg-base-300 transition-colors cursor-pointer"
+            aria-label="Close"
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* 3-Option Tabs */}
-        <div className="grid grid-cols-3 gap-1 p-2 bg-base-200/70 border-b border-base-300">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setUploadError("");
-                }}
-                className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  isActive
-                    ? "bg-primary text-primary-content shadow-sm"
-                    : "text-base-content/70 hover:bg-base-300/60"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                {tab.label}
-              </button>
-            );
-          })}
+        {/* 3-Option Slider Tabs */}
+        <div className="px-3 sm:px-4 pt-3 pb-2.5 bg-base-200/40 border-b border-base-300">
+          <div
+            ref={tabsRef}
+            className="relative flex items-center justify-between gap-1 p-1 rounded-xl bg-base-200 border border-base-300/70"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute top-1 bottom-1 rounded-lg bg-primary shadow-sm transition-all duration-300 ease-out pointer-events-none"
+              style={{
+                left: `${sliderStyle.left}px`,
+                width: `${sliderStyle.width}px`,
+                opacity: sliderStyle.opacity,
+              }}
+            />
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  ref={(el) => {
+                    tabBtnRefs.current[tab.id] = el;
+                  }}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setUploadError("");
+                  }}
+                  className={`relative z-10 flex-auto py-2 px-2.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 transition-colors duration-200 whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? "text-primary-content"
+                      : "text-base-content/70 hover:text-base-content"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="p-5 min-h-[300px] flex flex-col justify-center">
+        <div className="p-4 sm:p-5">
           {activeTab === "camera" && (
             <div className="space-y-3">
-              <p className="text-base-content/70 text-xs sm:text-sm text-center">
+              <p className="text-base-content/70 text-xs sm:text-sm text-center min-h-[2.25rem] flex items-center justify-center">
                 Point your camera at the QR code projected on the classroom screen.
               </p>
-              <div className="rounded-xl overflow-hidden border-2 border-primary/30">
-                <div id="qr-reader" className="w-full" />
-              </div>
+              <RunningGradientBox className="bg-base-200/95 h-[240px] flex items-center justify-center">
+                <div
+                  id="qr-reader"
+                  className="w-full [&_video]:w-full [&_video]:h-[240px] [&_video]:object-cover"
+                />
+
+                {cameraStatus === "starting" && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-base-200/90 text-base-content/70 z-10">
+                    <Loader2 className="w-7 h-7 animate-spin text-primary" />
+                    <span className="text-xs font-semibold">Starting camera...</span>
+                  </div>
+                )}
+
+                {cameraStatus === "error" && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-4 text-center bg-base-200/95 z-10">
+                    <Camera className="w-8 h-8 text-error/80" />
+                    <p className="text-xs font-semibold text-base-content/80 max-w-[240px]">
+                      {cameraError}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleRetryCamera}
+                      className="px-3.5 py-1.5 rounded-lg bg-primary text-primary-content text-xs font-bold flex items-center gap-1.5 hover:brightness-95 transition-all cursor-pointer"
+                    >
+                      <RefreshCw size={13} /> Retry Camera
+                    </button>
+                  </div>
+                )}
+              </RunningGradientBox>
             </div>
           )}
 
           {activeTab === "upload" && (
-            <div className="space-y-4 py-4">
-              <p className="text-base-content/70 text-xs sm:text-sm text-center">
+            <div className="space-y-3">
+              <p className="text-base-content/70 text-xs sm:text-sm text-center min-h-[2.25rem] flex items-center justify-center">
                 Upload a screenshot or image containing the classroom QR code.
               </p>
               <div id="qr-file-reader-temp" className="hidden" />
@@ -142,43 +336,61 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
                 onChange={handleFileUpload}
                 className="hidden"
               />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full py-8 px-4 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 hover:bg-primary/10 text-sm font-bold text-base-content flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <Upload className="w-7 h-7 text-primary" />
-                <span>Choose QR Image to Scan</span>
-              </button>
-              {uploadError && (
-                <p className="text-xs text-error text-center">{uploadError}</p>
-              )}
+              <RunningGradientBox className="bg-base-100 h-[240px]">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full h-full px-4 bg-primary/5 hover:bg-primary/10 text-sm font-bold text-base-content flex flex-col items-center justify-center gap-2.5 transition-colors cursor-pointer"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center">
+                    <Upload className="w-6 h-6 text-primary" />
+                  </div>
+                  <span>Choose QR Image to Scan</span>
+                  <span className="text-xs font-normal text-base-content/60">
+                    PNG, JPG, or screenshot supported
+                  </span>
+                  {uploadError && (
+                    <span className="text-xs text-error font-semibold mt-1">{uploadError}</span>
+                  )}
+                </button>
+              </RunningGradientBox>
             </div>
           )}
 
           {activeTab === "code" && (
-            <form onSubmit={handleCodeSubmit} className="space-y-4 py-4">
-              <p className="text-base-content/70 text-xs sm:text-sm text-center">
+            <form onSubmit={handleCodeSubmit} className="space-y-3">
+              <p className="text-base-content/70 text-xs sm:text-sm text-center min-h-[2.25rem] flex items-center justify-center">
                 Enter the 6-character class code shared by your teacher.
               </p>
-              <div className="relative">
-                <KeyRound className="w-4 h-4 text-base-content/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={classCode}
-                  onChange={(e) => setClassCode(e.target.value)}
-                  placeholder="e.g. JPBFUX"
-                  autoFocus
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-base-300 bg-base-200 text-sm font-bold uppercase text-base-content placeholder:normal-case placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={!classCode.trim()}
-                className="w-full py-2.5 px-4 rounded-xl bg-primary text-primary-content text-sm font-bold flex items-center justify-center gap-2 hover:brightness-95 disabled:opacity-50 transition-all cursor-pointer"
-              >
-                Join Classroom <ArrowRight className="w-4 h-4" />
-              </button>
+              <RunningGradientBox className="h-[240px] bg-base-100 p-4 sm:p-5 flex flex-col justify-center gap-5">
+                <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5" onPaste={handleCodePaste}>
+                  {codeChars.map((char, idx) => (
+                    <input
+                      key={idx}
+                      ref={(el) => {
+                        codeInputRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode="text"
+                      autoCapitalize="characters"
+                      maxLength={6}
+                      value={char}
+                      onChange={(e) => handleCodeChange(idx, e.target.value)}
+                      onKeyDown={(e) => handleCodeKeyDown(idx, e)}
+                      autoFocus={idx === 0}
+                      aria-label={`Class code character ${idx + 1}`}
+                      className="w-full h-12 sm:h-14 text-center rounded-xl border-2 border-base-300 bg-base-200/70 text-base sm:text-xl font-black uppercase text-base-content focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-all"
+                    />
+                  ))}
+                </div>
+                <button
+                  type="submit"
+                  disabled={codeChars.some((c) => !c)}
+                  className="w-full py-3 px-4 rounded-xl bg-primary text-primary-content text-sm font-bold flex items-center justify-center gap-2 hover:brightness-95 disabled:opacity-50 transition-all cursor-pointer"
+                >
+                  Join Classroom <ArrowRight className="w-4 h-4" />
+                </button>
+              </RunningGradientBox>
             </form>
           )}
         </div>
