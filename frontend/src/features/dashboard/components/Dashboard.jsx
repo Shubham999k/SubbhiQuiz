@@ -15,6 +15,7 @@ import {
   QrCode,
 } from "lucide-react";
 import Loader from "../../../components/common/Loader";
+import toast from "react-hot-toast";
 
 // Lazy-load QRScannerModal — html5-qrcode is a large library (~300KB) only
 // needed when the user clicks "Join Classroom". Keep it out of the initial chunk.
@@ -149,21 +150,34 @@ const Dashboard = () => {
 
   const handleScan = (url) => {
     const raw = (url || "").trim();
+    if (!raw) return;
+
     if (/^[A-Za-z0-9]{6}$/.test(raw)) {
       setIsScannerOpen(false);
       navigate(`/student/join?session=${raw.toUpperCase()}`);
       return;
     }
+
+    const sessionMatch = raw.match(/[?&]session=([A-Za-z0-9]+)/i);
+    if (sessionMatch?.[1]) {
+      setIsScannerOpen(false);
+      navigate(`/student/join?session=${sessionMatch[1].toUpperCase()}`);
+      return;
+    }
+
     try {
       const urlObj = new URL(raw);
       const sessionParam = urlObj.searchParams.get("session");
       if (sessionParam) {
         setIsScannerOpen(false);
         navigate(`/student/join?session=${sessionParam}`);
+        return;
       }
-    } catch (e) {
-      console.log("Invalid QR code:", url, e);
+    } catch {
+      // Not a full URL
     }
+
+    toast.error("Invalid classroom QR code. Please scan the class QR or enter the 6-letter code.");
   };
 
   if (loading) {

@@ -83,9 +83,13 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
 
   const isModalActiveRef = useRef(false);
   const qrInstanceRef = useRef(null);
+  const hasScannedRef = useRef(false);
+  const onScanRef = useRef(onScan);
+  onScanRef.current = onScan;
 
   const startCameraFlow = useCallback(async () => {
     const isActiveCheck = () => isModalActiveRef.current;
+    hasScannedRef.current = false;
 
     setCameraStatus("starting");
     setCameraError("");
@@ -122,13 +126,14 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
     const html5QrCode = new Html5Qrcode("qr-reader");
     qrInstanceRef.current = html5QrCode;
     const config = { fps: 10, qrbox: { width: 200, height: 200 }, aspectRatio: 1.0 };
-    const onSuccess = (decodedText) => {
-      if (isActiveCheck()) {
-        onScan(decodedText);
-      }
+    const onSuccess = async (decodedText) => {
+      if (hasScannedRef.current || !isActiveCheck()) return;
+      hasScannedRef.current = true;
+      isModalActiveRef.current = false;
       if (html5QrCode?.isScanning) {
-        html5QrCode.stop().catch(() => {});
+        await html5QrCode.stop().catch(() => {});
       }
+      onScanRef.current?.(decodedText);
     };
 
     const formatCameraError = (err) => {
@@ -206,7 +211,7 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
         }
       }
     }
-  }, [onScan]);
+  }, []);
 
   useEffect(() => {
     isModalActiveRef.current = isOpen && activeTab === "camera";
