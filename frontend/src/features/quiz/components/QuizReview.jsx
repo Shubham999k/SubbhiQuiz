@@ -110,8 +110,8 @@ const QuizReview = () => {
   const selectedStudent = result.participants?.find(p => p.roll === selectedStudentRoll);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="h-[calc(100dvh-6rem)] min-h-0 overflow-hidden bg-base-200 flex flex-col">
-      <div className="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="h-[calc(100dvh-6rem)] min-h-0 overflow-hidden bg-base-200 flex flex-col max-sm:h-auto max-sm:min-h-[calc(100dvh-6rem)] max-sm:overflow-visible">
+      <div className="flex flex-col lg:flex-row gap-4 flex-1 min-h-0 max-sm:flex-none">
         {/* Mobile/Tablet: Student Selector Dropdown */}
         {result.participants?.length > 0 && (
           <div className="lg:hidden shrink-0 flex items-center gap-3 px-1">
@@ -184,7 +184,7 @@ const QuizReview = () => {
         </div>
 
         {/* Right Main Content: Student Review */}
-        <div className="flex-1 flex flex-col gap-4 min-h-0 h-full">
+        <div className="flex-1 flex flex-col gap-4 min-h-0 h-full max-sm:flex-none max-sm:h-auto">
           {selectedStudent ? (
             (() => {
               const getStudentAnswer = (answers, q, idx) =>
@@ -211,71 +211,75 @@ const QuizReview = () => {
               );
               
               return (
-              <div className="lg:bg-base-100 lg:rounded-xl lg:shadow-sm lg:border lg:border-base-300 p-1 sm:p-2 lg:p-6 flex flex-col h-full min-h-0">
+              <div className="max-sm:bg-base-100 max-sm:rounded-xl max-sm:shadow-sm max-sm:border max-sm:border-base-300 lg:bg-base-100 lg:rounded-xl lg:shadow-sm lg:border lg:border-base-300 p-1 sm:p-2 lg:p-6 flex flex-col h-full min-h-0 max-sm:h-auto max-sm:min-h-0 max-sm:p-0">
                 <div
-                  ref={answerLegendRef}
-                  onMouseEnter={() => setIsAnswerLegendHovered(true)}
-                  onMouseLeave={() => setIsAnswerLegendHovered(false)}
-                  className="flex items-center gap-3 shrink-0 mb-2 relative"
+                  className="flex items-center gap-3 shrink-0 mb-2 max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:px-2 max-sm:py-1 max-sm:bg-base-200 max-sm:transform-gpu"
                 >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setShowAnswerLegend((open) => {
-                        const nextOpen = !open;
-                        if (!nextOpen) setIsAnswerLegendHovered(false);
-                        return nextOpen;
-                      })
-                    }
-                    aria-label="View answer icon details"
-                    aria-expanded={isAnswerLegendOpen}
-                    aria-controls="answer-icon-legend"
-                    title="Click to pin or close the icon guide; hover to preview"
-                    className="p-2 rounded-full bg-primary text-primary-content shadow-md ring-2 ring-primary/20 hover:scale-105 hover:shadow-lg transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  <div
+                    ref={answerLegendRef}
+                    onMouseEnter={() => setIsAnswerLegendHovered(true)}
+                    onMouseLeave={() => setIsAnswerLegendHovered(false)}
+                    className="relative shrink-0"
                   >
-                    <Info className="w-5 h-5" aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowAnswerLegend((open) => {
+                          const nextOpen = !open;
+                          if (!nextOpen) setIsAnswerLegendHovered(false);
+                          return nextOpen;
+                        })
+                      }
+                      aria-label="View answer icon details"
+                      aria-expanded={isAnswerLegendOpen}
+                      aria-controls="answer-icon-legend"
+                      title="Click to pin or close the icon guide; hover to preview"
+                      className="p-2 rounded-full bg-primary text-primary-content shadow-md ring-2 ring-primary/20 hover:scale-105 hover:shadow-lg transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      <Info className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                    {isAnswerLegendOpen && (
+                      <div
+                        id="answer-icon-legend"
+                        className="absolute left-0 top-full z-20 mt-1 w-64 max-h-[min(70vh,28rem)] overflow-y-auto p-3 rounded-lg bg-base-100 border border-base-300 shadow-lg text-xs"
+                      >
+                        <div className="flex flex-col gap-1 pb-2">
+                          <h4 className="flex items-center gap-2 font-bold text-success">
+                            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            Correct
+                          </h4>
+                          <p className="text-base-content/70">A green check marks a correct response or the correct option.</p>
+                        </div>
+                        <div className="border-t border-base-300 pt-2 flex flex-col gap-1">
+                          <h4 className="flex items-center gap-2 font-bold text-warning">
+                            <CircleHelp className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            Unanswered
+                          </h4>
+                          <p className="text-base-content/70">An amber question mark means no answer was submitted.</p>
+                        </div>
+                        <div className="border-t border-base-300 pt-2 mt-2 flex flex-col gap-1">
+                          <h4 className="flex items-center gap-2 font-bold text-error">
+                            <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            Incorrect
+                          </h4>
+                          <p className="text-base-content/70">A red cross marks an incorrect response or your selected wrong option.</p>
+                        </div>
+                        <div className="border-t border-base-300 pt-2 mt-2 flex flex-col gap-1">
+                          <h4 className="flex items-center gap-2 font-bold text-primary">
+                            <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            Explanation
+                          </h4>
+                          <p className="text-base-content/70">The lightbulb marks the explanation shown below the answer options.</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                   <div>
                     <h3 className="font-bold text-base-content">Answers Summary</h3>
                     <p className="text-xs text-base-content/60">Click the info button to view icon details</p>
                   </div>
-                  {isAnswerLegendOpen && (
-                    <div
-                      id="answer-icon-legend"
-                      className="absolute left-0 top-full z-20 mt-1 w-64 max-h-[min(70vh,28rem)] overflow-y-auto p-3 rounded-lg bg-base-100 border border-base-300 shadow-lg text-xs"
-                    >
-                      <div className="flex flex-col gap-1 pb-2">
-                        <h4 className="flex items-center gap-2 font-bold text-success">
-                          <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          Correct
-                        </h4>
-                        <p className="text-base-content/70">A green check marks a correct response or the correct option.</p>
-                      </div>
-                      <div className="border-t border-base-300 pt-2 flex flex-col gap-1">
-                        <h4 className="flex items-center gap-2 font-bold text-warning">
-                          <CircleHelp className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          Unanswered
-                        </h4>
-                        <p className="text-base-content/70">An amber question mark means no answer was submitted.</p>
-                      </div>
-                      <div className="border-t border-base-300 pt-2 mt-2 flex flex-col gap-1">
-                        <h4 className="flex items-center gap-2 font-bold text-error">
-                          <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          Incorrect
-                        </h4>
-                        <p className="text-base-content/70">A red cross marks an incorrect response or your selected wrong option.</p>
-                      </div>
-                      <div className="border-t border-base-300 pt-2 mt-2 flex flex-col gap-1">
-                        <h4 className="flex items-center gap-2 font-bold text-primary">
-                          <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          Explanation
-                        </h4>
-                        <p className="text-base-content/70">The lightbulb marks the explanation shown below the answer options.</p>
-                      </div>
-                    </div>
-                  )}
                 </div>
-                <div className="border-b border-base-300 pb-4 mb-4 sm:pb-6 sm:mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 shrink-0">
+                <div className="border-b border-base-300 pb-4 mb-4 sm:pb-6 sm:mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 shrink-0 max-sm:px-2 max-sm:pt-2">
                   <div>
                     <h2 className="text-lg sm:text-2xl font-bold text-base-content">{selectedStudent.name}'s Answers</h2>
                     <p className="text-xs sm:text-sm text-base-content/70">Roll: {selectedStudent.roll} • Rank: #{selectedStudent.rank}</p>
@@ -300,20 +304,30 @@ const QuizReview = () => {
                   </div>
                 </div>
 
-              <div className="space-y-3 sm:space-y-4 overflow-y-auto flex-1 min-h-0 pr-1 sm:pr-2">
+              <div className="space-y-3 sm:space-y-4 overflow-y-auto flex-1 min-h-0 pr-1 sm:pr-2 max-sm:overflow-visible max-sm:flex-none max-sm:min-h-0">
                 {result.questions.map((q, idx) => {
                   const userAnswer = getStudentAnswer(effectiveAnswers, q, idx);
                   const isCorrect = userAnswer === q.correctAnswer;
                   const isUnanswered = !userAnswer;
+                  const questionTheme = isCorrect
+                    ? "border-success/30 bg-success/5"
+                    : isUnanswered
+                      ? "border-warning/30 bg-warning/5"
+                      : "border-error/30 bg-error/5";
+                  const questionHeaderTheme = isCorrect
+                    ? "border-success/20 bg-success/10"
+                    : isUnanswered
+                      ? "border-warning/20 bg-warning/10"
+                      : "border-error/20 bg-error/10";
 
                   return (
                     <div
                       key={q.id || q._id || idx}
-                      className="bg-base-100 rounded-xl shadow-sm border border-base-300 overflow-hidden"
+                      className={`rounded-xl shadow-sm border overflow-hidden ${questionTheme}`}
                     >
                       {/* Question Header */}
                       <div
-                        className="px-2 py-3 sm:px-6 sm:py-4 rounded-t-xl border-b border-base-300 bg-base-200 flex items-start justify-between gap-2"
+                        className={`px-2 py-3 sm:px-6 sm:py-4 rounded-t-xl border-b flex items-start justify-between gap-2 ${questionHeaderTheme}`}
                       >
                         <div className="flex items-start">
                           <span
@@ -401,7 +415,7 @@ const QuizReview = () => {
                       </div>
                       {q.explanation && (
                         <div className="px-2 pb-2 sm:px-4 sm:pb-4">
-                          <p className="flex items-start gap-2 text-xs text-base-content/70 bg-base-200/70 rounded-lg p-3 border border-base-300">
+                          <p className="flex items-start gap-2 text-xs text-base-content/70 bg-primary/10 rounded-lg p-3 border border-primary/20">
                             <Lightbulb className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
                             <span>{q.explanation}</span>
                           </p>
