@@ -14,6 +14,9 @@ import {
   Sparkles,
   Clock,
   X,
+  KeyRound,
+  Upload,
+  Link2,
 } from "lucide-react";
 import { useClassroomSync } from "../../../features/classroom/hooks/useClassroomSync";
 import ThemeSelector from "../../../components/common/ThemeSelector";
@@ -57,6 +60,7 @@ const DelayedMarquee = ({ children, className }) => {
 const StudentJoin = () => {
   const [searchParams] = useSearchParams();
   const sessionCode = searchParams.get("session");
+  const joinVia = searchParams.get("via");
   const navigate = useNavigate();
 
   const [name, setName] = useState(() => {
@@ -149,6 +153,14 @@ const StudentJoin = () => {
     }
   }, [projectorState]);
 
+  const isApprovedStudent = projectorState?.joinedStudents?.some(
+    (s) => String(s.roll) === String(roll.trim())
+  );
+  const isPendingApproval =
+    isWaitingForTeacher &&
+    projectorState?.joinMode === "Manual Allow" &&
+    !isApprovedStudent;
+
   // ── Auto-navigate once teacher starts (normal join) ────────────
   useEffect(() => {
     if (isWaitingForTeacher && projectorState) {
@@ -158,17 +170,19 @@ const StudentJoin = () => {
         return;
       }
 
-      broadcastEvent("STUDENT_JOIN", {
-        name: name.trim(),
-        roll: roll.trim(),
-        batch: batch.trim(),
-      });
+      if (projectorState.joinMode !== "Manual Allow" || isApprovedStudent) {
+        broadcastEvent("STUDENT_JOIN", {
+          name: name.trim(),
+          roll: roll.trim(),
+          batch: batch.trim(),
+        });
 
-      if (projectorState.quizStarted) {
-        navigate(`/student/active?session=${sessionCode}`);
+        if (projectorState.quizStarted) {
+          navigate(`/student/active?session=${sessionCode}`);
+        }
       }
     }
-  }, [projectorState, isWaitingForTeacher, name, roll, batch, sessionCode, navigate, broadcastEvent]);
+  }, [projectorState, isWaitingForTeacher, isApprovedStudent, name, roll, batch, sessionCode, navigate, broadcastEvent]);
 
   // ── Normal join handler ────────────────────────────────────────
   const handleJoin = async (e) => {
@@ -273,8 +287,16 @@ const StudentJoin = () => {
               <div className="absolute inset-0 border-[6px] border-base-200 rounded-full" />
               <div className="absolute inset-0 border-[6px] border-primary border-r-transparent border-b-transparent rounded-full animate-spin" />
             </div>
-            <h3 className="text-2xl font-bold text-base-content mb-3">Successfully Joined!</h3>
-            <p className="text-base-content/60 text-sm">Waiting for teacher to start<br />the quiz...</p>
+            <h3 className="text-2xl font-bold text-base-content mb-3">
+              {isPendingApproval ? "Approval Pending" : "Successfully Joined!"}
+            </h3>
+            <p className="text-base-content/60 text-sm">
+              {isPendingApproval ? (
+                <>Waiting for teacher to approve<br />your join request...</>
+              ) : (
+                <>Waiting for teacher to start<br />the quiz...</>
+              )}
+            </p>
           </div>
         </div>
       )}
@@ -307,17 +329,30 @@ const StudentJoin = () => {
       <main className="flex-1 flex flex-col items-center justify-start p-2 pt-4 max-w-[480px] mx-auto w-full gap-2">
 
         {/* Banner */}
-        <div className="w-full bg-success/10 border border-success/20 rounded-md p-2 flex items-center gap-2 shadow-sm shadow-success/5">
-          <div className="bg-success/20 p-2 rounded-md text-success flex-shrink-0">
-            <QrCode size={20} strokeWidth={2} />
-          </div>
-          <div className="flex-1">
-            <p className="text-xs font-bold text-success">You joined via classroom QR</p>
-          </div>
-          <div className="text-success flex-shrink-0">
-            <CheckCircle2 size={20} fill="currentColor" className="text-success/20 stroke-success" />
-          </div>
-        </div>
+        {(() => {
+          const joinBanner =
+            joinVia === "code"
+              ? { icon: KeyRound, label: "You joined via class code" }
+              : joinVia === "upload"
+                ? { icon: Upload, label: "You joined via uploaded QR image" }
+                : joinVia === "qr"
+                  ? { icon: QrCode, label: "You joined via classroom QR" }
+                  : { icon: Link2, label: "You joined via classroom link" };
+          const BannerIcon = joinBanner.icon;
+          return (
+            <div className="w-full bg-success/10 border border-success/20 rounded-md p-2 flex items-center gap-2 shadow-sm shadow-success/5">
+              <div className="bg-success/20 p-2 rounded-md text-success flex-shrink-0">
+                <BannerIcon size={20} strokeWidth={2} />
+              </div>
+              <div className="flex-1">
+                <p className="text-xs font-bold text-success">{joinBanner.label}</p>
+              </div>
+              <div className="text-success flex-shrink-0">
+                <CheckCircle2 size={20} fill="currentColor" className="text-success/20 stroke-success" />
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Card */}
         <div className="bg-base-100 p-2 sm:p-4 rounded-md shadow-xl shadow-base-content/5 border border-base-200/50 w-full relative overflow-hidden flex flex-col gap-2">
@@ -502,7 +537,7 @@ const StudentJoin = () => {
                       type="text"
                       value={batch}
                       onChange={(e) => setBatch(e.target.value)}
-                      placeholder="e.g. 10th A"
+                      placeholder="DS / FSD "
                       className="w-full pl-9 pr-3 py-2 bg-base-100 border border-base-300 rounded-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-sm placeholder:text-base-content/30 shadow-sm"
                       required
                       maxLength={30}

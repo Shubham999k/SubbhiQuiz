@@ -431,12 +431,13 @@ const ClassroomTeacher = () => {
       studentScores,
       joinedStudents,
       wildcardEnabled,
+      joinMode,
     });
   }, [
     questions, currentQuiz, activeQuizMeta, currentQuestionIndex, selectedOption, isAnswerRevealed,
     classResponses, timeRemaining, isTimerPaused, quizCompleted, resultsReleased,
     sessionCode, showQR, quizStarted, joinedStudents.length, studentScores, joinedStudents,
-    wildcardEnabled, broadcastState,
+    wildcardEnabled, joinMode, broadcastState,
   ]);
 
   // ── Save quiz snapshot on question change (for wildcard joins) ───

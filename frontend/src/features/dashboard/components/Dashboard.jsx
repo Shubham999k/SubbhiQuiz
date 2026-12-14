@@ -153,20 +153,20 @@ const Dashboard = () => {
     0,
   );
 
-  const handleScan = (url) => {
+  const handleScan = (url, via = "qr") => {
     const raw = (url || "").trim();
     if (!raw) return;
 
     if (/^[A-Za-z0-9]{6}$/.test(raw)) {
       setIsScannerOpen(false);
-      navigate(`/student/join?session=${raw.toUpperCase()}`);
+      navigate(`/student/join?session=${raw.toUpperCase()}&via=${encodeURIComponent(via)}`);
       return;
     }
 
     const sessionMatch = raw.match(/[?&]session=([A-Za-z0-9]+)/i);
     if (sessionMatch?.[1]) {
       setIsScannerOpen(false);
-      navigate(`/student/join?session=${sessionMatch[1].toUpperCase()}`);
+      navigate(`/student/join?session=${sessionMatch[1].toUpperCase()}&via=${encodeURIComponent(via)}`);
       return;
     }
 
@@ -175,7 +175,7 @@ const Dashboard = () => {
       const sessionParam = urlObj.searchParams.get("session");
       if (sessionParam) {
         setIsScannerOpen(false);
-        navigate(`/student/join?session=${sessionParam}`);
+        navigate(`/student/join?session=${sessionParam}&via=${encodeURIComponent(via)}`);
         return;
       }
     } catch {

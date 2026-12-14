@@ -133,7 +133,7 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
       if (html5QrCode?.isScanning) {
         await html5QrCode.stop().catch(() => {});
       }
-      onScanRef.current?.(decodedText);
+      onScanRef.current?.(decodedText, "qr");
     };
 
     const formatCameraError = (err) => {
@@ -279,7 +279,7 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
         setUploadError("This QR code is not a valid classroom join QR.");
         return;
       }
-      onScan(decodedText);
+      onScan(decodedText, "upload");
     } catch {
       setUploadError("Could not detect a valid QR code in this image.");
     } finally {
@@ -359,7 +359,7 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
     e.preventDefault();
     const trimmed = codeChars.join("").trim().toUpperCase();
     if (trimmed.length !== 6) return;
-    onScan(`${window.location.origin}/student/join?session=${trimmed}`);
+    onScan(`${window.location.origin}/student/join?session=${trimmed}`, "code");
   };
 
   if (!isOpen) return null;
