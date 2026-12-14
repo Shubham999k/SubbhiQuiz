@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useLoader } from "../../../hooks/useLoader";
@@ -6,6 +6,8 @@ import { api } from "../../../services/api";
 import {
   CheckCircle2,
   XCircle,
+  CircleHelp,
+  Info,
   ArrowLeft,
   Loader2,
   Lightbulb,
@@ -19,6 +21,8 @@ const QuizReview = () => {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useLoader(true);
   const [selectedStudentRoll, setSelectedStudentRoll] = useState(null);
+  const [showAnswerLegend, setShowAnswerLegend] = useState(false);
+  const answerLegendRef = useRef(null);
   const navigate = useNavigate();
   const { quizId } = useParams();
 
@@ -48,6 +52,32 @@ const QuizReview = () => {
     }
   }, [quizId]);
 
+  useEffect(() => {
+    if (!showAnswerLegend) return undefined;
+
+    const closeOnOutsideInteraction = (event) => {
+      if (!answerLegendRef.current?.contains(event.target)) {
+        setShowAnswerLegend(false);
+      }
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setShowAnswerLegend(false);
+    };
+    const closeOnScroll = () => setShowAnswerLegend(false);
+
+    document.addEventListener("pointerdown", closeOnOutsideInteraction);
+    document.addEventListener("focusin", closeOnOutsideInteraction);
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("scroll", closeOnScroll, true);
+
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideInteraction);
+      document.removeEventListener("focusin", closeOnOutsideInteraction);
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("scroll", closeOnScroll, true);
+    };
+  }, [showAnswerLegend]);
+
   if (loading) {
     return <div className="min-h-screen bg-base-200"><Loader message="Loading Quiz Results..." /></div>;
   }
@@ -71,7 +101,7 @@ const QuizReview = () => {
   const selectedStudent = result.participants?.find(p => p.roll === selectedStudentRoll);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="min-h-[calc(100vh-6rem)] lg:h-[calc(100vh-6rem)] lg:overflow-hidden bg-base-200 flex flex-col">
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="h-[calc(100dvh-6rem)] min-h-0 overflow-hidden bg-base-200 flex flex-col">
       <div className="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
         {/* Mobile/Tablet: Student Selector Dropdown */}
         {result.participants?.length > 0 && (
@@ -172,7 +202,43 @@ const QuizReview = () => {
               );
               
               return (
-              <div className="lg:bg-base-100 lg:rounded-xl lg:shadow-sm lg:border lg:border-base-300 p-1 sm:p-2 lg:p-6 flex flex-col lg:h-full">
+              <div className="lg:bg-base-100 lg:rounded-xl lg:shadow-sm lg:border lg:border-base-300 p-1 sm:p-2 lg:p-6 flex flex-col h-full min-h-0">
+                <div ref={answerLegendRef} className="flex items-center gap-3 shrink-0 mb-2 relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowAnswerLegend((open) => !open)}
+                    aria-label="View answer icon details"
+                    aria-expanded={showAnswerLegend}
+                    aria-controls="answer-icon-legend"
+                    title="Click to view answer icon details"
+                    className="p-2 rounded-full bg-primary text-primary-content shadow-md ring-2 ring-primary/20 hover:scale-105 hover:shadow-lg transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <Info className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                  <div>
+                    <h3 className="font-bold text-base-content">Your Answer Summary</h3>
+                    <p className="text-xs text-base-content/60">Click the info button to view icon details</p>
+                  </div>
+                  {showAnswerLegend && (
+                    <div
+                      id="answer-icon-legend"
+                      className="absolute left-0 top-full z-20 mt-1 w-64 p-3 rounded-lg bg-base-100 border border-base-300 shadow-lg text-xs text-base-content/80 space-y-2"
+                    >
+                      <p className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                        Green check: the response is correct; on an option, it marks the correct answer.
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <CircleHelp className="w-4 h-4 text-warning shrink-0" />
+                        Amber question mark: no answer was submitted.
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <XCircle className="w-4 h-4 text-error shrink-0" />
+                        Red cross: the response is incorrect; on an option, it marks your selected wrong answer.
+                      </p>
+                    </div>
+                  )}
+                </div>
                 <div className="border-b border-base-300 pb-4 mb-4 sm:pb-6 sm:mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 shrink-0">
                   <div>
                     <h2 className="text-lg sm:text-2xl font-bold text-base-content">{selectedStudent.name}'s Answers</h2>
@@ -198,7 +264,7 @@ const QuizReview = () => {
                   </div>
                 </div>
 
-              <div className="space-y-4 overflow-y-auto flex-1 pr-2">
+              <div className="space-y-3 sm:space-y-4 overflow-y-auto flex-1 min-h-0 pr-1 sm:pr-2">
                 {result.questions.map((q, idx) => {
                   const userAnswer = getStudentAnswer(effectiveAnswers, q, idx);
                   const isCorrect = userAnswer === q.correctAnswer;
@@ -211,7 +277,7 @@ const QuizReview = () => {
                     >
                       {/* Question Header */}
                       <div
-                        className={`px-6 py-4 border-b flex items-start justify-between ${
+                        className={`px-2 py-3 sm:px-6 sm:py-4 border-b flex items-start justify-between gap-2 ${
                           isCorrect
                             ? "bg-success/10 border-green-100"
                             : isUnanswered
@@ -221,7 +287,7 @@ const QuizReview = () => {
                       >
                         <div className="flex items-start">
                           <span
-                            className={`flex-shrink-0 inline-flex items-center justify-center h-6 w-6 rounded-full text-xs font-bold mr-3 mt-0.5 ${
+                            className={`flex-shrink-0 inline-flex items-center justify-center h-5 w-5 sm:h-6 sm:w-6 rounded-full text-xs font-bold mr-2 sm:mr-3 mt-0.5 ${
                               isCorrect
                                 ? "bg-green-200 text-success"
                                 : isUnanswered
@@ -232,42 +298,41 @@ const QuizReview = () => {
                             {idx + 1}
                           </span>
                           <div>
-                            <span
-                              className={`text-sm font-bold uppercase tracking-wider ${
-                                isCorrect
-                                  ? "text-green-700"
-                                  : isUnanswered
-                                    ? "text-warning"
-                                    : "text-red-700"
-                              }`}
-                            >
-                              {isCorrect
-                                ? "Correct"
-                                : isUnanswered
-                                  ? "Unanswered"
-                                  : "Incorrect"}
+                            <span className="sr-only">
+                              {isCorrect ? "Correct" : isUnanswered ? "Unanswered" : "Incorrect"}
                             </span>
-                            <h3 className="text-lg font-medium text-base-content mt-1 whitespace-pre-line">
+                            <h3 className="text-sm sm:text-lg font-medium text-base-content mt-1 whitespace-pre-line">
                               {q.question}
                             </h3>
                           </div>
                         </div>
 
                         {isCorrect ? (
-                          <CheckCircle2 className="w-6 h-6 text-success flex-shrink-0 ml-4" />
+                          <CheckCircle2
+                            className="w-5 h-5 sm:w-6 sm:h-6 text-success flex-shrink-0 ml-1 sm:ml-4"
+                            aria-hidden="true"
+                          />
+                        ) : isUnanswered ? (
+                          <CircleHelp
+                            className="w-5 h-5 sm:w-6 sm:h-6 text-warning flex-shrink-0 ml-1 sm:ml-4"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <XCircle className="w-6 h-6 text-error flex-shrink-0 ml-4" />
+                          <XCircle
+                            className="w-5 h-5 sm:w-6 sm:h-6 text-error flex-shrink-0 ml-1 sm:ml-4"
+                            aria-hidden="true"
+                          />
                         )}
                       </div>
 
                       {/* Options */}
-                      <div className="p-6 space-y-3">
+                      <div className="p-2 sm:p-4 space-y-2 sm:space-y-3">
                         {q.options.map((option, optIdx) => {
                           const isSelected = userAnswer === option;
                           const isActuallyCorrect = option === q.correctAnswer;
 
                           let optionClass =
-                            "flex items-center p-3 rounded-lg border-2 transition-colors text-sm ";
+                            "flex items-center p-1.5 sm:p-2 rounded-lg border-2 transition-colors text-sm ";
 
                           if (isActuallyCorrect) {
                             optionClass +=
@@ -281,21 +346,29 @@ const QuizReview = () => {
 
                           return (
                             <div key={optIdx} className={optionClass}>
-                              <div className="flex-shrink-0 w-6 h-6 rounded-full border-2 border-current flex items-center justify-center mr-3 font-bold">
+                              <div className="flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 border-current flex items-center justify-center mr-2 sm:mr-3 font-bold">
                                 <span className="text-[10px]">
                                   {String.fromCharCode(65 + optIdx)}
                                 </span>
                               </div>
-                              <span className="text-lg">{option}</span>
+                              <span className="text-sm sm:text-lg">{option}</span>
 
                               {isActuallyCorrect && (
-                                <span className="ml-auto flex items-center gap-2 text-green-700 text-xs font-bold uppercase bg-success/20 px-2 py-1 rounded">
-                                  <CheckCircle2 className="w-4 h-4" /> Correct Answer
+                                <span
+                                  className="ml-auto flex items-center gap-1 text-green-700 bg-success/20 p-1 rounded"
+                                  aria-label="Correct answer"
+                                  title="Correct answer"
+                                >
+                                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                                 </span>
                               )}
                               {isSelected && !isActuallyCorrect && (
-                                <span className="ml-auto flex items-center gap-2 text-red-700 text-xs font-bold uppercase bg-error/20 px-2 py-1 rounded">
-                                  <XCircle className="w-4 h-4" /> Selected
+                                <span
+                                  className="ml-auto flex items-center gap-1 text-red-700 bg-error/20 p-1 rounded"
+                                  aria-label="Selected incorrect answer"
+                                  title="Selected incorrect answer"
+                                >
+                                  <XCircle className="w-4 h-4" aria-hidden="true" />
                                 </span>
                               )}
                             </div>
@@ -303,7 +376,7 @@ const QuizReview = () => {
                         })}
                       </div>
                       {q.explanation && (
-                        <div className="px-4 pb-4">
+                        <div className="px-2 pb-2 sm:px-4 sm:pb-4">
                           <p className="text-xs text-base-content/70 bg-base-200/70 rounded-lg p-3 border border-base-300">
                             <span className="font-bold text-base-content">Explanation: </span>
                             {q.explanation}

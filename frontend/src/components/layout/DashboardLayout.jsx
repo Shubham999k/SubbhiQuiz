@@ -62,6 +62,7 @@ const DashboardLayout = () => {
 
   const [showNotifications, setShowNotifications] = useState(false);
   const notificationRef = useRef(null);
+  const mainContentRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -94,7 +95,24 @@ const DashboardLayout = () => {
   }, [location.pathname]);
 
   const isInsideClassroom = location.pathname.includes("/classroom");
+  const isQuizReview = location.pathname.endsWith("/review");
   const showActiveSessionNotification = activeSession && !isInsideClassroom;
+
+  useEffect(() => {
+    if (!isQuizReview) return undefined;
+
+    const bodyOverflow = document.body.style.overflow;
+    const documentOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    window.scrollTo(0, 0);
+    if (mainContentRef.current) mainContentRef.current.scrollTop = 0;
+
+    return () => {
+      document.body.style.overflow = bodyOverflow;
+      document.documentElement.style.overflow = documentOverflow;
+    };
+  }, [isQuizReview]);
 
   const handleEndSession = () => {
     if (activeSession?.sessionCode) {
@@ -174,7 +192,7 @@ const DashboardLayout = () => {
   const breadcrumbs = generateBreadcrumbs();
 
   return (
-    <div className="h-screen overflow-hidden bg-base-200 flex transition-colors duration-200 text-base-content">
+    <div className={`${isQuizReview ? "h-[100dvh]" : "h-screen"} overflow-hidden bg-base-200 flex transition-colors duration-200 text-base-content`}>
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div
@@ -405,8 +423,8 @@ const DashboardLayout = () => {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto bg-base-200">
-          <div className="py-4 px-4 min-h-full pb-4">
+        <main ref={mainContentRef} className={`flex-1 min-h-0 ${isQuizReview ? "overflow-hidden" : "overflow-y-auto"} bg-base-200`}>
+          <div className={`${isQuizReview ? "h-full min-h-0 overflow-hidden" : "min-h-full"} py-4 px-4 pb-4`}>
             <React.Suspense fallback={<Loader />}>
               <Outlet />
             </React.Suspense>
