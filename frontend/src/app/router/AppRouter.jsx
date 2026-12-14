@@ -52,6 +52,10 @@ const NotFound = () => (
 
 const AnimatedRoutes = () => {
   const location = useLocation();
+  const isRestoringActiveQuiz =
+    location.pathname !== "/quiz/setup" &&
+    /^\/quiz\/[^/]+$/.test(location.pathname) &&
+    localStorage.getItem("subbhi_isQuizActive") === "true";
 
   return (
     <AnimatePresence mode="wait">
@@ -68,7 +72,19 @@ const AnimatedRoutes = () => {
         {/* Protected Dashboard Routes — lazily loaded */}
         <Route
           element={
-            <Suspense fallback={<Loader fullScreen={true} message="!! WELCOMES YOU !!" />}>
+            <Suspense
+              fallback={
+                isRestoringActiveQuiz ? (
+                  <div
+                    className="fixed inset-0 z-[9999] bg-base-200"
+                    role="status"
+                    aria-label="Restoring active quiz"
+                  />
+                ) : (
+                  <Loader fullScreen={true} message="!! WELCOMES YOU !!" />
+                )
+              }
+            >
               <ProtectedRoute>
                 <DashboardLayout />
               </ProtectedRoute>
@@ -78,7 +94,7 @@ const AnimatedRoutes = () => {
           <Route path="/dashboard" element={<AnimatedPage><Dashboard /></AnimatedPage>} />
           <Route path="/categories" element={<AnimatedPage><Categories /></AnimatedPage>} />
           <Route path="/quiz/setup" element={<AnimatedPage><QuizSetup /></AnimatedPage>} />
-          <Route path="/quiz/:quizId" element={<AnimatedPage><QuizActive /></AnimatedPage>} />
+          <Route path="/quiz/:quizId" element={<AnimatedPage className="w-full min-h-full"><QuizActive /></AnimatedPage>} />
           <Route path="/quiz/:quizId/result" element={<AnimatedPage><QuizResult /></AnimatedPage>} />
           <Route path="/history" element={<AnimatedPage><History /></AnimatedPage>} />
           <Route path="/quiz/:quizId/review" element={<AnimatedPage><QuizReview /></AnimatedPage>} />

@@ -2,30 +2,59 @@ import React, { useState } from "react";
 import { api } from "../../services/api";
 import { QuizContext } from "./QuizContext";
 
+const readStoredJson = (key, fallback) => {
+  try {
+    const stored = localStorage.getItem(key);
+    return stored === null ? fallback : JSON.parse(stored);
+  } catch {
+    return fallback;
+  }
+};
+
+const isRecord = (value) =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
 export const QuizProvider = ({ children }) => {
-  const [currentQuiz, setCurrentQuiz] = useState(() => {
-    try {
-      const saved = localStorage.getItem("subbhi_currentQuiz");
-      return saved ? JSON.parse(saved) : null;
-    } catch { return null; }
-  });
+  const [currentQuiz, setCurrentQuiz] = useState(() =>
+    readStoredJson("subbhi_currentQuiz", null),
+  );
   const [questions, setQuestions] = useState(() => {
-    try {
-      const saved = localStorage.getItem("subbhi_questions");
-      return saved ? JSON.parse(saved) : [];
-    } catch { return []; }
+    const saved = readStoredJson("subbhi_questions", []);
+    return Array.isArray(saved) ? saved : [];
   });
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState({});
-  const [questionTimings, setQuestionTimings] = useState({});
-  const [questionScores, setQuestionScores] = useState({});
-  const [lockedQuestions, setLockedQuestions] = useState({}); // { questionId: selectedOption }
-  const [timeRemaining, setTimeRemaining] = useState(0);
+  const [storedProgress] = useState(() => {
+    const saved = readStoredJson("subbhi_quizProgress", {});
+    return isRecord(saved) ? saved : {};
+  });
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => {
+    const index = storedProgress.currentQuestionIndex;
+    return Number.isInteger(index)
+      ? Math.max(0, Math.min(index, Math.max(questions.length - 1, 0)))
+      : 0;
+  });
+  const [answers, setAnswers] = useState(() =>
+    isRecord(storedProgress.answers) ? storedProgress.answers : {},
+  );
+  const [questionTimings, setQuestionTimings] = useState(() =>
+    isRecord(storedProgress.questionTimings)
+      ? storedProgress.questionTimings
+      : {},
+  );
+  const [questionScores, setQuestionScores] = useState(() =>
+    isRecord(storedProgress.questionScores) ? storedProgress.questionScores : {},
+  );
+  const [lockedQuestions, setLockedQuestions] = useState(() =>
+    isRecord(storedProgress.lockedQuestions)
+      ? storedProgress.lockedQuestions
+      : {},
+  );
   const [isQuizActive, setIsQuizActive] = useState(() => {
-    try {
-      const saved = localStorage.getItem("subbhi_isQuizActive");
-      return saved ? JSON.parse(saved) : false;
-    } catch { return false; }
+    return readStoredJson("subbhi_isQuizActive", false) === true;
+  });
+  const [timeRemaining, setTimeRemaining] = useState(() => {
+    const saved = storedProgress.timeRemaining;
+    if (Number.isFinite(saved) && saved >= 0) return saved;
+    return Number(currentQuiz?.timeLimit) || 0;
   });
   const [quizResult, setQuizResult] = useState(null);
 
@@ -35,12 +64,34 @@ export const QuizProvider = ({ children }) => {
       localStorage.setItem("subbhi_currentQuiz", JSON.stringify(currentQuiz));
       localStorage.setItem("subbhi_questions", JSON.stringify(questions));
       localStorage.setItem("subbhi_isQuizActive", JSON.stringify(isQuizActive));
+      localStorage.setItem(
+        "subbhi_quizProgress",
+        JSON.stringify({
+          currentQuestionIndex,
+          answers,
+          questionTimings,
+          questionScores,
+          lockedQuestions,
+          timeRemaining,
+        }),
+      );
     } else {
       localStorage.removeItem("subbhi_currentQuiz");
       localStorage.removeItem("subbhi_questions");
       localStorage.removeItem("subbhi_isQuizActive");
+      localStorage.removeItem("subbhi_quizProgress");
     }
-  }, [currentQuiz, questions, isQuizActive]);
+  }, [
+    currentQuiz,
+    questions,
+    isQuizActive,
+    currentQuestionIndex,
+    answers,
+    questionTimings,
+    questionScores,
+    lockedQuestions,
+    timeRemaining,
+  ]);
 
   const setupQuiz = async (category, difficulty, count, timeLimitSeconds = null, timerType = "overall") => {
     const fetchedQuestions = await api.getQuestions(
@@ -61,10 +112,14 @@ export const QuizProvider = ({ children }) => {
     });
 
     setAnswers({});
+    setQuestionTimings({});
+    setQuestionScores({});
+    setLockedQuestions({});
     setCurrentQuestionIndex(0);
     setTimeRemaining(resolvedTimeLimit);
     setQuizResult(null);
     setIsQuizActive(true);
+    localStorage.removeItem("subbhi_questionElapsed");
   };
 
   const setupCustomQuiz = (customQuestions, timeLimitSeconds, timerType = "overall", title = "Custom Quiz") => {
@@ -80,10 +135,14 @@ export const QuizProvider = ({ children }) => {
     });
 
     setAnswers({});
+    setQuestionTimings({});
+    setQuestionScores({});
+    setLockedQuestions({});
     setCurrentQuestionIndex(0);
     setTimeRemaining(timeLimitSeconds);
     setQuizResult(null);
     setIsQuizActive(true);
+    localStorage.removeItem("subbhi_questionElapsed");
   };
 
   const submitQuiz = async () => {
@@ -191,9 +250,13 @@ export const QuizProvider = ({ children }) => {
     setQuestions([]);
     setCurrentQuestionIndex(0);
     setAnswers({});
+    setQuestionTimings({});
+    setQuestionScores({});
+    setLockedQuestions({});
     setTimeRemaining(0);
     setIsQuizActive(false);
     setQuizResult(null);
+    localStorage.removeItem("subbhi_questionElapsed");
   };
 
   const value = {

@@ -110,25 +110,8 @@ const QuizReview = () => {
   const selectedStudent = result.participants?.find(p => p.roll === selectedStudentRoll);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="h-[calc(100dvh-6rem)] min-h-0 overflow-hidden bg-base-200 flex flex-col max-sm:h-auto max-sm:min-h-[calc(100dvh-6rem)] max-sm:overflow-visible">
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="h-[calc(100dvh-6rem)] min-h-0 overflow-hidden bg-base-200 flex flex-col max-sm:-mt-4 max-sm:h-auto max-sm:min-h-[calc(100dvh-6rem)] max-sm:overflow-visible">
       <div className="flex flex-col lg:flex-row gap-4 flex-1 min-h-0 max-sm:flex-none">
-        {/* Mobile/Tablet: Student Selector Dropdown */}
-        {result.participants?.length > 0 && (
-          <div className="lg:hidden shrink-0 flex items-center gap-3 px-1">
-            <Users className="w-5 h-5 text-primary shrink-0" />
-            <Dropdown
-              value={selectedStudentRoll || ""}
-              onChange={(val) => setSelectedStudentRoll(val)}
-              placeholder="Select student"
-              options={result.participants.map((p, idx) => ({
-                value: p.roll,
-                label: `#${idx + 1} ${p.name} (${p.score} pts)`,
-              }))}
-              className="flex-1 rounded-sm"
-            />
-          </div>
-        )}
-
         {/* Left Sidebar: Participants (Desktop) */}
         <div className="hidden lg:flex w-full lg:w-80 flex-col gap-4 min-h-0 h-full">
           <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 overflow-hidden flex flex-col h-full">
@@ -211,11 +194,12 @@ const QuizReview = () => {
               );
               
               return (
-              <div className="max-sm:bg-base-100 max-sm:rounded-xl max-sm:shadow-sm max-sm:border max-sm:border-base-300 lg:bg-base-100 lg:rounded-xl lg:shadow-sm lg:border lg:border-base-300 p-1 sm:p-2 lg:p-6 flex flex-col h-full min-h-0 max-sm:h-auto max-sm:min-h-0 max-sm:p-0">
+              <div className="lg:bg-base-100 lg:rounded-xl lg:shadow-sm lg:border lg:border-base-300 p-1 sm:p-2 lg:p-6 flex flex-col h-full min-h-0 max-sm:h-auto max-sm:min-h-0 max-sm:p-0">
                 <div
-                  className="flex items-center gap-3 shrink-0 mb-2 max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:px-2 max-sm:py-1 max-sm:bg-base-200 max-sm:transform-gpu"
+                  className="flex items-center justify-between gap-3 shrink-0 mb-2 max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:px-2 max-sm:py-1 max-sm:bg-base-200 max-sm:transform-gpu"
                 >
-                  <div
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
                     ref={answerLegendRef}
                     onMouseEnter={() => setIsAnswerLegendHovered(true)}
                     onMouseLeave={() => setIsAnswerLegendHovered(false)}
@@ -273,18 +257,49 @@ const QuizReview = () => {
                         </div>
                       </div>
                     )}
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-base-content">Answers Summary</h3>
-                    <p className="text-xs text-base-content/60">Click the info button to view icon details</p>
-                  </div>
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-base-content">Answers Summary</h3>
+                        <p className="text-xs text-base-content/60">Click the info button to view icon details</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/history")}
+                      aria-label="Back to history"
+                      title="Back to history"
+                      className="sm:hidden shrink-0 inline-flex items-center gap-1 rounded-md border border-base-300 px-2 py-1 text-xs font-semibold text-base-content/80 hover:bg-base-200 hover:text-base-content transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      Back
+                    </button>
                 </div>
-                <div className="border-b border-base-300 pb-4 mb-4 sm:pb-6 sm:mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 shrink-0 max-sm:px-2 max-sm:pt-2">
-                  <div>
-                    <h2 className="text-lg sm:text-2xl font-bold text-base-content">{selectedStudent.name}'s Answers</h2>
-                    <p className="text-xs sm:text-sm text-base-content/70">Roll: {selectedStudent.roll} • Rank: #{selectedStudent.rank}</p>
+                {result.participants?.length > 0 && (
+                  <div className="lg:hidden shrink-0 px-2 py-2 md:mb-4 md:px-0 md:py-0 border-b border-base-300">
+                    <div className="relative">
+                      <Users
+                        className="absolute left-3 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-primary pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <Dropdown
+                        value={selectedStudentRoll || ""}
+                        onChange={(val) => setSelectedStudentRoll(val)}
+                        placeholder="Select student"
+                        options={result.participants.map((p, idx) => ({
+                          value: p.roll,
+                          label: `#${idx + 1} ${p.name} (${p.score} pts)`,
+                        }))}
+                        className="w-full [&>button]:pl-10"
+                      />
+                    </div>
                   </div>
-                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3 w-full md:w-auto">
+                )}
+                <div className="border-b border-base-300 pb-4 mb-4 sm:pb-6 sm:mb-6 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4 shrink-0 max-sm:px-2 max-sm:pt-2">
+                  <div className="order-1 md:order-2 lg:order-1 md:flex md:w-full md:items-center md:justify-between md:gap-4 lg:block lg:w-auto">
+                    <h2 className="text-lg sm:text-2xl md:text-xl lg:text-2xl font-bold text-base-content md:min-w-0 md:flex-1">{selectedStudent.name}'s Answers</h2>
+                    <p className="text-xs sm:text-sm text-base-content/70 md:shrink-0 md:whitespace-nowrap">Roll: {selectedStudent.roll} • Rank: #{selectedStudent.rank}</p>
+                  </div>
+                  <div className="order-2 grid grid-cols-2 sm:flex sm:flex-wrap md:order-1 md:grid md:grid-cols-2 md:grid-rows-2 md:auto-rows-fr md:w-full md:shrink-0 lg:order-2 lg:grid-cols-4 lg:grid-rows-1 lg:w-auto gap-2.5 sm:gap-3 w-full">
                     <div className="bg-success/10 p-3 rounded-lg border border-success/20 text-center min-w-[80px]">
                       <p className="text-[10px] font-bold text-success uppercase">Correct</p>
                       <p className="text-xl font-black text-success">{actualCorrectCount}</p>
@@ -304,7 +319,7 @@ const QuizReview = () => {
                   </div>
                 </div>
 
-              <div className="space-y-3 sm:space-y-4 overflow-y-auto flex-1 min-h-0 pr-1 sm:pr-2 max-sm:overflow-visible max-sm:flex-none max-sm:min-h-0">
+              <div className="space-y-3 sm:space-y-4 overflow-y-auto flex-1 min-h-0 px-2 sm:px-4 md:px-0 max-sm:overflow-visible max-sm:flex-none max-sm:min-h-0">
                 {result.questions.map((q, idx) => {
                   const userAnswer = getStudentAnswer(effectiveAnswers, q, idx);
                   const isCorrect = userAnswer === q.correctAnswer;

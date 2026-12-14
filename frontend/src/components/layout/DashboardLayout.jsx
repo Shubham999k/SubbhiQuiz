@@ -96,6 +96,10 @@ const DashboardLayout = () => {
 
   const isInsideClassroom = location.pathname.includes("/classroom");
   const isQuizReview = location.pathname.endsWith("/review");
+  const isRestoringActiveQuiz =
+    location.pathname !== "/quiz/setup" &&
+    /^\/quiz\/[^/]+$/.test(location.pathname) &&
+    localStorage.getItem("subbhi_isQuizActive") === "true";
   const showActiveSessionNotification = activeSession && !isInsideClassroom;
 
   useEffect(() => {
@@ -425,7 +429,19 @@ const DashboardLayout = () => {
 
         <main ref={mainContentRef} className={`flex-1 min-h-0 ${isQuizReview ? "max-sm:overflow-y-auto overflow-hidden" : "overflow-y-auto"} bg-base-200`}>
           <div className={`${isQuizReview ? "h-full min-h-0 overflow-hidden max-sm:h-auto max-sm:min-h-full max-sm:overflow-visible max-sm:px-0" : "min-h-full"} py-4 px-4 pb-4`}>
-            <React.Suspense fallback={<Loader />}>
+            <React.Suspense
+              fallback={
+                isRestoringActiveQuiz ? (
+                  <div
+                    className="min-h-full bg-base-200"
+                    role="status"
+                    aria-label="Restoring active quiz"
+                  />
+                ) : (
+                  <Loader />
+                )
+              }
+            >
               <Outlet />
             </React.Suspense>
           </div>

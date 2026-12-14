@@ -3,10 +3,26 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useLoader } from "../../../hooks/useLoader";
 import { api } from "../../../services/api";
-import { BookOpen, Filter, Loader2, ArrowRight, Trash2 } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  CalendarDays,
+  CalendarRange,
+  Clock3,
+  Loader2,
+  Trash2,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import Dropdown from "../../../components/ui/Dropdown";
 import Loader from "../../../components/common/Loader";
+
+const historyFilters = [
+  { value: "daily", label: "Daily", Icon: CalendarDays },
+  { value: "weekly", label: "Weekly", Icon: CalendarRange },
+  { value: "monthly", label: "Monthly", Icon: Calendar },
+  { value: "all_time", label: "All time", Icon: Clock3 },
+];
 
 const History = () => {
   const [history, setHistory] = useState([]);
@@ -133,29 +149,39 @@ const History = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full">
+      <div className="flex w-full flex-col justify-between gap-4 xl:flex-row xl:items-center">
         {/* Time Filters */}
-        <div className="flex bg-base-200 p-1.5 gap-2 rounded-xl border border-base-300 shadow-sm overflow-x-auto w-full sm:w-auto">
-          {["daily", "weekly", "monthly", "all_time"].map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`px-4 sm:px-5 py-2 text-sm font-bold rounded-lg capitalize transition-all duration-300 whitespace-nowrap flex items-center gap-2 ${filter === f
-                ? "bg-base-100 text-primary shadow-md scale-105"
-                : "text-base-content/60 hover:text-base-content hover:bg-base-300/50"
+        <div className="flex w-full items-center justify-between gap-1 rounded-xl border border-base-300 bg-base-200 p-1.5 shadow-sm xl:w-auto xl:justify-start xl:gap-2">
+          {historyFilters.map(({ value, label, Icon }) => {
+            const isActive = filter === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setFilter(value)}
+                title={label}
+                aria-label={`${label} history (${getTabCount(value)})`}
+                aria-pressed={isActive}
+                className={`inline-flex min-w-10 flex-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-bold capitalize transition-all duration-200 md:flex-1 xl:flex-none xl:px-4 ${
+                  isActive
+                    ? "scale-[1.02] bg-base-100 text-primary shadow-md"
+                    : "text-base-content/60 hover:bg-base-300/50 hover:text-base-content"
                 }`}
-            >
-              {f.replace("_", " ")}
-              <span className={`text-[10px] px-2 py-0.5 rounded-full ${filter === f ? 'bg-primary/20 text-primary' : 'bg-base-300 text-base-content/60'}`}>
-                {getTabCount(f)}
-              </span>
-            </button>
-          ))}
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className={isActive ? "" : "hidden lg:inline"}>
+                  {label}
+                </span>
+                <span className="hidden rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary xl:inline-flex">
+                  {getTabCount(value)}
+                </span>
+              </button>
+            );
+          })}
         </div>
         
         {/* View Limit Selector */}
-        <div className="flex items-center justify-end gap-2 w-full sm:w-auto">
-          <span className="text-sm font-medium text-base-content/70 whitespace-nowrap">View:</span>
+        <div className="flex w-full items-center justify-end gap-2 xl:w-auto">
           <div className="w-32">
             <Dropdown
               options={[
@@ -184,27 +210,98 @@ const History = () => {
         </div>
       </div>
 
-      {history.length === 0 ? (
+      {filteredHistory.length === 0 ? (
         <div className="text-center py-16 bg-base-100 rounded-xl shadow-sm border border-base-300">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
             <BookOpen className="h-8 w-8 text-primary" />
           </div>
           <h3 className="text-lg font-medium text-base-content mb-1">
-            No history found
+            {history.length === 0 ? "No history found" : "No attempts in this period"}
           </h3>
           <p className="text-base-content/70 mb-6">
-            You haven't completed any quizzes yet.
+            {history.length === 0
+              ? "You haven't completed any quizzes yet."
+              : "Try another time filter to see more quiz attempts."}
           </p>
-          <Link
-            to="/categories"
-            className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary hover:opacity-80"
-          >
-            Start your first quiz
-          </Link>
+          {history.length === 0 && (
+            <Link
+              to="/categories"
+              className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary hover:opacity-80"
+            >
+              Start your first quiz
+            </Link>
+          )}
         </div>
       ) : (
         <div className="bg-base-100 shadow-sm rounded-xl border border-base-300 overflow-hidden">
-          <div className="overflow-auto relative h-[76vh] scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-base-100">
+          <div className="divide-y divide-base-300 lg:hidden">
+            {filteredHistory.map((attempt, index) => {
+              const attemptId = attempt._id || attempt.id;
+              const accuracy = Math.round(attempt.accuracy || 0);
+              const isHighScore = accuracy >= 70;
+
+              return (
+                <article key={attemptId || index} className="space-y-3 p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-sm font-bold capitalize text-base-content">
+                        {attempt.category}
+                      </h3>
+                      <p className="mt-1 text-xs capitalize text-base-content/60">
+                        {attempt.difficulty} · {attempt.totalQuestions} questions
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-lg px-2.5 py-1 text-sm font-bold ${
+                        isHighScore
+                          ? "bg-success/10 text-success"
+                          : "bg-warning/10 text-warning"
+                      }`}
+                      aria-label={`Score ${accuracy}%`}
+                    >
+                      {accuracy}%
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-base-300/70 pt-2 text-xs text-base-content/60">
+                    <span>
+                      {new Date(attempt.createdAt || attempt.date).toLocaleDateString(
+                        undefined,
+                        {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        },
+                      )}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatTime(attempt.timeTaken)}</span>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2">
+                    <Link
+                      to={`/quiz/${attemptId}/review`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary transition-all hover:border-primary hover:bg-primary hover:text-white"
+                    >
+                      Review
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={(event) => handleDeleteAttempt(event, attemptId)}
+                      className="rounded-lg p-2 text-error/70 transition-colors hover:bg-error/10 hover:text-error"
+                      title="Delete attempt"
+                      aria-label={`Delete ${attempt.category} attempt`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="relative hidden h-[76vh] overflow-auto scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-base-100 lg:block">
             <table className="min-w-full text-left border-collapse">
               <thead className="bg-base-200 sticky top-0 z-30 shadow-md">
                 <tr>
