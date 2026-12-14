@@ -37,12 +37,22 @@ const DelayedMarquee = ({ children, className }) => {
   }, []);
 
   return (
-    <div className={`overflow-hidden whitespace-nowrap relative ${className}`}>
+    <div
+      className={`overflow-hidden whitespace-nowrap relative ${className}`}
+      style={{
+        maskImage:
+          "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
+      }}
+    >
       <style>
         {`
           @keyframes custom-marquee {
-            0% { transform: translateX(100%); }
-            100% { transform: translateX(-100%); }
+            0% { transform: translateX(100%); opacity: 0.25; filter: blur(2px); }
+            8% { opacity: 1; filter: blur(0px); }
+            92% { opacity: 1; filter: blur(0px); }
+            100% { transform: translateX(-100%); opacity: 0.25; filter: blur(2px); }
           }
         `}
       </style>
@@ -50,9 +60,9 @@ const DelayedMarquee = ({ children, className }) => {
         className="inline-block"
         style={{
           minWidth: '100%',
-          animation: startAnimation ? 'custom-marquee 10s linear infinite' : 'none',
+          animation: startAnimation ? 'custom-marquee 22s linear infinite' : 'none',
           transform: startAnimation ? 'translateX(100%)' : 'translateX(0)',
-          willChange: 'transform'
+          willChange: 'transform, opacity, filter'
         }}
       >
         {children}
@@ -366,7 +376,7 @@ const StudentJoin = () => {
 
           <div className="flex items-center gap-2.5 shrink-0">
             {/* Desktop compact attention pill */}
-            <div className="hidden lg:flex items-center gap-2 max-w-xs xl:max-w-sm bg-primary/10 border border-primary/20 text-primary px-3 py-1.5 rounded-md text-xs font-bold overflow-hidden">
+            <div className="hidden lg:flex items-center gap-2 max-w-xs xl:max-w-sm bg-error/15 border border-error/35 text-error px-3 py-1.5 rounded-md text-xs font-bold overflow-hidden shadow-sm">
               <Bell size={13} className="shrink-0 animate-pulse" />
               <DelayedMarquee className="flex-1 min-w-0">
                 Attention: Please fill in your details quickly to join the quiz!
@@ -377,12 +387,12 @@ const StudentJoin = () => {
         </header>
 
         {/* ── Mobile / Tablet Marquee ───────────────────────────────── */}
-        <div className="lg:hidden bg-gradient-to-r from-primary via-secondary to-primary text-primary-content font-bold py-1.5 px-3 text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-between gap-2 overflow-hidden shadow-sm">
+        <div className="lg:hidden bg-gradient-to-r from-error via-error/90 to-warning/90 text-error-content font-bold py-1.5 px-3 text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-between gap-2 overflow-hidden shadow-sm">
           <Bell size={13} className="shrink-0 animate-pulse" />
           <DelayedMarquee className="flex-1 w-full min-w-0">
             Attention: Please fill in your details quickly to join the quiz!
           </DelayedMarquee>
-          <Sparkles size={13} className="shrink-0" />
+          <Bell size={13} className="shrink-0 animate-pulse" />
         </div>
       </div>
 

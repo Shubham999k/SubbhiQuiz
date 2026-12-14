@@ -1912,23 +1912,88 @@ const ClassroomTeacher = () => {
             {/* ── Left Column: Question Area / Waiting State ──────────────── */}
             <div className="lg:col-span-7 flex flex-col gap-4 min-h-0 h-full">
               {!quizStarted ? (
-                <div className="bg-base-100 rounded-2xl shadow-sm border border-base-200 flex flex-col items-center justify-center p-6 relative overflow-hidden flex-1 min-h-0">
-                  {/* Waiting State */}
-                  <div className="z-10 w-full grid grid-cols-1 md:grid-cols-12 gap-6 items-center my-auto">
-                    <div className="md:col-span-7 text-center md:text-left space-y-4">
-                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
+                <div className="bg-base-100 rounded-md shadow-sm border border-base-200 flex flex-col justify-between p-4 sm:p-6 relative overflow-hidden flex-1 min-h-0 gap-5">
+                  {/* Subtle top & bottom theme glows */}
+                  <div className="pointer-events-none absolute -top-20 -left-16 w-56 h-56 rounded-full bg-primary/10 blur-3xl" />
+                  <div className="pointer-events-none absolute -bottom-24 -right-16 w-64 h-64 rounded-full bg-secondary/10 blur-3xl" />
+                  <div className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent" />
+
+                  {/* ── Top Aligned Bar ──────────────────────────────────── */}
+                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-base-200/80">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-primary/10 text-primary border border-primary/20">
                         <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                        Room Code: <span className="tracking-wider">{sessionCode}</span>
+                        Lobby Open
                       </span>
-                      <div className="md:border-l-2 md:border-primary md:pl-4">
-                        <h2 className="text-3xl sm:text-4xl font-extrabold text-base-content mb-2">
-                          Ready to <span className="text-primary">begin?</span>
+                      {currentQuiz?.category && (
+                        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-base-200 text-base-content/75 border border-base-300 truncate max-w-[160px] sm:max-w-[220px]">
+                          {currentQuiz.category}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(sessionCode);
+                          toast.success("Room code copied!");
+                        }}
+                        title="Copy room code"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-base-200 hover:bg-primary/10 text-base-content hover:text-primary border border-base-300 hover:border-primary/30 transition-colors cursor-pointer"
+                      >
+                        <span className="text-base-content/60 font-medium">Room:</span>
+                        <span className="font-mono tracking-wider text-primary">{sessionCode}</span>
+                        <Copy size={12} className="opacity-70" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(joinUrl);
+                          toast.success("Join link copied!");
+                        }}
+                        title="Copy join link"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-base-200 hover:bg-primary/10 text-base-content/80 hover:text-primary border border-base-300 hover:border-primary/30 transition-colors cursor-pointer"
+                      >
+                        <Link2 size={12} />
+                        <span className="hidden sm:inline">Copy Link</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* ── Center Content Grid ──────────────────────────────── */}
+                  <div className="relative z-10 w-full grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-center my-auto">
+                    <div className="md:col-span-7 flex flex-col items-center md:items-start text-center md:text-left gap-4">
+                      <div className="space-y-2">
+                        <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-base-content leading-tight">
+                          Ready to{" "}
+                          <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                            begin?
+                          </span>
                         </h2>
-                        <p className="text-sm text-base-content/70 leading-relaxed max-w-md mx-auto md:mx-0">
+                        <p className="text-sm text-base-content/70 leading-relaxed max-w-md">
                           Share the QR code or room code so students can join. Once everyone is in, click Start Quiz.
                         </p>
                       </div>
-                      <div className="pt-1">
+
+                      {/* Aligned Quiz Stats Pills */}
+                      <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-base-200/80 border border-base-300 text-xs font-semibold text-base-content/80">
+                          <BookOpen size={13} className="text-primary" />
+                          <span>{questions?.length || 0} Questions</span>
+                        </div>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-base-200/80 border border-base-300 text-xs font-semibold text-base-content/80">
+                          <Clock size={13} className="text-secondary" />
+                          <span>{currentQuiz?.timePerQuestion || 30}s / Q</span>
+                        </div>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-success/10 border border-success/25 text-xs font-bold text-success">
+                          <Users size={13} />
+                          <span>{joinedStudents.length} Joined</span>
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-1 w-full">
                         <button
                           onClick={() => {
                             if (!qrShownOnce) {
@@ -1939,43 +2004,84 @@ const ClassroomTeacher = () => {
                             setShowQR(false);
                             setIsTimerPaused(false);
                           }}
-                          className={`px-7 py-3 rounded-xl font-bold text-base inline-flex items-center justify-center gap-2 transition-all shadow-lg ${!qrShownOnce ? 'bg-base-200 text-base-content/40 cursor-not-allowed shadow-none border border-base-300' : 'bg-primary hover:brightness-95 text-primary-content shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 cursor-pointer'}`}
+                          className={`px-6 py-2.5 rounded-md font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all ${
+                            !qrShownOnce
+                              ? "bg-base-200 text-base-content/45 cursor-not-allowed border border-base-300"
+                              : "bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-primary-content shadow-lg shadow-primary/25 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                          }`}
                         >
-                          <Play size={18} fill="currentColor" /> Start Quiz
+                          <Play size={17} fill="currentColor" /> Start Quiz
                         </button>
+
+                        {!qrShownOnce && (
+                          <span className="text-[11px] font-medium text-base-content/55">
+                            Open QR once to enable start
+                          </span>
+                        )}
                       </div>
                     </div>
 
-                    <div className="md:col-span-5 flex flex-col items-center justify-center gap-3">
-                      <div
-                        onClick={() => {
-                          setShowQR(true);
-                          setQrShownOnce(true);
-                        }}
-                        className="relative p-4 rounded-2xl bg-base-200/80 border border-base-300 shadow-inner cursor-pointer hover:border-primary/50 transition-all group"
-                      >
-                        <span className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-primary rounded-tl-md" />
-                        <span className="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-primary rounded-tr-md" />
-                        <span className="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-primary rounded-bl-md" />
-                        <span className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-primary rounded-br-md" />
-                        <div className="p-2.5 bg-white rounded-xl">
-                          <QrCodeComponent value={joinUrl} size={120} bgColor="#ffffff" fgColor="#000000" level="M" includeMargin={false} />
+                    {/* Right QR Showcase Card */}
+                    <div className="md:col-span-5 flex flex-col items-center justify-center">
+                      <div className="w-full max-w-[210px] rounded-md bg-base-200/70 border border-primary/25 p-3.5 flex flex-col items-center gap-3 shadow-inner">
+                        <div
+                          onClick={() => {
+                            setShowQR(true);
+                            setQrShownOnce(true);
+                          }}
+                          className="relative p-2 cursor-pointer group"
+                          title="Click to enlarge QR"
+                        >
+                          <span className="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-primary rounded-tl-sm transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+                          <span className="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 border-primary rounded-tr-sm transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          <span className="absolute bottom-0 left-0 w-3.5 h-3.5 border-b-2 border-l-2 border-primary rounded-bl-sm transition-transform group-hover:-translate-x-0.5 group-hover:translate-y-0.5" />
+                          <span className="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 border-primary rounded-br-sm transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                          <div className="p-2 bg-white rounded-md shadow-sm">
+                            <QrCodeComponent value={joinUrl} size={124} bgColor="#ffffff" fgColor="#000000" level="M" includeMargin={false} />
+                          </div>
                         </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowQR(true);
+                            setQrShownOnce(true);
+                          }}
+                          className="w-full px-3 py-2 rounded-md border border-primary/30 bg-base-100 hover:bg-primary/10 text-xs font-bold text-base-content hover:text-primary flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+                        >
+                          <QrCode className="w-3.5 h-3.5 text-primary" />
+                          Show / Share QR
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowQR(true);
-                          setQrShownOnce(true);
-                        }}
-                        className="px-4 py-2 rounded-xl border border-base-300 bg-base-200 hover:bg-base-300 text-xs font-bold text-base-content flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <QrCode className="w-3.5 h-3.5 text-primary" />
-                        Show / Share QR
-                      </button>
                     </div>
                   </div>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-primary/15 via-primary/5 to-transparent" />
+
+                  {/* ── Bottom Aligned Steps Bar ─────────────────────────── */}
+                  <div className="relative z-10 grid grid-cols-3 gap-2 pt-3.5 border-t border-base-200/80 text-center">
+                    {[
+                      { step: "1", label: "Share QR or Code", active: !qrShownOnce },
+                      { step: "2", label: "Students Join", active: qrShownOnce && joinedStudents.length === 0 },
+                      { step: "3", label: "Start Quiz", active: qrShownOnce && joinedStudents.length > 0 },
+                    ].map(({ step, label, active }) => (
+                      <div
+                        key={step}
+                        className={`px-2 py-1.5 rounded-md border text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                          active
+                            ? "bg-primary/10 border-primary/30 text-primary"
+                            : "bg-base-200/50 border-base-200 text-base-content/60"
+                        }`}
+                      >
+                        <span
+                          className={`w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 ${
+                            active ? "bg-primary text-primary-content" : "bg-base-300 text-base-content/70"
+                          }`}
+                        >
+                          {step}
+                        </span>
+                        <span className="truncate">{label}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 <div className="bg-transparent border-0 shadow-none p-0 sm:bg-base-100 sm:rounded-2xl sm:shadow-sm sm:border sm:border-base-200 sm:p-4 lg:p-5 flex flex-col h-full">
