@@ -57,26 +57,6 @@ const StudentActive = () => {
     return () => window.removeEventListener("keydown", handleEscape);
   }, [showExitModal]);
 
-  // ─── Unlock Speech Synthesis on first interaction ──────────────────
-  useEffect(() => {
-    const unlockAudio = () => {
-      if (window.speechSynthesis) {
-        const utterance = new SpeechSynthesisUtterance('');
-        window.speechSynthesis.speak(utterance);
-      }
-      document.removeEventListener('click', unlockAudio);
-      document.removeEventListener('touchstart', unlockAudio);
-    };
-
-    document.addEventListener('click', unlockAudio);
-    document.addEventListener('touchstart', unlockAudio);
-
-    return () => {
-      document.removeEventListener('click', unlockAudio);
-      document.removeEventListener('touchstart', unlockAudio);
-    };
-  }, []);
-
   // ─── useClassroomSync with new callbacks ────────────────────────
   const onSummaryReleasedCb = useCallback(() => {
     setSummaryReleased(true);
@@ -236,59 +216,6 @@ const StudentActive = () => {
     window.unlockStudentFn = unlockStudent;
     window.lockStudentLocallyFn = lockStudentLocally;
   }, [unlockStudent, lockStudentLocally]);
-
-  // ─── Countdown Audio ───────────────────────────────────────────────
-  const speakCountdown = useCallback((text) => {
-    try {
-      if (!window.speechSynthesis) return;
-      
-      // Cancel any ongoing speech to ensure the current number is spoken immediately
-      window.speechSynthesis.cancel();
-      
-      const utterance = new SpeechSynthesisUtterance(text);
-      
-      const voices = window.speechSynthesis.getVoices();
-      // Try to find a female voice
-      const femaleVoice = voices.find(v => 
-        v.name.includes('Female') || 
-        v.name.includes('Samantha') || 
-        v.name.includes('Victoria') || 
-        v.name.includes('Zira') ||
-        v.name.includes('Karen') ||
-        v.name.includes('Moira') ||
-        v.name.includes('Google UK English Female')
-      );
-      
-      if (femaleVoice) {
-        utterance.voice = femaleVoice;
-      }
-      
-      utterance.rate = 1.3; // Slightly faster for urgency
-      utterance.pitch = 1.3; // Higher pitch for a more female-like tone as fallback
-      utterance.volume = 1;
-      
-      // Use setTimeout to allow the cancel() to take effect before speaking, fixing a bug in Chrome
-      setTimeout(() => {
-        window.speechSynthesis.speak(utterance);
-      }, 50);
-    } catch (e) {
-      console.log('Speech error:', e);
-    }
-  }, []);
-
-  const prevTimeRef = useRef(projectorState?.timeRemaining);
-  useEffect(() => {
-    const time = projectorState?.timeRemaining;
-    if (time !== undefined && time !== prevTimeRef.current && projectorState?.quizStarted && !projectorState?.quizCompleted) {
-      if (time <= 5 && time > 0) {
-        const words = { 5: "five", 4: "four", 3: "three", 2: "two", 1: "one" };
-        speakCountdown(words[time] || time.toString());
-      } else if (time === 0 && prevTimeRef.current > 0) {
-        speakCountdown("zero");
-      }
-      prevTimeRef.current = time;
-    }
-  }, [projectorState?.timeRemaining, projectorState?.quizStarted, projectorState?.quizCompleted, speakCountdown]);
 
   // ─── Plead for Wildcard Entry ────────────────────────────────────
   const handlePleadForWildcard = () => {
@@ -786,6 +713,75 @@ const StudentActive = () => {
     );
   }
 
+  // ─── Locked State (freeze everything in background) ───────────────
+  if (isLocked) {
+    return (
+      <div className="min-h-screen bg-base-200 flex items-center justify-center p-4">
+        <div className="bg-base-100 rounded-2xl shadow-2xl max-w-sm w-full border border-base-300 p-5 space-y-4 animate-in zoom-in-95 duration-200">
+          {/* Header */}
+          <div className="flex items-center gap-3 pb-3.5 border-b border-base-200">
+            <div className="w-10 h-10 rounded-xl bg-error/15 border border-error/25 flex items-center justify-center shrink-0">
+              <Lock className="w-5 h-5 text-error" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-base font-extrabold text-base-content leading-tight">
+                You are Locked
+              </h2>
+              <p className="text-xs text-base-content/60 truncate mt-0.5">
+                {studentInfo?.name} • Roll: {studentInfo?.roll}
+              </p>
+            </div>
+          </div>
+
+          <p className="text-xs text-base-content/75 leading-relaxed">
+            Locked due to integrity violations or teacher action. Wait for your teacher to unlock you or plead via wildcard.
+          </p>
+
+          {/* Wildcard Action */}
+          {projectorState?.wildcardEnabled ? (
+            <div className="space-y-2.5">
+              {pleadStatus === "idle" && (
+                <button
+                  onClick={handlePleadForWildcard}
+                  className="w-full py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-content rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                >
+                  <Sparkles size={15} /> Plead for Wildcard Entry
+                </button>
+              )}
+
+              {pleadStatus === "pending" && (
+                <div className="py-2.5 px-3 bg-primary/10 border border-primary/20 rounded-lg text-primary text-xs font-semibold flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                  Waiting for teacher approval...
+                </div>
+              )}
+
+              {pleadStatus === "rejected" && (
+                <>
+                  <div className="py-2 px-3 bg-error/10 border border-error/20 rounded-lg text-error text-xs font-semibold flex items-center gap-2">
+                    <XCircle className="w-4 h-4 shrink-0" />
+                    <span>Request rejected. You remain locked.</span>
+                  </div>
+                  <button
+                    onClick={handlePleadForWildcard}
+                    className="w-full py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-content rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                  >
+                    <Sparkles size={15} /> Try Pleading Again
+                  </button>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 text-xs text-base-content/60">
+              <Clock className="w-4 h-4 shrink-0 text-base-content/50" />
+              <span>Wildcard disabled. Ask your teacher to unlock Roll {studentInfo?.roll}.</span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   // ─── Waiting for quiz to start ───────────────────────────────────
   if (!quizStarted) {
     return (
@@ -892,72 +888,6 @@ const StudentActive = () => {
       )}
 
       {/* ── Persistent Locked Screen Popup ────────────────── */}
-      {isLocked && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="bg-base-100 rounded-2xl shadow-2xl max-w-sm w-full border border-base-300 p-5 space-y-4 animate-in zoom-in-95 duration-200">
-            {/* Header */}
-            <div className="flex items-center gap-3 pb-3.5 border-b border-base-200">
-              <div className="w-10 h-10 rounded-xl bg-error/15 border border-error/25 flex items-center justify-center shrink-0">
-                <Lock className="w-5 h-5 text-error" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-base font-extrabold text-base-content leading-tight">
-                  You are Locked
-                </h2>
-                <p className="text-xs text-base-content/60 truncate mt-0.5">
-                  {studentInfo?.name} • Roll: {studentInfo?.roll}
-                </p>
-              </div>
-            </div>
-
-            <p className="text-xs text-base-content/75 leading-relaxed">
-              Locked due to integrity violations or teacher action. Wait for your teacher to unlock you or plead via wildcard.
-            </p>
-
-            {/* Wildcard Action */}
-            {projectorState?.wildcardEnabled ? (
-              <div className="space-y-2.5">
-                {pleadStatus === "idle" && (
-                  <button
-                    onClick={handlePleadForWildcard}
-                    className="w-full py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-content rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
-                  >
-                    <Sparkles size={15} /> Plead for Wildcard Entry
-                  </button>
-                )}
-
-                {pleadStatus === "pending" && (
-                  <div className="py-2.5 px-3 bg-primary/10 border border-primary/20 rounded-lg text-primary text-xs font-semibold flex items-center justify-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                    Waiting for teacher approval...
-                  </div>
-                )}
-
-                {pleadStatus === "rejected" && (
-                  <>
-                    <div className="py-2 px-3 bg-error/10 border border-error/20 rounded-lg text-error text-xs font-semibold flex items-center gap-2">
-                      <XCircle className="w-4 h-4 shrink-0" />
-                      <span>Request rejected. You remain locked.</span>
-                    </div>
-                    <button
-                      onClick={handlePleadForWildcard}
-                      className="w-full py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-content rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
-                    >
-                      <Sparkles size={15} /> Try Pleading Again
-                    </button>
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 text-xs text-base-content/60">
-                <Clock className="w-4 h-4 shrink-0 text-base-content/50" />
-                <span>Wildcard disabled. Ask your teacher to unlock Roll {studentInfo?.roll}.</span>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* ── Fullscreen Warning ─────────────────────────────────────── */}
       {showFullscreenWarning && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">

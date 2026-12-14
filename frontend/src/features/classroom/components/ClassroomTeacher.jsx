@@ -31,6 +31,7 @@ import {
   MoreVertical,
   EyeOff,
   Link2,
+  Trophy,
 } from "lucide-react";
 import { QRCodeSVG as QrCodeComponent } from "qrcode.react";
 import toast from "react-hot-toast";
@@ -975,7 +976,7 @@ const ClassroomTeacher = () => {
         {/* ── Wildcard Panel Modal ──────────────────────────────────── */}
         {showWildcardPanel && (
           <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
+            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-5xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
               <button onClick={() => setShowWildcardPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
                 <X size={20} />
               </button>
@@ -1085,7 +1086,7 @@ const ClassroomTeacher = () => {
         {/* ── Pending Panel Modal ──────────────────────────────────── */}
         {showPendingPanel && (
           <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
+            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-5xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
               <button onClick={() => setShowPendingPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
                 <X size={20} />
               </button>
@@ -1195,7 +1196,7 @@ const ClassroomTeacher = () => {
         {/* ── Removed Students Modal ─────────────────────────────────── */}
         {showRemovedPanel && (
           <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
+            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-5xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
               <button onClick={() => setShowRemovedPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
                 <X size={20} />
               </button>
@@ -1292,7 +1293,7 @@ const ClassroomTeacher = () => {
         {/* ── Locked Students Modal ─────────────────────────────────── */}
         {showLockedPanel && (
           <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
+            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-5xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
               <button onClick={() => setShowLockedPanel(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
                 <X size={20} />
               </button>
@@ -1387,23 +1388,34 @@ const ClassroomTeacher = () => {
 
         {/* ── View All Students Modal ──────────────────────────────────── */}
         {showViewAllModal && (
-          <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-            <div className="bg-base-100 p-6 rounded-3xl shadow-2xl relative w-full max-w-4xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "80vh" }}>
-              <button onClick={() => setShowViewAllModal(false)} className="absolute top-4 right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors">
-                <X size={20} />
+          <div className="fixed inset-0 bg-base-300/40 backdrop-blur-sm z-[200] flex items-center justify-center p-2 sm:p-4">
+            <div className="bg-base-100 p-3 sm:p-6 rounded-xl sm:rounded-3xl shadow-2xl relative w-full max-w-5xl flex flex-col border border-base-200 animate-in zoom-in-95 duration-200" style={{ height: "85vh", maxHeight: "88dvh" }}>
+              <button onClick={() => setShowViewAllModal(false)} className="absolute top-3 right-3 sm:top-4 sm:right-4 text-base-content/40 hover:text-base-content/70 p-2 rounded-full hover:bg-base-200 transition-colors cursor-pointer">
+                <X size={18} />
               </button>
-              <h3 className="font-bold text-base-content text-2xl pb-4 flex items-center gap-3">
-                <Users size={28} className="text-primary" /> Live Students
-                <span className="bg-primary/10 text-primary text-sm px-3 py-1 rounded-full font-black">
+              <h3 className="font-bold text-base-content text-lg sm:text-2xl pb-3 sm:pb-4 flex items-center gap-2.5 sm:gap-3 pr-8">
+                <Users className="w-5 h-5 sm:w-7 sm:h-7 text-primary shrink-0" /> Live Students
+                <span className="bg-primary/10 text-primary text-xs sm:text-sm px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full font-black">
                   {joinedStudents.length}
                 </span>
               </h3>
 
-              {/* Tabs & Search */}
-              <div className="flex flex-col sm:flex-row gap-4 pt-4 mb-5 border-t border-base-200 justify-between items-stretch sm:items-center">
+              {/* Search & Tabs */}
+              <div className="flex flex-col lg:flex-row gap-2.5 sm:gap-3 pt-3 sm:pt-4 mb-3 sm:mb-5 border-t border-base-200 justify-between items-stretch lg:items-center">
+                <div className="relative w-full lg:w-56 shrink-0">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={viewAllSearchQuery}
+                    onChange={(e) => setViewAllSearchQuery(e.target.value)}
+                    className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
+                  />
+                </div>
+
                 <div
                   ref={viewAllTabsRef}
-                  className="relative flex bg-base-200 p-1 rounded-xl gap-1"
+                  className="relative flex flex-row flex-nowrap items-center justify-between md:justify-start bg-base-200 p-0.5 sm:p-1 rounded-xl gap-0.5 sm:gap-1 w-full lg:w-auto"
                 >
                   <span
                     aria-hidden="true"
@@ -1447,6 +1459,14 @@ const ClassroomTeacher = () => {
                       badgeClass: "bg-error/20 text-error",
                       textClass: "text-error/80 hover:text-error",
                     },
+                    {
+                      id: "top_scorers",
+                      label: "Top Scorers",
+                      icon: Trophy,
+                      count: joinedStudents.length,
+                      badgeClass: "bg-primary/20 text-primary",
+                      textClass: "text-primary/80 hover:text-primary",
+                    },
                   ].map((tab) => {
                     const Icon = tab.icon;
                     const isActive = viewAllTab === tab.id;
@@ -1457,15 +1477,19 @@ const ClassroomTeacher = () => {
                           viewAllTabBtnRefs.current[tab.id] = el;
                         }}
                         onClick={() => setViewAllTab(tab.id)}
-                        className={`relative z-10 px-3 py-2 rounded-lg font-bold text-xs sm:text-sm transition-colors duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${isActive
-                            ? "text-primary-content"
-                            : tab.textClass
-                          }`}
+                        title={tab.label}
+                        className={`relative z-10 py-1.5 sm:py-2 rounded-lg font-bold text-[11px] sm:text-sm transition-colors duration-200 flex items-center justify-center md:justify-start gap-1 sm:gap-1.5 md:flex-auto lg:flex-initial cursor-pointer whitespace-nowrap shrink-0 ${
+                          isActive
+                            ? "px-2 sm:px-3 text-primary-content"
+                            : `px-1.5 sm:px-3 ${tab.textClass}`
+                        }`}
                       >
-                        <Icon size={14} className="shrink-0" />
-                        <span>{tab.label}</span>
+                        <Icon size={13} className="sm:w-3.5 sm:h-3.5 shrink-0" />
+                        <span className={isActive ? "inline" : "hidden md:inline"}>
+                          {tab.label}
+                        </span>
                         <span
-                          className={`text-xs px-1.5 py-0.5 rounded-full font-extrabold ${isActive
+                          className={`text-[10px] sm:text-xs px-1 sm:px-1.5 py-0.5 rounded-full font-extrabold shrink-0 ${isActive
                               ? "bg-black/15 text-primary-content"
                               : tab.badgeClass
                             }`}
@@ -1476,130 +1500,246 @@ const ClassroomTeacher = () => {
                     );
                   })}
                 </div>
-
-                <div className="relative w-full sm:w-64">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/50" size={16} />
-                  <input
-                    type="text"
-                    placeholder="Search..."
-                    value={viewAllSearchQuery}
-                    onChange={(e) => setViewAllSearchQuery(e.target.value)}
-                    className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
-                  />
-                </div>
               </div>
 
-              {/* Table */}
-              <div className="flex-1 overflow-y-auto rounded-xl border border-base-200">
-                <table className="w-full table-fixed text-left relative">
-                  <thead className="sticky top-0 bg-base-200/90 backdrop-blur-md text-xs font-bold text-base-content/50 uppercase tracking-wider z-10">
-                    <tr>
-                      <th className="py-4 pl-6 w-14">#</th>
-                      <th className="py-4 w-[26%]">Name</th>
-                      <th className="py-4 w-[18%]">Roll No.</th>
-                      <th className="py-4 w-[16%]">Batch</th>
-                      <th className="py-4 w-[20%] text-center">Status</th>
-                      <th className="py-4 w-28 text-center pr-6">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-base-200 bg-base-100">
-                    {(() => {
-                      const viewAllFiltered = joinedStudents
-                        .filter((s) => {
-                          const v = studentViolations[s.roll];
-                          if (viewAllTab === "locked") return v?.locked;
-                          if (viewAllTab === "focused") return !v?.count && !v?.locked;
-                          if (viewAllTab === "unfocused") return v?.count > 0 && !v?.locked;
-                          return true;
-                        })
-                        .filter((s) => {
-                          if (!viewAllSearchQuery) return true;
-                          const q = viewAllSearchQuery.toLowerCase();
-                          return (
-                            s.name.toLowerCase().includes(q) ||
-                            s.roll.toLowerCase().includes(q) ||
-                            (s.batch && s.batch.toLowerCase().includes(q))
-                          );
-                        });
+              {/* Responsive List / Table */}
+              {(() => {
+                const baseFiltered = joinedStudents
+                  .filter((s) => {
+                    const v = studentViolations[s.roll];
+                    if (viewAllTab === "locked") return v?.locked;
+                    if (viewAllTab === "focused") return !v?.count && !v?.locked;
+                    if (viewAllTab === "unfocused") return v?.count > 0 && !v?.locked;
+                    return true;
+                  })
+                  .filter((s) => {
+                    if (!viewAllSearchQuery) return true;
+                    const q = viewAllSearchQuery.toLowerCase();
+                    return (
+                      s.name.toLowerCase().includes(q) ||
+                      s.roll.toLowerCase().includes(q) ||
+                      (s.batch && s.batch.toLowerCase().includes(q))
+                    );
+                  });
 
-                      if (viewAllFiltered.length === 0) {
-                        return (
+                const viewAllFiltered =
+                  viewAllTab === "top_scorers"
+                    ? [...baseFiltered].sort((a, b) => {
+                        const scoreDiff = (studentScores[b.roll] || 0) - (studentScores[a.roll] || 0);
+                        if (scoreDiff !== 0) return scoreDiff;
+                        return (studentCorrectCount[b.roll] || 0) - (studentCorrectCount[a.roll] || 0);
+                      })
+                    : baseFiltered;
+
+                return (
+                  <div className="flex-1 overflow-y-auto rounded-xl border border-base-200 bg-base-100">
+                    {/* Mobile Card List (< sm) */}
+                    <div className="sm:hidden divide-y divide-base-200">
+                      {viewAllFiltered.length === 0 ? (
+                        <div className="py-12 text-center text-base-content/50 text-sm font-medium px-4">
+                          No students match your criteria.
+                        </div>
+                      ) : (
+                        viewAllFiltered.map((student, idx) => {
+                          const vData = studentViolations[student.roll];
+                          const isUnfocused = vData && vData.count > 0;
+                          const score = studentScores[student.roll] || 0;
+                          const correct = studentCorrectCount[student.roll] || 0;
+                          return (
+                            <div key={student.roll} className="p-3 flex items-center justify-between gap-2.5">
+                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <span
+                                  className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-black shrink-0 ${
+                                    viewAllTab === "top_scorers" && idx === 0
+                                      ? "bg-amber-500/20 text-amber-500 border border-amber-500/30"
+                                      : viewAllTab === "top_scorers" && idx === 1
+                                        ? "bg-slate-400/20 text-slate-300 border border-slate-400/30"
+                                        : viewAllTab === "top_scorers" && idx === 2
+                                          ? "bg-orange-500/20 text-orange-400 border border-orange-500/30"
+                                          : "bg-base-200 text-base-content/65"
+                                  }`}
+                                >
+                                  {viewAllTab === "top_scorers" ? `#${idx + 1}` : idx + 1}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  <p className="font-bold text-sm text-base-content truncate">{student.name}</p>
+                                  <p className="text-[11px] text-base-content/60 font-mono truncate">
+                                    {student.roll} • {student.batch || "—"}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {viewAllTab === "top_scorers" ? (
+                                  <span className="px-2 py-0.5 rounded bg-primary/15 text-primary font-black text-[11px] border border-primary/25">
+                                    {score} pts ({correct}✓)
+                                  </span>
+                                ) : vData?.locked ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error text-white text-[11px] font-bold">
+                                    <Lock size={10} /> Locked
+                                  </span>
+                                ) : isUnfocused ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error/10 text-error text-[11px] font-bold border border-error/20">
+                                    Unfocused
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-emerald-500 text-[11px] font-bold px-1.5">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Focused
+                                  </span>
+                                )}
+
+                                {vData?.locked ? (
+                                  <button
+                                    onClick={() => handleUnlockStudent(student.roll)}
+                                    className="p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm border border-success/30 cursor-pointer"
+                                    aria-label="Unlock"
+                                  >
+                                    <Unlock size={13} />
+                                  </button>
+                                ) : (
+                                  <button
+                                    onClick={() => handleLockStudent(student.roll)}
+                                    className="p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm border border-error/30 cursor-pointer"
+                                    aria-label="Lock"
+                                  >
+                                    <Lock size={13} />
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => handleRemoveStudent(student.roll)}
+                                  className="p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm border border-rose-500/30 cursor-pointer"
+                                  aria-label="Remove"
+                                >
+                                  <X size={13} />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {/* Tablet / Desktop Table (sm+) */}
+                    <table className="hidden sm:table w-full table-fixed text-left relative">
+                      <thead className="sticky top-0 bg-base-200/90 backdrop-blur-md text-xs font-bold text-base-content/50 uppercase tracking-wider z-10">
+                        <tr>
+                          <th className="py-4 pl-6 w-16">{viewAllTab === "top_scorers" ? "Rank" : "#"}</th>
+                          <th className="py-4 w-[26%]">Name</th>
+                          <th className="py-4 w-[18%]">Roll No.</th>
+                          <th className="py-4 w-[16%]">Batch</th>
+                          <th className="py-4 w-[20%] text-center">
+                            {viewAllTab === "top_scorers" ? "Score" : "Status"}
+                          </th>
+                          <th className="py-4 w-28 text-center pr-6">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-base-200 bg-base-100">
+                        {viewAllFiltered.length === 0 ? (
                           <tr>
                             <td colSpan={6} className="py-12 text-center text-base-content/50 font-medium">
                               No students match your criteria.
                             </td>
                           </tr>
-                        );
-                      }
-
-                      return viewAllFiltered.map((student, idx) => {
-                        const vData = studentViolations[student.roll];
-                        const isUnfocused = vData && vData.count > 0;
-                        return (
-                          <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
-                            <td className="py-4 pl-6 text-base-content/50 font-bold text-sm">{idx + 1}</td>
-                            <td className="py-4 font-bold text-base-content">{student.name}</td>
-                            <td className="py-4 text-base-content/60 font-mono text-sm">{student.roll}</td>
-                            <td className="py-4 text-base-content/60 text-sm">{student.batch || "—"}</td>
-                            <td className="py-4 text-center">
-                              {vData?.locked ? (
-                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error text-white text-xs font-bold shadow-sm">
-                                  <Lock size={12} /> Locked
-                                </div>
-                              ) : isUnfocused ? (
-                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error/10 text-error text-xs font-bold border border-error/20">
-                                  <div className="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></div> Unfocused
-                                </div>
-                              ) : (
-                                <div className="inline-flex items-center gap-1.5 text-base-content/60 text-xs font-bold px-2.5 py-1">
-                                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Focused
-                                </div>
-                              )}
-                            </td>
-                            <td className="py-4 pr-6">
-                              <div className="flex items-center justify-center gap-2">
-                                {vData?.locked ? (
-                                  <button
-                                    onClick={() => handleUnlockStudent(student.roll)}
-                                    className="group/lock relative p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm transition-colors border border-success/30 flex items-center justify-center cursor-pointer"
-                                    aria-label="Unlock"
-                                  >
-                                    <Unlock size={14} />
-                                    <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
-                                      Unlock
+                        ) : (
+                          viewAllFiltered.map((student, idx) => {
+                            const vData = studentViolations[student.roll];
+                            const isUnfocused = vData && vData.count > 0;
+                            const score = studentScores[student.roll] || 0;
+                            const correct = studentCorrectCount[student.roll] || 0;
+                            return (
+                              <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
+                                <td className="py-4 pl-6 text-base-content/50 font-bold text-sm">
+                                  {viewAllTab === "top_scorers" ? (
+                                    <span
+                                      className={`inline-flex items-center justify-center w-7 h-7 rounded-md text-xs font-black ${
+                                        idx === 0
+                                          ? "bg-amber-500/20 text-amber-500 border border-amber-500/30"
+                                          : idx === 1
+                                            ? "bg-slate-400/20 text-slate-300 border border-slate-400/30"
+                                            : idx === 2
+                                              ? "bg-orange-500/20 text-orange-400 border border-orange-500/30"
+                                              : "bg-base-200 text-base-content/70"
+                                      }`}
+                                    >
+                                      #{idx + 1}
                                     </span>
-                                  </button>
-                                ) : (
-                                  <button
-                                    onClick={() => handleLockStudent(student.roll)}
-                                    className="group/lock relative p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm transition-colors border border-error/30 flex items-center justify-center cursor-pointer"
-                                    aria-label="Lock"
-                                  >
-                                    <Lock size={14} />
-                                    <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
-                                      Lock
-                                    </span>
-                                  </button>
-                                )}
-                                <button
-                                  onClick={() => handleRemoveStudent(student.roll)}
-                                  className="group/remove relative p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm transition-colors border border-rose-500/30 flex items-center justify-center cursor-pointer"
-                                  aria-label="Remove"
-                                >
-                                  <X size={14} />
-                                  <span className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/remove:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-error z-50">
-                                    Remove
-                                  </span>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      });
-                    })()}
-                  </tbody>
-                </table>
-              </div>
+                                  ) : (
+                                    idx + 1
+                                  )}
+                                </td>
+                                <td className="py-4 font-bold text-base-content truncate">{student.name}</td>
+                                <td className="py-4 text-base-content/60 font-mono text-sm truncate">{student.roll}</td>
+                                <td className="py-4 text-base-content/60 text-sm truncate">{student.batch || "—"}</td>
+                                <td className="py-4 text-center">
+                                  {viewAllTab === "top_scorers" ? (
+                                    <div className="inline-flex items-center gap-2">
+                                      <span className="px-2.5 py-1 rounded-md bg-primary/15 text-primary font-black text-xs border border-primary/25">
+                                        {score} pts
+                                      </span>
+                                      <span className="text-[11px] font-semibold text-base-content/55">
+                                        {correct}✓
+                                      </span>
+                                    </div>
+                                  ) : vData?.locked ? (
+                                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error text-white text-xs font-bold shadow-sm">
+                                      <Lock size={12} /> Locked
+                                    </div>
+                                  ) : isUnfocused ? (
+                                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error/10 text-error text-xs font-bold border border-error/20">
+                                      <div className="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></div> Unfocused
+                                    </div>
+                                  ) : (
+                                    <div className="inline-flex items-center gap-1.5 text-base-content/60 text-xs font-bold px-2.5 py-1">
+                                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Focused
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-4 pr-6">
+                                  <div className="flex items-center justify-center gap-2">
+                                    {vData?.locked ? (
+                                      <button
+                                        onClick={() => handleUnlockStudent(student.roll)}
+                                        className="group/lock relative p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm transition-colors border border-success/30 flex items-center justify-center cursor-pointer"
+                                        aria-label="Unlock"
+                                      >
+                                        <Unlock size={14} />
+                                        <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
+                                          Unlock
+                                        </span>
+                                      </button>
+                                    ) : (
+                                      <button
+                                        onClick={() => handleLockStudent(student.roll)}
+                                        className="group/lock relative p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm transition-colors border border-error/30 flex items-center justify-center cursor-pointer"
+                                        aria-label="Lock"
+                                      >
+                                        <Lock size={14} />
+                                        <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
+                                          Lock
+                                        </span>
+                                      </button>
+                                    )}
+                                    <button
+                                      onClick={() => handleRemoveStudent(student.roll)}
+                                      className="group/remove relative p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm transition-colors border border-rose-500/30 flex items-center justify-center cursor-pointer"
+                                      aria-label="Remove"
+                                    >
+                                      <X size={14} />
+                                      <span className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/remove:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-error z-50">
+                                        Remove
+                                      </span>
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()}
 
             </div>
           </div>
@@ -1914,10 +2054,6 @@ const ClassroomTeacher = () => {
             <div className="lg:col-span-7 flex flex-col gap-4 min-h-0 h-full">
               {!quizStarted ? (
                 <div className="bg-base-100 rounded-md shadow-sm border border-base-200 flex flex-col justify-between p-4 sm:p-6 relative overflow-hidden flex-1 min-h-0 gap-5">
-                  {/* Subtle top & bottom theme glows */}
-                  <div className="pointer-events-none absolute -top-20 -left-16 w-56 h-56 rounded-full bg-primary/10 blur-3xl" />
-                  <div className="pointer-events-none absolute -bottom-24 -right-16 w-64 h-64 rounded-full bg-secondary/10 blur-3xl" />
-                  <div className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent" />
 
                   {/* ── Top Aligned Bar ──────────────────────────────────── */}
                   <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-base-200/80">
@@ -1962,98 +2098,107 @@ const ClassroomTeacher = () => {
                     </div>
                   </div>
 
-                  {/* ── Center Content Grid ──────────────────────────────── */}
-                  <div className="relative z-10 w-full grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-center my-auto">
-                    <div className="md:col-span-7 flex flex-col items-center md:items-start text-center md:text-left gap-4">
-                      <div className="space-y-2">
-                        <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-base-content leading-tight">
-                          Ready to{" "}
-                          <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                            begin?
-                          </span>
-                        </h2>
-                        <p className="text-sm text-base-content/70 leading-relaxed max-w-md">
-                          Share the QR code or room code so students can join. Once everyone is in, click Start Quiz.
-                        </p>
-                      </div>
+                  {/* ── Center Content Wrapper (fills vertical space cleanly) ── */}
+                  <div className="relative z-10 flex-1 flex flex-col justify-evenly gap-5 py-1">
+                    <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-center">
+                      <div className="md:col-span-7 flex flex-col items-center md:items-start text-center md:text-left gap-4">
+                        <div className="space-y-2">
+                          <h2 className="text-3xl sm:text-4xl lg:text-[2.5rem] font-black tracking-tight text-base-content leading-tight">
+                            Ready to{" "}
+                            <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                              begin?
+                            </span>
+                          </h2>
+                          <p className="text-sm text-base-content/70 leading-relaxed max-w-md">
+                            Share the QR code or room code so students can join. Once everyone is in, click Start Quiz.
+                          </p>
+                        </div>
 
-                      {/* Aligned Quiz Stats Pills */}
-                      <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-base-200/80 border border-base-300 text-xs font-semibold text-base-content/80">
-                          <BookOpen size={13} className="text-primary" />
-                          <span>{questions?.length || 0} Questions</span>
-                        </div>
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-base-200/80 border border-base-300 text-xs font-semibold text-base-content/80">
-                          <Clock size={13} className="text-secondary" />
-                          <span>{currentQuiz?.timePerQuestion || 30}s / Q</span>
-                        </div>
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-success/10 border border-success/25 text-xs font-bold text-success">
-                          <Users size={13} />
-                          <span>{joinedStudents.length} Joined</span>
+                        {/* Aligned Quiz Stats Pills */}
+                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-base-200/80 border border-base-300 text-xs font-semibold text-base-content/80">
+                            <BookOpen size={13} className="text-primary" />
+                            <span>{questions?.length || 0} Questions</span>
+                          </div>
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-base-200/80 border border-base-300 text-xs font-semibold text-base-content/80">
+                            <Clock size={13} className="text-secondary" />
+                            <span>{currentQuiz?.timePerQuestion || 30}s / Q</span>
+                          </div>
                         </div>
                       </div>
 
-                      {/* Action Buttons */}
-                      <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-1 w-full">
-                        <button
-                          onClick={() => {
-                            if (!qrShownOnce) {
-                              toast.error("Please show the QR Code first so students can join!");
-                              return;
-                            }
-                            setQuizStarted(true);
-                            setShowQR(false);
-                            setIsTimerPaused(false);
-                          }}
-                          className={`px-6 py-2.5 rounded-md font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all ${
-                            !qrShownOnce
-                              ? "bg-base-200 text-base-content/45 cursor-not-allowed border border-base-300"
-                              : "bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-primary-content shadow-lg shadow-primary/25 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-                          }`}
-                        >
-                          <Play size={17} fill="currentColor" /> Start Quiz
-                        </button>
+                      {/* Right QR Showcase Card */}
+                      <div className="md:col-span-5 flex flex-col items-center justify-center">
+                        <div className="w-full max-w-[235px] rounded-md bg-base-200/70 border border-primary/25 p-3.5 flex flex-col items-center gap-3 shadow-inner">
+                          <div
+                            onClick={() => {
+                              setShowQR(true);
+                              setQrShownOnce(true);
+                            }}
+                            className="relative p-2 cursor-pointer group"
+                            title="Click to enlarge QR"
+                          >
+                            <span className="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-primary rounded-tl-sm transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+                            <span className="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 border-primary rounded-tr-sm transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            <span className="absolute bottom-0 left-0 w-3.5 h-3.5 border-b-2 border-l-2 border-primary rounded-bl-sm transition-transform group-hover:-translate-x-0.5 group-hover:translate-y-0.5" />
+                            <span className="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 border-primary rounded-br-sm transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                            <div className="p-2 bg-white rounded-md shadow-sm">
+                              <QrCodeComponent value={joinUrl} size={144} bgColor="#ffffff" fgColor="#000000" level="M" includeMargin={false} />
+                            </div>
+                          </div>
 
-                        {!qrShownOnce && (
-                          <span className="text-[11px] font-medium text-base-content/55">
-                            Open QR once to enable start
-                          </span>
-                        )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowQR(true);
+                              setQrShownOnce(true);
+                            }}
+                            className="w-full px-3 py-2 rounded-md border border-primary/30 bg-base-100 hover:bg-primary/10 text-xs font-bold text-base-content hover:text-primary flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+                          >
+                            <QrCode className="w-3.5 h-3.5 text-primary" />
+                            Show / Share QR
+                          </button>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Right QR Showcase Card */}
-                    <div className="md:col-span-5 flex flex-col items-center justify-center">
-                      <div className="w-full max-w-[210px] rounded-md bg-base-200/70 border border-primary/25 p-3.5 flex flex-col items-center gap-3 shadow-inner">
+                    {/* Session Highlights & Security Rules (2x2 grid fills space cleanly) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {[
+                        {
+                          icon: QrCode,
+                          title: "Quick Entry",
+                          desc: "Scan QR, enter room code, or open link",
+                        },
+                        {
+                          icon: EyeOff,
+                          title: "Focus Guard • 3 Warnings",
+                          desc: "3 tab-switch warnings before auto-lock",
+                        },
+                        {
+                          icon: Sparkles,
+                          title: "2 Lifelines",
+                          desc: "Each student gets 2 quiz lifelines",
+                        },
+                        {
+                          icon: Trophy,
+                          title: "Live Ranking",
+                          desc: "Real-time score & top scorers tracking",
+                        },
+                      ].map(({ icon: CardIcon, title, desc }) => (
                         <div
-                          onClick={() => {
-                            setShowQR(true);
-                            setQrShownOnce(true);
-                          }}
-                          className="relative p-2 cursor-pointer group"
-                          title="Click to enlarge QR"
+                          key={title}
+                          className="rounded-md bg-base-200/55 border border-base-200 px-3 py-2.5 flex items-center gap-2.5"
                         >
-                          <span className="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-primary rounded-tl-sm transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
-                          <span className="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 border-primary rounded-tr-sm transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                          <span className="absolute bottom-0 left-0 w-3.5 h-3.5 border-b-2 border-l-2 border-primary rounded-bl-sm transition-transform group-hover:-translate-x-0.5 group-hover:translate-y-0.5" />
-                          <span className="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 border-primary rounded-br-sm transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-                          <div className="p-2 bg-white rounded-md shadow-sm">
-                            <QrCodeComponent value={joinUrl} size={124} bgColor="#ffffff" fgColor="#000000" level="M" includeMargin={false} />
+                          <div className="w-8 h-8 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+                            <CardIcon size={15} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-base-content truncate">{title}</p>
+                            <p className="text-[11px] text-base-content/60 leading-snug">{desc}</p>
                           </div>
                         </div>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowQR(true);
-                            setQrShownOnce(true);
-                          }}
-                          className="w-full px-3 py-2 rounded-md border border-primary/30 bg-base-100 hover:bg-primary/10 text-xs font-bold text-base-content hover:text-primary flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-sm"
-                        >
-                          <QrCode className="w-3.5 h-3.5 text-primary" />
-                          Show / Share QR
-                        </button>
-                      </div>
+                      ))}
                     </div>
                   </div>
 
@@ -2227,9 +2372,9 @@ const ClassroomTeacher = () => {
             {/* ── Right Column: Live Tracker ──────────────────────────────── */}
             <div className="lg:col-span-5 flex flex-col gap-4 min-h-0 h-full">
 
-              <div className="bg-transparent border-0 shadow-none p-0 sm:bg-base-100 sm:rounded-2xl sm:shadow-sm sm:border sm:border-base-200 sm:p-4 lg:p-5 flex flex-col flex-1 min-h-0 h-auto lg:h-full">
+              <div className="bg-base-100 rounded-md sm:rounded-2xl shadow-sm border border-base-200 p-3.5 sm:p-4 lg:p-5 relative overflow-hidden flex flex-col flex-1 min-h-0 h-auto lg:h-full">
 
-                <div className="flex justify-between items-center pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-base-200 min-h-[2rem]">
+                <div className="relative z-10 flex justify-between items-center pb-3 sm:pb-3.5 mb-3 sm:mb-3.5 border-b border-base-200/80 min-h-[2rem]">
                   <h3 className="text-base sm:text-lg font-bold text-base-content flex items-center gap-2 sm:h-8">
                     <Users size={18} className="text-primary shrink-0" />
                     Live Students ({joinedStudents.length})
@@ -2238,7 +2383,7 @@ const ClassroomTeacher = () => {
                     onClick={() => setShowViewAllModal(true)}
                     className="text-primary font-bold text-xs sm:text-sm flex items-center gap-1 hover:text-primary-focus transition-colors cursor-pointer sm:h-8"
                   >
-                    View All <ChevronRight size={16} />
+                    View All Scorers <ChevronRight size={16} />
                   </button>
                 </div>
 
@@ -2548,7 +2693,7 @@ const ClassroomTeacher = () => {
       {/* ── QR Modal ────────────────────────────────────────────── */}
       {showQR && (
         <div className="fixed inset-0 bg-black/65 backdrop-blur-sm z-[150] flex items-center justify-center p-3 sm:p-4">
-          <div className="relative max-w-[300px] min-[400px]:max-w-[330px] sm:max-w-[360px] w-full animate-in zoom-in-95 duration-200">
+          <div className="relative max-w-[300px] min-[400px]:max-w-[330px] sm:max-w-[360px] lg:max-w-[430px] w-full animate-in zoom-in-95 duration-200">
             {/* Thick Animated Running Gradient Border */}
             <div className="relative rounded-md lg:rounded-xl p-[3px] sm:p-[3.5px] overflow-hidden shadow-2xl">
               <div
@@ -2561,7 +2706,7 @@ const ClassroomTeacher = () => {
               />
 
               {/* Inner Modal Surface */}
-              <div className="relative z-10 bg-base-100 rounded-[4px] lg:rounded-[9px] px-4 sm:px-5 pt-6 sm:pt-7 pb-5 sm:pb-6 flex flex-col items-center overflow-hidden">
+              <div className="relative z-10 bg-base-100 rounded-[4px] lg:rounded-[9px] px-4 sm:px-5 lg:px-6 pt-6 sm:pt-7 lg:pt-8 pb-5 sm:pb-6 lg:pb-7 flex flex-col items-center overflow-hidden">
                 {/* Subtle theme glow accents */}
                 <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-40 rounded-full bg-primary/15 blur-2xl" />
                 <div className="pointer-events-none absolute -bottom-16 -right-12 w-48 h-32 rounded-full bg-secondary/15 blur-2xl" />
@@ -2580,12 +2725,12 @@ const ClassroomTeacher = () => {
                   <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-md bg-gradient-to-br from-primary/20 via-secondary/15 to-accent/20 border border-primary/40 shadow-sm flex items-center justify-center shrink-0">
                     <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black tracking-tight text-base-content whitespace-nowrap">
+                  <h2 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-base-content whitespace-nowrap">
                     Join the <span className="text-primary">Class</span>
                   </h2>
                 </div>
                 <div className="w-14 sm:w-16 h-0.5 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent my-2" />
-                <p className="relative z-10 text-[11px] sm:text-xs text-base-content/70 text-center mb-4 sm:mb-5">
+                <p className="relative z-10 text-[11px] sm:text-xs lg:text-sm text-base-content/70 text-center mb-4 sm:mb-5 lg:mb-6">
                   Scan the QR code or use the class code / link to join.
                 </p>
 
@@ -2598,11 +2743,11 @@ const ClassroomTeacher = () => {
                     <span className="pointer-events-none absolute bottom-0 left-0 w-4 h-4 sm:w-5 sm:h-5 border-b-[3px] border-l-[3px] border-primary rounded-bl-md" />
                     <span className="pointer-events-none absolute bottom-0 right-0 w-4 h-4 sm:w-5 sm:h-5 border-b-[3px] border-r-[3px] border-primary rounded-br-md" />
 
-                    <div className="bg-white p-2.5 sm:p-3 rounded-md shadow-lg border border-base-200 w-[184px] h-[184px] min-[400px]:w-[204px] min-[400px]:h-[204px] sm:w-[228px] sm:h-[228px] flex items-center justify-center">
+                    <div className="bg-white p-2.5 sm:p-3 lg:p-3.5 rounded-md shadow-lg border border-base-200 w-[184px] h-[184px] min-[400px]:w-[204px] min-[400px]:h-[204px] sm:w-[228px] sm:h-[228px] lg:w-[280px] lg:h-[280px] flex items-center justify-center">
                       {/* Kept QR container white to ensure high contrast scanning in all themes */}
                       <QrCodeComponent
                         value={joinUrl}
-                        size={260}
+                        size={280}
                         style={{ width: "100%", height: "100%" }}
                         bgColor="#ffffff"
                         fgColor="#000000"
