@@ -278,65 +278,123 @@ const History = () => {
               const attemptId = attempt._id || attempt.id;
               const accuracy = Math.round(attempt.accuracy || 0);
               const isHighScore = accuracy >= 70;
+              const scoreProgress = Math.min(100, Math.max(0, accuracy));
+              const category = attempt.category || attempt.categoryId || "Quiz";
 
               return (
                 <article
                   key={attemptId || index}
-                  className="space-y-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm transition-shadow hover:shadow-md"
+                  className="group relative isolate overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-base-100 via-base-100 to-primary/5 p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md sm:p-4 md:p-5"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-sm font-bold capitalize text-base-content">
-                        {attempt.category}
-                      </h3>
-                      <p className="mt-1 text-xs capitalize text-base-content/60">
-                        {attempt.difficulty} · {attempt.totalQuestions} questions
-                      </p>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-4 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+                  />
+                  <div className="relative flex items-center gap-3 sm:gap-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary sm:h-12 sm:w-12">
+                      <BookOpen className="h-5 w-5 sm:h-6 sm:w-6" />
                     </div>
-                    <span
-                      className={`shrink-0 rounded-lg px-2.5 py-1 text-sm font-bold ${
-                        isHighScore
-                          ? "bg-success/10 text-success"
-                          : "bg-warning/10 text-warning"
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-base font-extrabold capitalize text-base-content sm:text-lg">
+                        {category}
+                      </h3>
+                      <span className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full border border-base-300 bg-base-200/70 px-2.5 py-1 text-[10px] font-semibold capitalize text-base-content/75 sm:text-xs">
+                        <span className="truncate">
+                          {attempt.difficulty || "all"}
+                        </span>
+                        <span aria-hidden="true" className="text-primary/70">
+                          ·
+                        </span>
+                        <span className="shrink-0">
+                          {attempt.totalQuestions} Questions
+                        </span>
+                      </span>
+                    </div>
+                    <div
+                      className={`relative h-14 w-14 shrink-0 sm:h-16 sm:w-16 ${
+                        isHighScore ? "text-success" : "text-warning"
                       }`}
+                      role="img"
                       aria-label={`Score ${accuracy}%`}
                     >
-                      {accuracy}%
-                    </span>
+                      <svg
+                        className="h-full w-full -rotate-90"
+                        viewBox="0 0 36 36"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="3"
+                          className="text-base-300"
+                        />
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="3"
+                          strokeDasharray="94.25"
+                          strokeDashoffset={
+                            94.25 * (1 - scoreProgress / 100)
+                          }
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <span className="absolute inset-0 flex items-center justify-center text-sm font-black tabular-nums sm:text-base">
+                        {accuracy}%
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-base-300/70 pt-2 text-xs text-base-content/60">
-                    <span>
-                      {new Date(attempt.createdAt || attempt.date).toLocaleDateString(
-                        undefined,
-                        {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        },
-                      )}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{formatTime(attempt.timeTaken)}</span>
-                  </div>
+                  <div className="relative mt-3 border-t border-base-300/80 pt-3 sm:mt-4 sm:pt-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-xs text-base-content/70 sm:text-sm">
+                        <span className="inline-flex items-center gap-1.5">
+                          <CalendarDays className="h-4 w-4 shrink-0 text-primary" />
+                          {new Date(
+                            attempt.createdAt || attempt.date,
+                          ).toLocaleDateString(undefined, {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="hidden h-4 w-px bg-base-300 sm:block"
+                        />
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock3 className="h-4 w-4 shrink-0 text-primary" />
+                          {formatTime(attempt.timeTaken)}
+                        </span>
+                      </div>
 
-                  <div className="flex items-center justify-end gap-2">
-                    <Link
-                      to={`/quiz/${attemptId}/review`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary transition-all hover:border-primary hover:bg-primary hover:text-white"
-                    >
-                      Review
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={(event) => handleDeleteAttempt(event, attemptId)}
-                      className="rounded-lg p-2 text-error/70 transition-colors hover:bg-error/10 hover:text-error"
-                      title="Delete attempt"
-                      aria-label={`Delete ${attempt.category} attempt`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      <div className="flex items-center gap-2 sm:shrink-0">
+                        <Link
+                          to={`/quiz/${attemptId}/review`}
+                          className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 text-xs font-bold text-primary transition-all hover:border-primary hover:bg-primary hover:text-primary-content active:scale-[0.98] sm:flex-none sm:text-sm"
+                        >
+                          Review
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={(event) =>
+                            handleDeleteAttempt(event, attemptId)
+                          }
+                          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-error/20 bg-error/5 text-error transition-colors hover:bg-error/10"
+                          title="Delete attempt"
+                          aria-label={`Delete ${category} attempt`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </article>
               );
