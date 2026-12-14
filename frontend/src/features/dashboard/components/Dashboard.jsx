@@ -48,24 +48,28 @@ const StatCard = ({ title, value, icon: Icon, themeColor, suffix = "", to = "#" 
   const themes = {
     orange: {
       bg: "bg-orange-50/50 dark:bg-[#1E140E] border border-orange-400 dark:border-orange-600/60 shadow-lg",
+      activeRing: "active:ring-2 active:ring-orange-400/50",
       iconBg: "bg-gradient-to-br from-orange-400 to-orange-500",
       textValue: "text-orange-600 dark:text-orange-400",
       wave: "from-orange-500/5 via-orange-500/5 to-transparent dark:from-orange-500/10 dark:via-orange-500/5",
     },
     blue: {
       bg: "bg-blue-50/50 dark:bg-[#0E1522] border border-blue-400 dark:border-blue-600/60 shadow-lg",
+      activeRing: "active:ring-2 active:ring-blue-400/50",
       iconBg: "bg-gradient-to-br from-blue-400 to-blue-500",
       textValue: "text-blue-600 dark:text-blue-400",
       wave: "from-blue-500/5 via-blue-500/5 to-transparent dark:from-blue-500/10 dark:via-blue-500/5",
     },
     purple: {
       bg: "bg-purple-50/50 dark:bg-[#161022] border border-purple-400 dark:border-purple-600/60 shadow-lg",
+      activeRing: "active:ring-2 active:ring-purple-400/50",
       iconBg: "bg-gradient-to-br from-purple-400 to-purple-500",
       textValue: "text-purple-600 dark:text-purple-400",
       wave: "from-purple-500/5 via-purple-500/5 to-transparent dark:from-purple-500/10 dark:via-purple-500/5",
     },
     green: {
       bg: "bg-green-50/50 dark:bg-[#0B1812] border border-green-400 dark:border-green-600/60 shadow-lg",
+      activeRing: "active:ring-2 active:ring-green-400/50",
       iconBg: "bg-gradient-to-br from-green-400 to-green-500",
       textValue: "text-green-600 dark:text-green-400",
       wave: "from-green-500/5 via-green-500/5 to-transparent dark:from-green-500/10 dark:via-green-500/5",
@@ -77,7 +81,7 @@ const StatCard = ({ title, value, icon: Icon, themeColor, suffix = "", to = "#" 
   const displayCount = useCountUp(numValue, 1500);
 
   return (
-    <Link to={to} className="block rounded-2xl transition-all hover:-translate-y-1 hover:shadow-xl active:scale-105 sm:active:scale-100">
+    <Link to={to} className={`block rounded-2xl touch-manipulation select-none transition-all duration-150 hover:-translate-y-1 hover:shadow-xl active:scale-[0.96] active:brightness-95 ${theme.activeRing}`}>
       <div className={`relative overflow-hidden rounded-2xl ${theme.bg} p-2 sm:p-5 flex flex-col justify-between group min-h-[90px] sm:min-h-[120px]`}>
         
         {/* Bottom Wave Gradient */}
@@ -230,7 +234,7 @@ const Dashboard = () => {
               <div className="space-y-3">
                 <Link
                   to="/categories"
-                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-primary hover:bg-primary/5 hover:scale-[1.01] active:scale-[0.97] active:border-primary active:ring-2 active:ring-primary/40 active:bg-primary/10 transition-all duration-150 group"
+                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-primary hover:bg-primary/5 hover:scale-[1.01] active:scale-[0.97] active:border-primary active:ring-2 active:ring-primary/40 active:bg-primary/10 transition-all duration-150 group touch-manipulation select-none"
                 >
                   <div className="flex items-center">
                     <div className="bg-primary/20 p-2 rounded-lg text-primary mr-4 transition-transform duration-150 group-hover:scale-105 group-active:scale-95">
@@ -253,7 +257,7 @@ const Dashboard = () => {
 
                 <Link
                   to="/history"
-                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-primary hover:bg-primary/5 hover:scale-[1.01] active:scale-[0.97] active:border-primary active:ring-2 active:ring-primary/40 active:bg-primary/10 transition-all duration-150 group"
+                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-primary hover:bg-primary/5 hover:scale-[1.01] active:scale-[0.97] active:border-primary active:ring-2 active:ring-primary/40 active:bg-primary/10 transition-all duration-150 group touch-manipulation select-none"
                 >
                   <div className="flex items-center">
                     <div className="bg-primary/20 p-2 rounded-md mr-3 transition-transform duration-150 group-hover:scale-105 group-active:scale-95">
@@ -271,7 +275,7 @@ const Dashboard = () => {
 
                 <Link
                   to="/leaderboard"
-                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-purple-500 hover:bg-purple-500/5 hover:scale-[1.01] active:scale-[0.97] active:border-purple-500 active:ring-2 active:ring-purple-500/40 active:bg-purple-500/10 transition-all duration-150 group"
+                  className="flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-purple-500 hover:bg-purple-500/5 hover:scale-[1.01] active:scale-[0.97] active:border-purple-500 active:ring-2 active:ring-purple-500/40 active:bg-purple-500/10 transition-all duration-150 group touch-manipulation select-none"
                 >
                   <div className="flex items-center">
                     <div className="bg-purple-500/20 p-2 rounded-md mr-3 text-purple-500 transition-transform duration-150 group-hover:scale-105 group-active:scale-95">
@@ -289,7 +293,7 @@ const Dashboard = () => {
 
                 <button
                   onClick={() => setIsScannerOpen(true)}
-                  className="w-full flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-success hover:bg-success/5 hover:scale-[1.01] active:scale-[0.97] active:border-success active:ring-2 active:ring-success/40 active:bg-success/10 transition-all duration-150 group text-left cursor-pointer"
+                  className="w-full flex items-center justify-between p-4 rounded-lg border border-base-300 hover:border-success hover:bg-success/5 hover:scale-[1.01] active:scale-[0.97] active:border-success active:ring-2 active:ring-success/40 active:bg-success/10 transition-all duration-150 group text-left cursor-pointer touch-manipulation select-none"
                 >
                   <div className="flex items-center">
                     <div className="bg-success/20 p-2 rounded-lg text-success mr-4 transition-transform duration-150 group-hover:scale-105 group-active:scale-95">
@@ -320,7 +324,7 @@ const Dashboard = () => {
                 </h2>
                 <Link
                   to="/history"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary/30 text-primary text-xs font-semibold hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 group/btn"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary/30 text-primary text-xs font-semibold hover:border-primary hover:bg-primary hover:text-white active:scale-95 active:bg-primary active:text-white active:border-primary active:ring-2 active:ring-primary/40 transition-all duration-150 group/btn touch-manipulation select-none"
                 >
                   View all
                   <ArrowRight className="w-3 h-3 translate-x-0 group-hover/btn:translate-x-0.5 transition-transform duration-200" />
@@ -387,7 +391,7 @@ const Dashboard = () => {
                           </div>
                           <Link
                             to={`/quiz/${attempt._id}/review`}
-                            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/30 text-primary text-xs font-semibold hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 group/btn"
+                            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/30 text-primary text-xs font-semibold hover:border-primary hover:bg-primary hover:text-white active:scale-95 active:bg-primary active:text-white active:border-primary active:ring-2 active:ring-primary/40 transition-all duration-150 group/btn touch-manipulation select-none"
                           >
                             Review
                             <ArrowRight className="w-3 h-3 translate-x-0 group-hover/btn:translate-x-0.5 transition-transform duration-200" />
@@ -457,7 +461,7 @@ const Dashboard = () => {
                               <td className="px-3 py-3.5 whitespace-nowrap text-right text-sm font-medium">
                                 <Link
                                   to={`/quiz/${attempt._id}/review`}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary/30 text-primary text-xs font-semibold hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 group/btn"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary/30 text-primary text-xs font-semibold hover:border-primary hover:bg-primary hover:text-white active:scale-95 active:bg-primary active:text-white active:border-primary active:ring-2 active:ring-primary/40 transition-all duration-150 group/btn touch-manipulation select-none"
                                 >
                                   Review
                                   <ArrowRight className="w-3 h-3 translate-x-0 group-hover/btn:translate-x-0.5 transition-transform duration-200" />
