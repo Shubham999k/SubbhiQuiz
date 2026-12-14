@@ -142,11 +142,6 @@ const History = () => {
       return true;
     }).length;
   };
-  const activeFilterIndex = Math.max(
-    0,
-    historyFilters.findIndex(({ value }) => value === filter),
-  );
-
   if (loading) {
     return <Loader message="Loading History..." />;
   }
@@ -157,18 +152,7 @@ const History = () => {
         <div className="flex w-full flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
           {/* Time Filters */}
           <div className="w-full rounded-xl border border-base-300 bg-base-200 p-1 xl:w-[40rem]">
-            <div className="relative isolate grid w-full grid-cols-4">
-              <motion.span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 z-0 w-1/4 rounded-lg bg-primary shadow-sm"
-                initial={false}
-                animate={{ x: `${activeFilterIndex * 100}%` }}
-                transition={{
-                  type: "spring",
-                  stiffness: 420,
-                  damping: 34,
-                }}
-              />
+            <div className="relative isolate flex w-full items-center gap-0.5 md:grid md:grid-cols-4 md:gap-0">
               {historyFilters.map(({ value, label, Icon }) => {
                 const isActive = filter === value;
                 return (
@@ -179,27 +163,38 @@ const History = () => {
                     title={label}
                     aria-label={`${label} history (${getTabCount(value)})`}
                     aria-pressed={isActive}
-                    className={`relative z-10 inline-flex h-10 w-full min-w-0 items-center justify-center gap-0 whitespace-nowrap rounded-lg px-0 text-[10px] font-bold capitalize transition-colors duration-200 sm:gap-1 sm:px-1 sm:text-xs md:gap-1.5 md:px-2 lg:gap-2 lg:px-3 lg:text-sm ${
+                    className={`relative isolate inline-flex h-10 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1 text-[10px] font-bold capitalize transition-colors duration-200 sm:gap-1 sm:px-1.5 sm:text-xs md:w-full md:gap-1.5 md:px-2 lg:gap-2 lg:px-3 lg:text-sm ${
                       isActive
-                        ? "text-primary-content"
-                        : "text-base-content/65 hover:bg-base-300/60 hover:text-base-content"
+                        ? "flex-[1.5] text-primary-content"
+                        : "flex-1 text-base-content/65 hover:bg-base-300/60 hover:text-base-content"
                     }`}
                   >
+                    {isActive && (
+                      <motion.span
+                        aria-hidden="true"
+                        layoutId="history-active-filter"
+                        className="pointer-events-none absolute inset-0 z-0 rounded-lg bg-primary shadow-sm"
+                        initial={false}
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 34,
+                        }}
+                      />
+                    )}
                     <Icon
-                      className="h-4 w-4 shrink-0"
+                      className="relative z-10 h-4 w-4 shrink-0"
                       aria-hidden="true"
                     />
                     <span
                       className={`${
-                        isActive
-                          ? "max-w-[2rem] truncate sm:max-w-[3.5rem] md:max-w-none md:overflow-visible"
-                          : "hidden md:inline"
+                        isActive ? "relative z-10 shrink-0" : "relative z-10 hidden md:inline"
                       }`}
                     >
                       {label}
                     </span>
                     <span
-                      className={`inline-flex shrink-0 rounded-full px-1 py-0.5 text-[9px] sm:px-1.5 sm:text-[10px] ${
+                      className={`relative z-10 inline-flex shrink-0 rounded-full px-1 py-0.5 text-[9px] sm:px-1.5 sm:text-[10px] ${
                         isActive
                           ? "bg-primary-content/20 text-primary-content"
                           : "bg-primary/10 text-primary"
