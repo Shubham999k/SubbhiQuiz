@@ -25,7 +25,6 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
   const [uploadError, setUploadError] = useState("");
   const [cameraStatus, setCameraStatus] = useState("idle"); // "idle" | "starting" | "active" | "error"
   const [cameraError, setCameraError] = useState("");
-  const [cameraRetryKey, setCameraRetryKey] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef(null);
   const tabsRef = useRef(null);
@@ -82,56 +81,42 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
     }
   }, [isOpen, activeTab]);
 
-  const startCameraFlow = useCallback(async (isActiveCheck, qrInstanceRef) => {
+  const isModalActiveRef = useRef(false);
+  const qrInstanceRef = useRef(null);
+
+  const startCameraFlow = useCallback(async () => {
+    const isActiveCheck = () => isModalActiveRef.current;
+
     setCameraStatus("starting");
     setCameraError("");
 
-    if (!window.isSecureContext && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+    if (
+      !window.isSecureContext &&
+      window.location.hostname !== "localhost" &&
+      window.location.hostname !== "127.0.0.1"
+    ) {
       setCameraStatus("error");
-      setCameraError("Camera access requires HTTPS on mobile devices. Please open via HTTPS or use Upload Image / Class Code.");
+      setCameraError(
+        "Camera requires HTTPS on mobile browsers. Open via HTTPS, or use Upload Image / Class Code."
+      );
       return;
     }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setCameraStatus("error");
-      setCameraError("Camera API is not supported in this browser. Use Upload Image or Class Code.");
+      setCameraError(
+        "Camera API is not supported in this browser. Use Upload Image or Class Code."
+      );
       return;
     }
 
-    // Explicitly ask the browser for camera permission first so mobile prompts appear reliably
-    let permStream = null;
-    try {
-      permStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
-        audio: false,
-      });
-    } catch {
-      try {
-        permStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      } catch (permErr) {
-        if (!isActiveCheck()) return;
-        const errName = permErr?.name || "";
-        const errMsg = permErr?.message || "";
-        setCameraStatus("error");
-        if (errName === "NotAllowedError" || errName === "PermissionDeniedError" || /denied|permission/i.test(errMsg)) {
-          setCameraError("Camera permission denied. Tap Allow Camera below or enable camera access in browser site settings.");
-        } else if (errName === "NotFoundError" || errName === "DevicesNotFoundError") {
-          setCameraError("No camera found on this device. Please use Upload Image or Class Code.");
-        } else {
-          setCameraError(errMsg || "Could not access camera. Please allow camera permission and retry.");
-        }
-        return;
-      }
-    } finally {
-      if (permStream) {
-        permStream.getTracks().forEach((track) => track.stop());
-      }
+    const existing = qrInstanceRef.current;
+    if (existing && existing.isScanning) {
+      await existing.stop().catch(() => {});
     }
 
-    if (!isActiveCheck()) return;
-
     const readerEl = document.getElementById("qr-reader");
-    if (!readerEl) return;
+    if (!readerEl || !isActiveCheck()) return;
     readerEl.innerHTML = "";
 
     const html5QrCode = new Html5Qrcode("qr-reader");
@@ -146,6 +131,26 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
       }
     };
 
+    const formatCameraError = (err) => {
+      const name = err?.name || "";
+      const msg = typeof err === "string" ? err : err?.message || "";
+      if (
+        name === "NotAllowedError" ||
+        name === "PermissionDeniedError" ||
+        /denied|permission|not allowed/i.test(msg)
+      ) {
+        return "Camera permission was denied. Enable camera access in your browser's site settings, then tap Allow Camera.";
+      }
+      if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        return "No camera found on this device. Use Upload Image or Class Code instead.";
+      }
+      if (name === "NotReadableError" || name === "TrackStartError") {
+        return "Camera is already in use by another app or tab. Close it and tap Allow Camera.";
+      }
+      return msg || "Could not start camera. Please allow camera permission and try again.";
+    };
+
+    // Single getUserMedia-backed start (avoid double-opening camera hardware)
     try {
       await html5QrCode.start({ facingMode: "environment" }, config, onSuccess, () => {});
       if (!isActiveCheck()) {
@@ -153,71 +158,101 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
         return;
       }
       setCameraStatus("active");
-    } catch {
-      try {
-        const cameras = await Html5Qrcode.getCameras();
-        if (!isActiveCheck()) return;
-        if (cameras && cameras.length > 0) {
-          await html5QrCode.start(cameras[0].id, config, onSuccess, () => {});
-          if (!isActiveCheck()) {
-            if (html5QrCode.isScanning) html5QrCode.stop().catch(() => {});
-            return;
-          }
-          setCameraStatus("active");
-        } else {
-          throw new Error("No camera device found on this device.");
-        }
-      } catch (err) {
+      return;
+    } catch (firstErr) {
+      const firstName = firstErr?.name || "";
+      const firstMsg = typeof firstErr === "string" ? firstErr : firstErr?.message || "";
+      const isPermissionBlocked =
+        firstName === "NotAllowedError" ||
+        firstName === "PermissionDeniedError" ||
+        /denied|permission|not allowed/i.test(firstMsg);
+
+      if (isPermissionBlocked) {
         if (isActiveCheck()) {
           setCameraStatus("error");
-          setCameraError(err?.message || "Camera access denied or unavailable.");
+          setCameraError(formatCameraError(firstErr));
+        }
+        return;
+      }
+
+      // Fallback for desktop webcams / devices without rear camera
+      try {
+        await html5QrCode.start({ facingMode: "user" }, config, onSuccess, () => {});
+        if (!isActiveCheck()) {
+          if (html5QrCode.isScanning) html5QrCode.stop().catch(() => {});
+          return;
+        }
+        setCameraStatus("active");
+        return;
+      } catch {
+        try {
+          const cameras = await Html5Qrcode.getCameras();
+          if (!isActiveCheck()) return;
+          if (cameras && cameras.length > 0) {
+            await html5QrCode.start(cameras[0].id, config, onSuccess, () => {});
+            if (!isActiveCheck()) {
+              if (html5QrCode.isScanning) html5QrCode.stop().catch(() => {});
+              return;
+            }
+            setCameraStatus("active");
+            return;
+          }
+          throw new Error("No camera device found on this device.");
+        } catch (finalErr) {
+          if (isActiveCheck()) {
+            setCameraStatus("error");
+            setCameraError(formatCameraError(finalErr));
+          }
         }
       }
     }
   }, [onScan]);
 
-  const qrInstanceRef = useRef(null);
-
   useEffect(() => {
+    isModalActiveRef.current = isOpen && activeTab === "camera";
     if (!isOpen || activeTab !== "camera") return;
 
-    let isMounted = true;
-    const isActiveCheck = () => isMounted;
+    let cancelled = false;
+    const initCamera = async () => {
+      if (navigator.permissions?.query) {
+        try {
+          const perm = await navigator.permissions.query({ name: "camera" });
+          if (cancelled || !isModalActiveRef.current) return;
+          if (perm.state === "prompt") {
+            setCameraStatus("prompt");
+            return;
+          }
+          if (perm.state === "denied") {
+            setCameraStatus("error");
+            setCameraError(
+              "Camera is blocked in browser site settings. Tap the settings icon next to the URL → Permissions → Camera → Allow, then tap Allow Camera."
+            );
+            return;
+          }
+        } catch {
+          // Safari/some browsers don't support querying "camera" — proceed to startCameraFlow
+        }
+      }
+      if (!cancelled) startCameraFlow();
+    };
 
-    const timer = setTimeout(() => {
-      startCameraFlow(isActiveCheck, qrInstanceRef);
-    }, 50);
+    initCamera();
 
     return () => {
-      isMounted = false;
-      clearTimeout(timer);
+      cancelled = true;
+      isModalActiveRef.current = false;
       const instance = qrInstanceRef.current;
       if (instance && instance.isScanning) {
         instance.stop().catch(() => {});
       }
       qrInstanceRef.current = null;
     };
-  }, [isOpen, activeTab, cameraRetryKey, startCameraFlow]);
+  }, [isOpen, activeTab, startCameraFlow]);
 
-  const handleRetryCamera = useCallback(async () => {
-    const instance = qrInstanceRef.current;
-    if (instance && instance.isScanning) {
-      await instance.stop().catch(() => {});
-    }
-    // Request camera permission directly inside the user click gesture for mobile browsers
-    if (navigator.mediaDevices?.getUserMedia) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
-          audio: false,
-        });
-        stream.getTracks().forEach((t) => t.stop());
-      } catch {
-        // startCameraFlow will handle fallback or show the exact permission message
-      }
-    }
-    setCameraRetryKey((k) => k + 1);
-  }, []);
+  const handleRetryCamera = useCallback(() => {
+    // Call directly inside the user click gesture so mobile browsers allow the permission prompt
+    startCameraFlow();
+  }, [startCameraFlow]);
 
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -400,6 +435,24 @@ const QRScannerModal = ({ isOpen, onClose, onScan }) => {
                   id="qr-reader"
                   className="w-full [&_video]:w-full [&_video]:h-[240px] [&_video]:object-cover"
                 />
+
+                {cameraStatus === "prompt" && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center bg-base-200/95 z-10">
+                    <div className="w-12 h-12 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center">
+                      <Camera className="w-6 h-6 text-primary" />
+                    </div>
+                    <p className="text-xs font-semibold text-base-content/80 max-w-[240px]">
+                      Allow camera access to scan the classroom QR code.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleRetryCamera}
+                      className="px-4 py-2 rounded-lg bg-primary text-primary-content text-xs font-bold flex items-center gap-1.5 hover:brightness-95 transition-all cursor-pointer shadow-sm"
+                    >
+                      <Camera size={14} /> Open Camera
+                    </button>
+                  </div>
+                )}
 
                 {cameraStatus === "starting" && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-base-200/90 text-base-content/70 z-10">

@@ -298,8 +298,8 @@ const Dashboard = () => {
             </div>
 
             {/* Recent Attempts */}
-            <div className="lg:col-span-2 bg-base-100 rounded-xl shadow-lg border border-base-300 p-2 sm:p-6">
-              <div className="flex items-center justify-between border-b border-base-300 mb- pb-4">
+            <div className="lg:col-span-2 bg-base-100 rounded-xl shadow-lg border border-base-300 p-3 sm:p-6">
+              <div className="flex items-center justify-between border-b border-base-300 mb-3 sm:mb-4 pb-3 sm:pb-4">
                 <h2 className="text-lg font-bold text-base-content">
                   Recent Attempts
                 </h2>
@@ -329,71 +329,132 @@ const Dashboard = () => {
                   </Link>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-base-300">
-                    <thead>
-                      <tr className="sticky top-0 z-30 bg-base-100 shadow-md border-b border-base-300">
-                        <th className="sticky left-0 z-40 bg-base-100 px-3 py-3 text-left text-xs font-medium text-base-content/70 uppercase tracking-wider min-w-[120px]">
-                          Quiz
-                        </th>
-                        <th className="px-3 py-3 text-left text-xs font-medium text-base-content/70 uppercase tracking-wider whitespace-nowrap">
-                          Score
-                        </th>
-                        <th className="px-3 py-3 text-left text-xs font-medium text-base-content/70 uppercase tracking-wider whitespace-nowrap">
-                          Date
-                        </th>
-                        <th className="px-3 py-3 text-right text-xs font-medium text-base-content/70 uppercase tracking-wider whitespace-nowrap">
-                          Action
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-base-300">
-                      {history.slice(0, 5).map((attempt, index) => (
-                        <tr
+                <>
+                  {/* Mobile Compact List (< sm) */}
+                  <div className="sm:hidden divide-y divide-base-300">
+                    {history.slice(0, 5).map((attempt, index) => {
+                      const title = attempt.categoryId || attempt.category || "Unknown";
+                      const accuracy = Math.round(getAccuracy(attempt));
+                      return (
+                        <div
                           key={attempt._id || index}
-                          className="group hover:bg-base-200 cursor-pointer"
+                          className="py-3 flex items-center justify-between gap-3"
                         >
-                          <td className="sticky left-0 z-10 bg-base-100 group-hover:bg-base-200 px-3 py-4 whitespace-nowrap">
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-base-content capitalize">
-                                {attempt.categoryId || attempt.category || 'Unknown'}
+                          <div className="min-w-0 flex-1">
+                            <p
+                              className="font-semibold text-sm text-base-content capitalize truncate"
+                              title={title}
+                            >
+                              {title}
+                            </p>
+                            <div className="flex items-center gap-2 mt-1 text-xs">
+                              <span
+                                className={`font-bold ${accuracy >= 70 ? "text-success" : "text-warning"}`}
+                              >
+                                {accuracy}%
+                              </span>
+                              <span className="text-base-content/30">•</span>
+                              <span className="text-base-content/60">
+                                {new Date(attempt.createdAt || attempt.date).toLocaleDateString()}
                               </span>
                               <span
-                                className={`px-2 py-0.5 text-xs rounded-full hidden sm:inline ${attempt.difficulty === "easy"
-                                  ? "bg-success/20 text-success"
-                                  : attempt.difficulty === "medium"
-                                    ? "bg-warning/20 text-warning"
-                                    : "bg-error/20 text-error"
-                                  }`}
+                                className={`px-1.5 py-0.5 text-[10px] rounded-full capitalize ${
+                                  attempt.difficulty === "easy"
+                                    ? "bg-success/20 text-success"
+                                    : attempt.difficulty === "medium"
+                                      ? "bg-warning/20 text-warning"
+                                      : "bg-error/20 text-error"
+                                }`}
                               >
-                                {attempt.difficulty || 'all'}
+                                {attempt.difficulty || "all"}
                               </span>
                             </div>
-                          </td>
-                          <td className="px-3 py-4 whitespace-nowrap">
-                            <span
-                              className={`font-semibold ${getAccuracy(attempt) >= 70 ? "text-success" : "text-warning"}`}
-                            >
-                              {Math.round(getAccuracy(attempt))}%
-                            </span>
-                          </td>
-                          <td className="px-3 py-4 whitespace-nowrap text-sm text-base-content/70">
-                            {new Date(attempt.createdAt || attempt.date).toLocaleDateString()}
-                          </td>
-                          <td className="px-3 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <Link
-                              to={`/quiz/${attempt._id}/review`}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary/30 text-primary text-xs font-semibold hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 group/btn"
-                            >
-                              Review
-                              <ArrowRight className="w-3 h-3 translate-x-0 group-hover/btn:translate-x-0.5 transition-transform duration-200" />
-                            </Link>
-                          </td>
+                          </div>
+                          <Link
+                            to={`/quiz/${attempt._id}/review`}
+                            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/30 text-primary text-xs font-semibold hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 group/btn"
+                          >
+                            Review
+                            <ArrowRight className="w-3 h-3 translate-x-0 group-hover/btn:translate-x-0.5 transition-transform duration-200" />
+                          </Link>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Tablet / Desktop Table (sm+) */}
+                  <div className="hidden sm:block overflow-x-auto">
+                    <table className="w-full table-fixed divide-y divide-base-300">
+                      <thead>
+                        <tr className="border-b border-base-300">
+                          <th className="px-3 py-3 text-left text-xs font-medium text-base-content/70 uppercase tracking-wider w-[44%]">
+                            Quiz
+                          </th>
+                          <th className="px-3 py-3 text-left text-xs font-medium text-base-content/70 uppercase tracking-wider w-[16%]">
+                            Score
+                          </th>
+                          <th className="px-3 py-3 text-left text-xs font-medium text-base-content/70 uppercase tracking-wider w-[20%]">
+                            Date
+                          </th>
+                          <th className="px-3 py-3 text-right text-xs font-medium text-base-content/70 uppercase tracking-wider w-[20%]">
+                            Action
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-base-300">
+                        {history.slice(0, 5).map((attempt, index) => {
+                          const title = attempt.categoryId || attempt.category || "Unknown";
+                          return (
+                            <tr
+                              key={attempt._id || index}
+                              className="group hover:bg-base-200 transition-colors"
+                            >
+                              <td className="px-3 py-3.5">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className="font-medium text-base-content capitalize truncate"
+                                    title={title}
+                                  >
+                                    {title}
+                                  </span>
+                                  <span
+                                    className={`px-2 py-0.5 text-xs rounded-full shrink-0 ${attempt.difficulty === "easy"
+                                      ? "bg-success/20 text-success"
+                                      : attempt.difficulty === "medium"
+                                        ? "bg-warning/20 text-warning"
+                                        : "bg-error/20 text-error"
+                                      }`}
+                                  >
+                                    {attempt.difficulty || 'all'}
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="px-3 py-3.5 whitespace-nowrap">
+                                <span
+                                  className={`font-semibold ${getAccuracy(attempt) >= 70 ? "text-success" : "text-warning"}`}
+                                >
+                                  {Math.round(getAccuracy(attempt))}%
+                                </span>
+                              </td>
+                              <td className="px-3 py-3.5 whitespace-nowrap text-sm text-base-content/70">
+                                {new Date(attempt.createdAt || attempt.date).toLocaleDateString()}
+                              </td>
+                              <td className="px-3 py-3.5 whitespace-nowrap text-right text-sm font-medium">
+                                <Link
+                                  to={`/quiz/${attempt._id}/review`}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary/30 text-primary text-xs font-semibold hover:border-primary hover:bg-primary hover:text-white transition-all duration-200 group/btn"
+                                >
+                                  Review
+                                  <ArrowRight className="w-3 h-3 translate-x-0 group-hover/btn:translate-x-0.5 transition-transform duration-200" />
+                                </Link>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
         </div>
