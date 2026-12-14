@@ -26,9 +26,12 @@ const QuizReview = () => {
     const fetchResult = async () => {
       try {
         const data = await api.getQuizHistoryById(quizId);
-        setResult(data);
-        if (data.participants && data.participants.length > 0) {
-          setSelectedStudentRoll(data.participants[0].roll);
+        const participants = [...(data.participants || [])]
+          .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
+          .map((participant, index) => ({ ...participant, rank: index + 1 }));
+        setResult({ ...data, participants });
+        if (participants.length > 0) {
+          setSelectedStudentRoll(participants[0].roll);
         }
       } catch (error) {
         console.error("Error fetching review:", error);
