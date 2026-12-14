@@ -108,6 +108,7 @@ const StatCard = ({ title, value, icon: Icon, themeColor, suffix = "", to = "#" 
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useLoader(true);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
