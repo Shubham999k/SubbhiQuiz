@@ -132,52 +132,59 @@ const ActivityLog = () => {
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-3 mx-auto pb-4">
       
       {/* Header & Stats */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-base-100 p-6 rounded-2xl shadow-sm border border-base-300">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4 bg-transparent border-0 shadow-none p-0 lg:bg-base-100 lg:p-6 lg:rounded-2xl lg:shadow-sm lg:border lg:border-base-300">
         <div>
-          <h1 className="text-2xl font-extrabold text-base-content flex items-center gap-3">
-            <Activity className="text-primary h-7 w-7" />
+          <h1 className="text-xl sm:text-2xl font-extrabold text-base-content flex items-center gap-2.5 sm:gap-3">
+            <Activity className="text-primary h-6 w-6 sm:h-7 sm:w-7 shrink-0" />
             Activity Log
           </h1>
-          <p className="text-sm text-base-content/70 mt-1">
+          <p className="text-xs sm:text-sm text-base-content/70 mt-1">
             Track all your actions, quizzes conducted, and project modifications.
           </p>
         </div>
         
-        <div className="flex items-center flex-wrap gap-2 w-full md:w-auto pb-2 md:pb-0">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
           <button
             onClick={handleExportCSV}
-            className="flex-none px-3 py-1.5 bg-success/10 text-success font-bold rounded-lg hover:bg-success hover:text-white transition-colors flex items-center justify-center gap-1.5 text-sm"
+            className="px-3 py-2 sm:py-1.5 bg-success/10 text-success font-bold rounded-lg hover:bg-success hover:text-white transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer"
           >
-            <Download size={16} />
+            <Download size={15} />
             Export
           </button>
           
           <button
             onClick={() => { setActionModalData({ type: "old_week" }); setConfirmText(""); }}
-            className="flex-none px-3 py-1.5 bg-info/10 text-info font-bold rounded-lg hover:bg-info hover:text-white transition-colors flex items-center justify-center gap-1.5 text-sm whitespace-nowrap"
+            className="px-3 py-2 sm:py-1.5 bg-info/10 text-info font-bold rounded-lg hover:bg-info hover:text-white transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm whitespace-nowrap cursor-pointer"
           >
-            <Clock size={16} />
+            <Clock size={15} />
             &gt; 1 Week
           </button>
           
           <button
             onClick={() => { setActionModalData({ type: "old" }); setConfirmText(""); }}
-            className="flex-none px-3 py-1.5 bg-warning/10 text-warning font-bold rounded-lg hover:bg-warning hover:text-white transition-colors flex items-center justify-center gap-1.5 text-sm whitespace-nowrap"
+            className="px-3 py-2 sm:py-1.5 bg-warning/10 text-warning font-bold rounded-lg hover:bg-warning hover:text-white transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm whitespace-nowrap cursor-pointer"
           >
-            <Calendar size={16} />
+            <Calendar size={15} />
             &gt; 30 Days
           </button>
           
           <button
             onClick={() => { setActionModalData({ type: "all" }); setConfirmText(""); }}
-            className="flex-none px-3 py-1.5 bg-error/10 text-error font-bold rounded-lg hover:bg-error hover:text-white transition-colors flex items-center justify-center gap-1.5 text-sm whitespace-nowrap"
+            className="px-3 py-2 sm:py-1.5 bg-error/10 text-error font-bold rounded-lg hover:bg-error hover:text-white transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm whitespace-nowrap cursor-pointer"
           >
-            <Trash2 size={16} />
+            <Trash2 size={15} />
             Clear All
           </button>
 
-          <div className="flex-none flex items-center gap-2 pl-2 border-l border-base-300 ml-1">
-            <span className="text-sm font-medium text-base-content/70 whitespace-nowrap">Auto-Clear:</span>
+          <div className="col-span-2 sm:col-span-1 flex items-center justify-between sm:justify-start gap-2.5 rounded-xl bg-base-100 sm:bg-base-200/70 border border-base-300 px-3 py-1.5 sm:ml-1 shadow-sm">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                <Clock size={13} />
+              </span>
+              <span className="text-xs font-bold text-base-content/80 whitespace-nowrap">
+                Auto-Clear
+              </span>
+            </div>
             <Dropdown
               options={[
                 { label: "Never", value: "Never" },
@@ -187,7 +194,7 @@ const ActivityLog = () => {
               ]}
               value={autoClear}
               onChange={setAutoClear}
-              className="w-32"
+              className="w-36 sm:w-32"
             />
           </div>
         </div>
@@ -195,20 +202,80 @@ const ActivityLog = () => {
 
       {/* Main Content */}
       {logs.length === 0 ? (
-        <div className="bg-base-100 rounded-2xl shadow-sm border border-base-300 p-12 text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-base-200 mb-4">
-            <Activity className="h-10 w-10 text-base-content/30" />
+        <div className="border-0 bg-transparent py-10 text-center shadow-none lg:bg-base-100 lg:rounded-2xl lg:shadow-sm lg:border lg:border-base-300 lg:p-12">
+          <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-base-200 mb-4">
+            <Activity className="h-8 w-8 sm:h-10 sm:w-10 text-base-content/30" />
           </div>
-          <h3 className="text-xl font-bold text-base-content">No Activity Found</h3>
-          <p className="text-base-content/60 mt-2 max-w-md mx-auto">
+          <h3 className="text-lg sm:text-xl font-bold text-base-content">No Activity Found</h3>
+          <p className="text-xs sm:text-sm text-base-content/60 mt-2 max-w-md mx-auto">
             Your recent actions will appear here. Create quizzes, conduct sessions, or manage students to build your activity log.
           </p>
         </div>
       ) : (
-        <div className="bg-base-100 rounded-2xl shadow-sm border border-base-300 overflow-hidden relative">
-          <div className="absolute top-0 left-0 w-full h-1"></div>
-          
-          <div className="overflow-x-auto h-[70vh] scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-base-100">
+        <div className="overflow-visible rounded-none border-0 bg-transparent shadow-none lg:overflow-hidden lg:rounded-2xl lg:border lg:border-base-300 lg:bg-base-100 lg:shadow-sm relative">
+          {/* Mobile / Tablet Card Grid (< lg, matching History.jsx) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:hidden">
+            {logs.map((log) => (
+              <div
+                key={log._id}
+                className="group relative isolate overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-base-100 via-base-100 to-primary/5 p-3.5 sm:p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md flex flex-col gap-2.5"
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-base-200 flex items-center justify-center shrink-0">
+                      {getIconForType(log.type)}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-base-content truncate">{log.action}</p>
+                      <p className="text-[11px] text-base-content/55">
+                        {new Date(log.createdAt || log.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })} •{" "}
+                        {new Date(log.createdAt || log.date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {log.details && (
+                  <p className="text-xs text-base-content/75 line-clamp-2 leading-relaxed">
+                    {log.details}
+                  </p>
+                )}
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-base-200/80">
+                  <button
+                    onClick={() => setViewLogData(log)}
+                    className="px-2.5 py-1.5 text-xs font-semibold text-base-content/75 hover:text-primary bg-base-200/70 hover:bg-primary/10 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                  >
+                    <Eye size={14} /> View
+                  </button>
+
+                  {log.isRestored ? (
+                    <span className="text-xs font-bold text-success px-2.5 py-1.5 bg-success/10 rounded-lg inline-flex items-center">
+                      Restored
+                    </span>
+                  ) : log.isRestorable && log.restoreData ? (
+                    <button
+                      onClick={() => { setActionModalData({ type: "restore", id: log._id }); setConfirmText(""); }}
+                      className="px-2.5 py-1.5 text-xs font-semibold text-info hover:text-white hover:bg-info bg-info/10 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                    >
+                      <Undo2 size={14} /> Restore
+                    </button>
+                  ) : null}
+
+                  <button
+                    onClick={() => { setActionModalData({ type: "single_delete", id: log._id }); setConfirmText(""); }}
+                    className="p-1.5 text-error/70 hover:text-error bg-error/10 hover:bg-error/15 rounded-lg transition-colors cursor-pointer"
+                    aria-label="Delete"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table (lg+) */}
+          <div className="hidden lg:block overflow-x-auto h-[70vh] scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-base-100">
             <table className="w-full text-left">
               <thead className="bg-base-200/50 sticky top-0 z-10 backdrop-blur-md">
                 <tr>
