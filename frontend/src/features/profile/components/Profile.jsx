@@ -277,7 +277,7 @@ const Profile = () => {
             <div className="py-4 px-1 md:p-8 flex-1">
               <form onSubmit={handleSave} className="space-y-5 max-w-2xl pt-2">
                 <div className="relative">
-                  <label className="absolute -top-2.5 left-3 px-1.5 bg-base-100 text-[11px] font-bold uppercase tracking-wider text-primary z-10 rounded">
+                  <label className="absolute -top-2.5 left-3 px-2 bg-base-100 border border-primary/40 rounded-full text-[11px] font-bold uppercase tracking-wider text-primary z-10">
                     Full Name
                   </label>
                   <div className="relative">
@@ -301,7 +301,7 @@ const Profile = () => {
 
                 <div>
                   <div className="relative">
-                    <label className="absolute -top-2.5 left-3 px-1.5 bg-base-100 text-[11px] font-bold uppercase tracking-wider text-secondary z-10 rounded">
+                    <label className="absolute -top-2.5 left-3 px-2 bg-base-100 border border-secondary/40 rounded-full text-[11px] font-bold uppercase tracking-wider text-secondary z-10">
                       Email Address
                     </label>
                     <div className="relative">
@@ -322,7 +322,7 @@ const Profile = () => {
                 </div>
 
                 <div className="relative">
-                  <label className="absolute -top-2.5 left-3 px-1.5 bg-base-100 text-[11px] font-bold uppercase tracking-wider text-accent z-10 rounded">
+                  <label className="absolute -top-2.5 left-3 px-2 bg-base-100 border border-accent/40 rounded-full text-[11px] font-bold uppercase tracking-wider text-accent z-10">
                     Member Since
                   </label>
                   <div className="relative">
