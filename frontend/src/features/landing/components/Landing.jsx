@@ -158,6 +158,7 @@ const steps = [
 const Landing = () => {
   const [activeTab, setActiveTab] = useState("solo");
   const [liveCategories, setLiveCategories] = useState(categories);
+  const [activeHeroChar, setActiveHeroChar] = useState(null);
   const currentTab = featureTabs.find((t) => t.id === activeTab) || featureTabs[0];
   const { hash } = useLocation();
   const { scrollYProgress } = useScroll();
@@ -224,40 +225,75 @@ const Landing = () => {
               initial="hidden"
               animate="visible"
               custom={1}
-              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-5 leading-[1.1] cursor-default"
+              onTouchStart={(e) => {
+                const t = e.touches[0];
+                const el = t && document.elementFromPoint(t.clientX, t.clientY)?.closest?.("[data-hero-char]");
+                setActiveHeroChar(el ? el.getAttribute("data-hero-char") : null);
+              }}
+              onTouchMove={(e) => {
+                const t = e.touches[0];
+                const el = t && document.elementFromPoint(t.clientX, t.clientY)?.closest?.("[data-hero-char]");
+                setActiveHeroChar(el ? el.getAttribute("data-hero-char") : null);
+              }}
+              onTouchEnd={() => setActiveHeroChar(null)}
+              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-5 leading-[1.1] cursor-default select-none touch-pan-y"
             >
-              {"Learn. Practise.".split("").map((char, idx) => (
-                <motion.span
-                  key={`l1-${idx}`}
-                  whileHover={{ y: -6 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 18 }}
-                  className="inline-block transition-colors duration-200 hover:text-primary"
-                >
-                  {char === " " ? "\u00A0" : char}
-                </motion.span>
-              ))}
-              <br />
-              {"Take ".split("").map((char, idx) => (
-                <motion.span
-                  key={`l2-${idx}`}
-                  whileHover={{ y: -6 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 18 }}
-                  className="inline-block transition-colors duration-200 hover:text-primary"
-                >
-                  {char === " " ? "\u00A0" : char}
-                </motion.span>
-              ))}
-              <span className="text-primary">
-                {"Quizzes.".split("").map((char, idx) => (
+              {"Learn. Practise.".split("").map((char, idx) => {
+                const key = `l1-${idx}`;
+                const isTouched = activeHeroChar === key;
+                return (
                   <motion.span
-                    key={`l3-${idx}`}
-                    whileHover={{ y: -6 }}
+                    key={key}
+                    data-hero-char={key}
+                    animate={isTouched ? { y: -6, scale: 1.12 } : { y: 0, scale: 1 }}
+                    whileHover={{ y: -6, scale: 1.1 }}
                     transition={{ type: "spring", stiffness: 400, damping: 18 }}
-                    className="inline-block transition-colors duration-200 hover:text-base-content"
+                    className={`inline-block transition-colors duration-200 hover:text-primary ${
+                      isTouched ? "text-primary" : ""
+                    }`}
                   >
-                    {char}
+                    {char === " " ? "\u00A0" : char}
                   </motion.span>
-                ))}
+                );
+              })}
+              <br />
+              {"Take ".split("").map((char, idx) => {
+                const key = `l2-${idx}`;
+                const isTouched = activeHeroChar === key;
+                return (
+                  <motion.span
+                    key={key}
+                    data-hero-char={key}
+                    animate={isTouched ? { y: -6, scale: 1.12 } : { y: 0, scale: 1 }}
+                    whileHover={{ y: -6, scale: 1.1 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 18 }}
+                    className={`inline-block transition-colors duration-200 hover:text-primary ${
+                      isTouched ? "text-primary" : ""
+                    }`}
+                  >
+                    {char === " " ? "\u00A0" : char}
+                  </motion.span>
+                );
+              })}
+              <span className="text-primary">
+                {"Quizzes.".split("").map((char, idx) => {
+                  const key = `l3-${idx}`;
+                  const isTouched = activeHeroChar === key;
+                  return (
+                    <motion.span
+                      key={key}
+                      data-hero-char={key}
+                      animate={isTouched ? { y: -6, scale: 1.12 } : { y: 0, scale: 1 }}
+                      whileHover={{ y: -6, scale: 1.1 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 18 }}
+                      className={`inline-block transition-colors duration-200 hover:text-base-content ${
+                        isTouched ? "text-base-content" : ""
+                      }`}
+                    >
+                      {char}
+                    </motion.span>
+                  );
+                })}
               </span>
             </motion.h1>
 
@@ -325,7 +361,7 @@ const Landing = () => {
           <motion.div whileHover={{ y: -4, scale: 1.01 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
             <Link
               to="/login"
-              className="flex items-center justify-between gap-4 p-6 rounded-2xl bg-primary/10 border border-primary/20 hover:border-primary/50 hover:shadow-lg transition-all group"
+              className="flex items-center justify-between gap-3 sm:gap-4 p-4 sm:p-6 rounded-2xl bg-primary/10 border border-primary/20 hover:border-primary/50 hover:shadow-lg active:scale-[0.98] transition-all group"
             >
               <div className="flex items-center gap-4">
                 <div className="p-3.5 rounded-2xl bg-base-100 text-primary shadow-sm group-hover:scale-110 transition-transform">
@@ -345,7 +381,7 @@ const Landing = () => {
           <motion.div whileHover={{ y: -4, scale: 1.01 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
             <Link
               to="/categories"
-              className="flex items-center justify-between gap-4 p-6 rounded-2xl bg-sky-500/10 border border-sky-500/20 hover:border-sky-500/50 hover:shadow-lg transition-all group"
+              className="flex items-center justify-between gap-3 sm:gap-4 p-4 sm:p-6 rounded-2xl bg-sky-500/10 border border-sky-500/20 hover:border-sky-500/50 hover:shadow-lg active:scale-[0.98] transition-all group"
             >
               <div className="flex items-center gap-4">
                 <div className="p-3.5 rounded-2xl bg-base-100 text-sky-500 shadow-sm group-hover:scale-110 transition-transform">
@@ -447,7 +483,7 @@ const Landing = () => {
       </section>
 
       {/* Interactive Feature Tabs Section */}
-      <section className="bg-base-200/70 border-y border-base-300 py-10 sm:py-16 lg:py-20">
+      <section className="bg-base-200/70 border-y border-base-300 py-6 sm:py-10 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -550,7 +586,7 @@ const Landing = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -14 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
-              className="bg-base-100 rounded-3xl border border-base-300 shadow-lg p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+              className="bg-base-100 rounded-2xl sm:rounded-3xl border border-base-300 shadow-lg p-5 sm:p-7 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
             >
               <div className="lg:col-span-7 space-y-5">
                 <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary">
@@ -606,7 +642,7 @@ const Landing = () => {
       </section>
 
       {/* Popular Categories */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20">
+      <section id="categories" className="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10 lg:py-16">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
           <div>
             <h2 className="text-3xl font-extrabold">Popular Categories</h2>
@@ -636,7 +672,7 @@ const Landing = () => {
               >
                 <Link
                   to="/categories"
-                  className="flex items-center gap-4 p-5 bg-base-100 rounded-2xl border border-base-300 shadow-sm hover:shadow-md hover:border-primary/40 transition-all group"
+                  className="flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-5 bg-base-100 rounded-xl sm:rounded-2xl border border-base-300 shadow-sm hover:shadow-md hover:border-primary/40 active:scale-[0.98] transition-all group"
                 >
                   <div
                     className={`p-3.5 rounded-xl ${cat.bg} ${cat.color} group-hover:scale-110 transition-transform`}
@@ -649,11 +685,6 @@ const Landing = () => {
                       {cat.desc}
                     </p>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-base-200 text-base-content/70">
-                      {cat.count} Qs
-                    </span>
-                  </div>
                 </Link>
               </motion.div>
             );
@@ -662,7 +693,7 @@ const Landing = () => {
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="bg-base-200/70 border-t border-base-300 py-10 sm:py-16 lg:py-20">
+      <section id="how-it-works" className="scroll-mt-20 bg-base-200/70 border-t border-base-300 py-6 sm:py-10 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
           <div className="text-center max-w-xl mx-auto mb-12">
             <h2 className="text-3xl font-extrabold mb-3">How It Works</h2>
@@ -671,7 +702,12 @@ const Landing = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Connected Stepper Timeline */}
+          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6">
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute top-7 left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-primary/20 via-primary to-primary/20"
+            />
             {steps.map((s, idx) => {
               const Icon = s.icon;
               return (
@@ -681,16 +717,16 @@ const Landing = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: false, amount: 0.2 }}
                   transition={{ duration: 0.45, delay: idx * 0.1, ease: "easeInOut" }}
-                  className="bg-base-100 rounded-2xl border border-base-300 p-7 shadow-sm relative overflow-hidden"
+                  className="relative flex flex-col items-center text-center px-2"
                 >
-                  <span className="text-5xl font-black text-primary absolute top-4 right-5">
-                    {s.step}
-                  </span>
-                  <div className="p-3 rounded-xl bg-primary/10 text-primary w-fit mb-5">
+                  <div className="relative z-10 w-14 h-14 rounded-full bg-gradient-to-br from-primary to-secondary text-primary-content flex items-center justify-center shadow-lg shadow-primary/25 mb-4">
                     <Icon className="w-6 h-6" />
+                    <span className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-base-100 border-2 border-primary text-primary text-xs font-black flex items-center justify-center">
+                      {s.step}
+                    </span>
                   </div>
-                  <h3 className="text-lg font-bold mb-2">{s.title}</h3>
-                  <p className="text-sm text-base-content/70 leading-relaxed">
+                  <h3 className="text-lg font-bold mb-1.5">{s.title}</h3>
+                  <p className="text-sm text-base-content/70 leading-relaxed max-w-xs">
                     {s.desc}
                   </p>
                 </motion.div>
@@ -701,7 +737,7 @@ const Landing = () => {
       </section>
 
       {/* Achievements & Badges Showcase */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10 lg:py-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -777,13 +813,13 @@ const Landing = () => {
       </section>
 
       {/* About Section */}
-      <section id="about" className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20">
+      <section id="about" className="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10 lg:py-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5 }}
-          className="bg-base-200/70 border border-base-300 rounded-3xl p-8 sm:p-12 flex flex-col lg:flex-row items-center justify-between gap-8"
+          className="bg-base-200/70 border border-base-300 rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-8"
         >
           <div className="max-w-2xl space-y-4 text-center lg:text-left">
             <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary">
