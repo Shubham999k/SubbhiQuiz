@@ -145,6 +145,10 @@ export const useClassroomSync = (
         if (callbacksRef.current.onSummaryReleased) callbacksRef.current.onSummaryReleased(data);
       });
 
+      socket.on("CARDS_RELEASED", (data) => {
+        if (callbacksRef.current.onCardsReleased) callbacksRef.current.onCardsReleased(data);
+      });
+
       socket.on("LEADERBOARD_RELEASED", (data) => {
         if (callbacksRef.current.onLeaderboardReleased) callbacksRef.current.onLeaderboardReleased(data);
       });
@@ -287,6 +291,16 @@ export const useClassroomSync = (
     [role, sessionCode]
   );
 
+  /** Teacher releases achievement cards */
+  const releaseCards = useCallback(
+    () => {
+      if (role === "teacher" && socketRef.current?.connected) {
+        socketRef.current.emit("release_cards", { sessionCode });
+      }
+    },
+    [role, sessionCode]
+  );
+
   // ── Student methods ────────────────────────────────────────────
 
   /** Student reports an integrity/focus violation to the server */
@@ -418,6 +432,7 @@ export const useClassroomSync = (
     lockStudent,
     unlockStudent,
     releaseSummary,
+    releaseCards,
     reportViolation,
     requestLifeline,
     checkLifelines,

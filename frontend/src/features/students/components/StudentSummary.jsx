@@ -248,40 +248,46 @@ const StudentSummary = () => {
                 <span className={`shrink-0 text-xs sm:text-sm font-black ${statusColor} whitespace-nowrap`}>{statusText}</span>
               </div>
 
-              {/* Answer details */}
-              <div className="px-3 sm:px-4 py-3 space-y-2">
-                {/* Student's answer */}
-                {userAnswer ? (
-                  <div className={`flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-xl border-2 ${isCorrect ? "border-green-300 bg-green-50" : "border-red-300 bg-red-50"}`}>
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${isCorrect ? "bg-green-500" : "bg-red-500"}`}>
-                      {isCorrect ? <CheckCircle2 size={14} className="text-white" /> : <XCircle size={14} className="text-white" />}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-0.5">Your Answer</p>
-                      <p className={`font-bold text-sm ${isCorrect ? "text-green-800" : "text-red-800"}`}>{userAnswer}</p>
-                    </div>
+              {/* Answer details: 4 Options + Explanation */}
+              <div className="px-3 sm:px-4 py-3 space-y-2.5">
+                {Array.isArray(q.options) && q.options.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {q.options.map((opt, oIdx) => {
+                      const isOptCorrect = opt === q.correctAnswer;
+                      const isOptSelected = opt === userAnswer;
+                      const letter = String.fromCharCode(65 + oIdx);
+
+                      let optClass = "border-gray-200 bg-gray-50 text-gray-700";
+                      let badgeClass = "bg-gray-200 text-gray-700";
+                      if (isOptCorrect) {
+                        optClass = "border-green-400 bg-green-50 text-green-900";
+                        badgeClass = "bg-green-500 text-white";
+                      } else if (isOptSelected && !isOptCorrect) {
+                        optClass = "border-red-400 bg-red-50 text-red-900";
+                        badgeClass = "bg-red-500 text-white";
+                      }
+
+                      return (
+                        <div
+                          key={oIdx}
+                          className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border-2 text-sm font-semibold ${optClass}`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${badgeClass}`}>
+                              {letter}
+                            </span>
+                            <span className="break-words">{opt}</span>
+                          </div>
+                          {isOptCorrect && <CheckCircle2 size={16} className="text-green-600 shrink-0" />}
+                          {isOptSelected && !isOptCorrect && <XCircle size={16} className="text-red-600 shrink-0" />}
+                        </div>
+                      );
+                    })}
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-xl border-2 border-amber-200 bg-amber-50">
-                    <div className="w-7 h-7 rounded-full bg-amber-400 flex items-center justify-center flex-shrink-0 text-white font-black text-sm">?</div>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-amber-600 mb-0.5">Your Answer</p>
-                      <p className="font-bold text-sm text-amber-700">Not answered</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Correct answer (only show if wrong or unanswered) */}
-                {!isCorrect && (
-                  <div className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-xl border-2 border-green-300 bg-green-50">
-                    <div className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
-                      <CheckCircle2 size={14} className="text-white" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-green-600 mb-0.5">Correct Answer</p>
-                      <p className="font-bold text-sm text-green-800">{q.correctAnswer}</p>
-                    </div>
-                  </div>
+                  <p className="text-xs text-gray-500">
+                    Your Answer: <span className="font-bold">{userAnswer || "Not answered"}</span> • Correct: <span className="font-bold text-green-700">{q.correctAnswer}</span>
+                  </p>
                 )}
 
                 {/* Explanation */}

@@ -2,6 +2,8 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuiz } from "../../../app/providers/QuizContext";
 import { useClassroomSync } from "../../../features/classroom/hooks/useClassroomSync";
+import AchievementCard, { exportAchievementPng } from "../../achievement/AchievementCard";
+import AchievementModal from "../../achievement/AchievementModal";
 import { api } from "../../../services/api";
 import LiveLeaderboard from "./LiveLeaderboard";
 import {
@@ -29,7 +31,9 @@ import {
   UserPlus,
   Clock,
   MoreVertical,
+  Eye,
   EyeOff,
+  Download,
   Link2,
   Trophy,
 } from "lucide-react";
@@ -96,7 +100,9 @@ const ClassroomTeacher = () => {
       }
       return savedSession.timeRemaining;
     }
-    return currentQuiz?.timePerQuestion || 30;
+    return currentQuiz?.timerType === "per-question"
+      ? (currentQuiz?.timePerQuestion || 30)
+      : (currentQuiz?.timeLimit || 60);
   });
   const [isTimerPaused, setIsTimerPaused] = useState(() => {
     return savedSession?.isTimerPaused ?? true;
@@ -128,6 +134,10 @@ const ClassroomTeacher = () => {
     return savedSession?.cumulativeStudentAnswers ?? {};
   });
   const [endedAtQuestionCount, setEndedAtQuestionCount] = useState(null);
+  const [cardsReleased, setCardsReleased] = useState(savedSession?.cardsReleased ?? false);
+  const [showCardsPreviewModal, setShowCardsPreviewModal] = useState(false);
+  const [previewCardData, setPreviewCardData] = useState(null);
+  const [expandedCardRoll, setExpandedCardRoll] = useState(null);
   const [studentScores, setStudentScores] = useState(() => {
     return savedSession?.studentScores ?? {};
   });
@@ -356,6 +366,7 @@ const ClassroomTeacher = () => {
     lockStudent,
     unlockStudent,
     releaseSummary,
+    releaseCards,
   } = useClassroomSync(sessionCode, "teacher", handleReceiveEvent, {
     onWildcardRequest: handleWildcardRequest,
     onViolationUpdate: handleViolationUpdate,
@@ -479,7 +490,11 @@ const ClassroomTeacher = () => {
     setIsAnswerRevealed(false);
     setStudentAnswers({});
     if (currentQuiz?.timerType !== "overall") {
-      setTimeRemaining(currentQuiz?.timePerQuestion || 30);
+            setTimeRemaining(
+        currentQuiz?.timerType === "per-question"
+          ? (currentQuiz?.timePerQuestion || 30)
+          : (currentQuiz?.timeLimit || 60)
+      );
       setIsTimerPaused(true);
     }
   }, [currentQuiz]);
@@ -534,14 +549,15 @@ const ClassroomTeacher = () => {
       confirmClass: "bg-error hover:bg-red-600 text-white",
     });
     if (!ok) return;
+    setConfirmModal(null);
 
     if (!isAnswerRevealed && questions[currentQuestionIndex]) {
       revealAnswer();
     }
-    setEndedAtQuestionCount(quizMode === "instructor-paced" ? currentQuestionIndex + 1 : null);
+    const isInstructorPaced = (currentQuiz?.mode || currentQuiz?.quizMode) === "instructor-paced";
+    setEndedAtQuestionCount(isInstructorPaced ? currentQuestionIndex + 1 : null);
     setQuizCompleted(true);
     setIsTimerPaused(true);
-    setConfirmModal(null);
     localStorage.removeItem("active_teacher_session");
     if (sessionCode) {
       localStorage.removeItem(`teacher_session_${sessionCode}`);
@@ -563,6 +579,7 @@ const ClassroomTeacher = () => {
       studentScores,
       joinedStudents,
       totalQuestions: effectiveTotalQuestions,
+      topic: currentQuiz?.category || sessionCode,
       questions: questions.slice(0, effectiveTotalQuestions).map((q) => ({
         id: q.id,
         question: q.question,
@@ -603,6 +620,7 @@ const ClassroomTeacher = () => {
         difficulty: currentQuiz?.difficulty || "mixed",
         score: avgScore,
         totalQuestions: effectiveTotalQuestions,
+      topic: currentQuiz?.category || sessionCode,
         accuracy: avgAccuracy,
         timeTaken: (currentQuiz?.timeLimit || 0) - timeRemaining,
         questions: resultPayload.questions,
@@ -2027,26 +2045,155 @@ const ClassroomTeacher = () => {
               </table>
             </div>
 
-            <div className="mt-8 flex flex-wrap justify-center border-t border-base-200 pt-6 gap-4">
-              {!resultsReleased ? (
-                <button onClick={handleReleaseResults} className="px-8 py-3.5 bg-primary hover:opacity-90 text-primary-content rounded-xl font-bold text-lg shadow transition-colors flex items-center gap-2">
-                  <Unlock size={20} /> Release Ranks
+            <div className="mt-6 pt-5 border-t border-base-200">
+              <div className="bg-base-200/40 border border-base-300 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                <button
+                  onClick={() => {
+                    const effectiveTotalQuestions = endedAtQuestionCount ?? questions.length;
+                    const resultPayload = {
+                      studentScores,
+                      joinedStudents,
+                      totalQuestions: effectiveTotalQuestions,
+                      topic: currentQuiz?.category || sessionCode,
+                      questions: questions.slice(0, effectiveTotalQuestions).map((q) => ({
+                        id: q.id,
+                        question: q.question,
+                        options: q.options,
+                        correctAnswer: q.correctAnswer || q.correctOption,
+                        explanation: q.explanation,
+                      })),
+                      cumulativeAnswers: cumulativeStudentAnswers,
+                    };
+                    setResultsReleased(true);
+                    releaseResults(resultPayload);
+                    setSummaryReleased(true);
+                    releaseSummary();
+                    setCardsReleased(true);
+                    releaseCards();
+                    toast.success("Ranks, Summary & Achievement Cards sent!");
+                  }}
+                  className="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-bold text-xs sm:text-sm shadow-md hover:opacity-95 active:scale-95 transition-all flex items-center gap-2"
+                >
+                  <Sparkles size={16} /> {(resultsReleased && summaryReleased && cardsReleased) ? "Re-release Overall" : "Release Overall"}
                 </button>
-              ) : (
-                <button disabled className="px-8 py-3.5 bg-success/10 text-success border border-success/20 rounded-xl font-bold text-lg cursor-not-allowed flex items-center gap-2">
-                  <CheckCircle2 size={20} /> Ranks Released
+
+                <button
+                  onClick={handleReleaseResults}
+                  className="px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2"
+                >
+                  <CheckCircle2 size={16} /> {resultsReleased ? "Re-release Rank" : "Release Rank"}
                 </button>
-              )}
-              {!summaryReleased ? (
-                <button onClick={handleReleaseSummary} className="px-8 py-3.5 bg-secondary hover:opacity-90 text-secondary-content rounded-xl font-bold text-lg shadow transition-colors flex items-center gap-2">
-                  <BookMarked size={20} /> Release Answer Summary
+
+                <button
+                  onClick={handleReleaseSummary}
+                  className="px-4 sm:px-5 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/40 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2"
+                >
+                  <BookMarked size={16} /> {summaryReleased ? "Re-release Summary" : "Release Summary"}
                 </button>
-              ) : (
-                <button disabled className="px-8 py-3.5 bg-warning/10 text-warning border border-warning/20 rounded-xl font-bold text-lg cursor-not-allowed flex items-center gap-2">
-                  <CheckCircle2 size={20} /> Summary Released
+
+                <button
+                  onClick={() => {
+                    setCardsReleased(true);
+                    releaseCards();
+                    toast.success("Achievement cards sent to all students!");
+                  }}
+                  className="px-4 sm:px-5 py-2.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2"
+                >
+                  <Trophy size={16} /> {cardsReleased ? "Re-release Card" : "Release Card"}
                 </button>
-              )}
+
+                <div className="hidden sm:block w-px h-7 bg-base-300 mx-1" />
+
+                <button
+                  onClick={() => setShowCardsPreviewModal(true)}
+                  className="px-4 sm:px-5 py-2.5 rounded-xl bg-base-100 hover:bg-base-300 text-base-content border border-base-300 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center gap-2"
+                >
+                  <Eye size={16} /> Preview Card
+                </button>
+              </div>
             </div>
+
+            {/* All Participants Achievement Cards Preview Modal */}
+            {showCardsPreviewModal && (
+              <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 animate-in fade-in">
+                <div className="bg-base-100 border border-base-300 rounded-2xl shadow-2xl w-full max-w-4xl h-[80vh] sm:h-[75vh] flex flex-col overflow-hidden">
+                  <div className="px-5 py-4 border-b border-base-300 flex items-center justify-between bg-base-200/50">
+                    <div className="flex items-center gap-2.5">
+                      <Trophy className="text-primary" size={20} />
+                      <h3 className="font-bold text-base sm:text-lg text-base-content">
+                        All Participants Achievement Cards ({joinedStudents.length})
+                      </h3>
+                    </div>
+                    <button
+                      onClick={() => setShowCardsPreviewModal(false)}
+                      className="p-1.5 rounded-lg hover:bg-base-300 text-base-content/70 transition-colors"
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
+                  <div className="p-4 sm:p-5 overflow-y-auto space-y-2.5">
+                    {[...joinedStudents]
+                      .sort((a, b) => (studentScores[b.roll] || 0) - (studentScores[a.roll] || 0))
+                      .map((student, idx) => {
+                        const rank = idx + 1;
+                        const totalQ = endedAtQuestionCount ?? questions.length;
+                        const isExpanded = expandedCardRoll === student.roll;
+                        const cardData = {
+                          rank,
+                          studentName: student.name,
+                          topic: currentQuiz?.category || sessionCode,
+                          scoreText: `${studentScores[student.roll] || 0}/${totalQ * 100}`,
+                          dateText: new Date().toLocaleDateString(),
+                        };
+                        return (
+                          <div key={student.roll} className="bg-base-200/40 border border-base-300 rounded-xl overflow-hidden">
+                            <div
+                              onClick={() => setExpandedCardRoll(isExpanded ? null : student.roll)}
+                              className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-base-200/70 transition-colors"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <span className="w-7 h-7 rounded-full bg-primary/15 text-primary font-black text-xs flex items-center justify-center shrink-0">
+                                  #{rank}
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="font-bold text-sm text-base-content truncate">{student.name}</p>
+                                  <p className="text-xs text-base-content/60 truncate">
+                                    Roll: {student.roll} • Score: {cardData.scoreText}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                <button
+                                  onClick={() => setExpandedCardRoll(isExpanded ? null : student.roll)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-xs font-bold flex items-center gap-1"
+                                >
+                                  <Eye size={13} /> {isExpanded ? "Hide" : "Preview"}
+                                </button>
+                                <button
+                                  onClick={() => exportAchievementPng(cardData)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-secondary/10 text-secondary hover:bg-secondary/20 text-xs font-bold flex items-center gap-1"
+                                >
+                                  <Download size={13} /> Download
+                                </button>
+                              </div>
+                            </div>
+                            {isExpanded && (
+                              <div className="p-3 sm:p-4 border-t border-base-300 bg-base-100/60">
+                                <AchievementCard {...cardData} />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              </div>
+            )}
+            <AchievementModal
+              isOpen={!!previewCardData}
+              onClose={() => setPreviewCardData(null)}
+              cardData={previewCardData}
+            />
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0 items-stretch">
@@ -2261,7 +2408,11 @@ const ClassroomTeacher = () => {
                         <button
                           onClick={() => {
                             if (timeRemaining <= 0) {
-                              setTimeRemaining(currentQuiz?.timePerQuestion || 30);
+                                    setTimeRemaining(
+        currentQuiz?.timerType === "per-question"
+          ? (currentQuiz?.timePerQuestion || 30)
+          : (currentQuiz?.timeLimit || 60)
+      );
                             }
                             setIsTimerPaused(!isTimerPaused);
                           }}
@@ -2832,7 +2983,7 @@ const ClassroomTeacher = () => {
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-base-300/40 backdrop-blur-sm p-4">
           <div className="bg-base-100 rounded-2xl shadow-2xl max-w-md w-full border border-base-200 animate-in zoom-in-95 duration-200">
             <div className="p-6">
-              <div className="flex items-start justify-between mb-4">
+              <div className="flex items-start justify-between pb-3 mb-4 border-b border-base-300">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
                     <AlertTriangle className="w-5 h-5 text-amber-500" />
@@ -2846,7 +2997,7 @@ const ClassroomTeacher = () => {
                   <X size={18} />
                 </button>
               </div>
-              <p className="text-base-content/60 text-sm leading-relaxed mb-6 pl-[52px]">{confirmModal.message}</p>
+              <p className="text-base-content/60 text-sm leading-relaxed mb-6">{confirmModal.message}</p>
               <div className="flex justify-end gap-3">
                 <button
                   onClick={() => { setConfirmModal(null); confirmModal.onConfirm(false); }}

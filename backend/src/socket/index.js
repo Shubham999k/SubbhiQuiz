@@ -631,7 +631,7 @@ export const setupSocket = (io) => {
     // EXISTING: Teacher releases leaderboard results
     // Extended to also store questions + participant answers for summary
     // ─────────────────────────────────────────────────────────────
-    socket.on("release_results", ({ sessionCode, studentScores, joinedStudents, totalQuestions, questions, cumulativeAnswers }) => {
+    socket.on("release_results", ({ sessionCode, studentScores, joinedStudents, totalQuestions, questions, cumulativeAnswers, topic }) => {
       if (socket.user?.role !== "teacher") return;
       if (!sessionCode || !studentScores || !joinedStudents) return;
 
@@ -675,6 +675,7 @@ export const setupSocket = (io) => {
       session.students = studentsMap;
       session.leaderboard = sanitizedLeaderboard;
       session.totalQuestions = totalQuestions;
+      if (topic) session.topic = topic;
 
       // NEW: store questions + cumulative answers for summary feature
       if (questions) {
@@ -707,8 +708,10 @@ export const setupSocket = (io) => {
             result: {
               ...personalResult,
               totalQuestions: session.totalQuestions,
+              topic: session.topic,
             },
             leaderboard: session.leaderboard,
+            cardsReleased: !!session.cardsReleased,
           });
           return;
         }
@@ -731,6 +734,22 @@ export const setupSocket = (io) => {
       });
 
       console.log(`Answer summary released for session ${sessionCode}`);
+    });
+
+    // ─────────────────────────────────────────────────────────────
+    // NEW: Teacher releases achievement cards
+    // ─────────────────────────────────────────────────────────────
+    socket.on("release_cards", ({ sessionCode }) => {
+      if (socket.user?.role !== "teacher") return;
+      if (!sessionCode) return;
+      const session = ensureSession(sessionCode);
+      session.cardsReleased = true;
+
+      io.to(sessionCode).emit("CARDS_RELEASED", {
+        releasedAt: new Date(),
+      });
+
+      console.log(`Achievement cards released for session ${sessionCode}`);
     });
 
     // ─────────────────────────────────────────────────────────────

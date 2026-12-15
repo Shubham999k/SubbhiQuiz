@@ -18,10 +18,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Lightbulb,
+  Eye,
+  Download,
   Crown,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useClassroomSync } from "../../../features/classroom/hooks/useClassroomSync";
+import AchievementCard, { exportAchievementPng } from "../../achievement/AchievementCard";
+import AchievementModal from "../../achievement/AchievementModal";
 import { useQuizRestrictions } from "../hooks/useQuizRestrictions";
 
 const StudentActive = () => {
@@ -51,6 +55,8 @@ const StudentActive = () => {
 
   // Summary state
   const [summaryReleased, setSummaryReleased] = useState(false);
+  const [cardsReleased, setCardsReleased] = useState(false);
+  const [showAchievementModal, setShowAchievementModal] = useState(false);
 
   useEffect(() => {
     const handleEscape = (e) => {
@@ -83,6 +89,10 @@ const StudentActive = () => {
   const { projectorState, broadcastEvent, socket, requestLifeline, requestWildcard, checkStudentStatus } =
     useClassroomSync(sessionCode, "student", null, {
       onSummaryReleased: onSummaryReleasedCb,
+      onCardsReleased: () => {
+        setCardsReleased(true);
+        toast.success("Your Achievement Card is unlocked!");
+      },
       onLeaderboardReleased: onLeaderboardReleasedCb,
       onWildcardApproved: (data) => {
         if (data?.roll && studentInfo?.roll && String(data.roll) !== String(studentInfo.roll)) return;
@@ -175,12 +185,19 @@ const StudentActive = () => {
   useEffect(() => {
     if (!socket || !studentInfo) return;
 
-    socket.emit("check_result", { sessionCode, roll: studentInfo.roll }, (res) => {
-      if (res?.success) {
-        setPersonalResult(res.result);
-        setSanitizedLeaderboard(res.leaderboard);
-      }
-    });
+    const fetchResult = () => {
+      socket.emit("check_result", { sessionCode, roll: studentInfo.roll }, (res) => {
+        if (res?.success) {
+          setPersonalResult(res.result);
+          setSanitizedLeaderboard(res.leaderboard);
+          if (res.cardsReleased) setCardsReleased(true);
+        }
+      });
+    };
+
+    if (socket.connected) fetchResult();
+    socket.on("connect", fetchResult);
+    return () => socket.off("connect", fetchResult);
   }, [socket, sessionCode, studentInfo, checkResultTrigger]);
 
   // ─── Anti-cheating restrictions ─────────────────────────────────
@@ -704,37 +721,83 @@ const StudentActive = () => {
                 </div>
               </div>
               
-              <div className="bg-[#dcfce7] rounded-2xl p-3 flex items-center gap-3 shadow-lg">
-                <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center shrink-0">
-                  <Trophy size={18} className="text-white" />
+              <div className="bg-[#dcfce7] rounded-xl p-2.5 flex items-center gap-2.5 shadow-md">
+                <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center shrink-0">
+                  <Trophy size={15} className="text-white" />
                 </div>
                 <div>
-                  <div className="text-gray-500 text-[10px] font-black uppercase tracking-wider leading-none mb-1">Completion</div>
-                  <div className="text-green-700 font-black text-xl leading-none">100%</div>
+                  <div className="text-gray-500 text-[9px] font-black uppercase tracking-wider leading-none mb-0.5">Completion</div>
+                  <div className="text-green-700 font-black text-base sm:text-lg leading-none">100%</div>
                 </div>
               </div>
             </div>
 
             {/* Buttons */}
-            <button
-              onClick={handleShowLeaderboard}
-              className="w-full py-4 rounded-2xl bg-white text-blue-900 font-black text-base flex items-center justify-center gap-3 shadow-lg active:scale-95 transition-transform"
-            >
-              <Trophy size={20} className="text-blue-600" />
-              View Leaderboard
-              <ArrowRight size={18} className="text-blue-600" />
-            </button>
-
-            {summaryReleased && (
+            <div className={`grid gap-2 ${summaryReleased ? "grid-cols-2" : "grid-cols-1"}`}>
               <button
-                onClick={() => navigate(`/student/summary?session=${sessionCode}&roll=${studentInfo.roll}`)}
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-yellow-300 to-amber-500 text-amber-950 font-black text-base flex items-center justify-center gap-3 shadow-lg active:scale-95 transition-transform"
+                onClick={handleShowLeaderboard}
+                className="w-full py-2.5 sm:py-3 px-2.5 sm:px-4 rounded-xl bg-white text-blue-900 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-md active:scale-95 transition-transform"
               >
-                <BookMarked size={20} />
-                View Answer Summary
-                <ArrowRight size={18} />
+                <Trophy size={15} className="text-blue-600 shrink-0" />
+                <span className="truncate">Leaderboard</span>
+                <ArrowRight size={14} className="text-blue-600 shrink-0" />
               </button>
-            )}
+
+              {summaryReleased && (
+                <button
+                  onClick={() => navigate(`/student/summary?session=${sessionCode}&roll=${studentInfo.roll}`)}
+                  className="w-full py-2.5 sm:py-3 px-2.5 sm:px-4 rounded-xl bg-gradient-to-r from-yellow-300 to-amber-500 text-amber-950 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-md active:scale-95 transition-transform"
+                >
+                  <BookMarked size={15} className="shrink-0" />
+                  <span className="truncate">Summary</span>
+                  <ArrowRight size={14} className="shrink-0" />
+                </button>
+              )}
+            </div>
+
+            {cardsReleased && (() => {
+              const cardData = {
+                rank: personalResult.rank,
+                studentName: studentInfo?.name || "Student",
+                topic: personalResult.topic || projectorState?.quizTitle || projectorState?.category || studentInfo?.category || questions?.[0]?.category || "Quiz",
+                scoreText: `${personalResult.score ?? 0}/${(personalResult.totalQuestions || 0) * 100}`,
+                dateText: new Date().toLocaleDateString(),
+              };
+              return (
+                <div className="bg-[#1b1448]/90 border border-purple-500/40 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Sparkles size={16} className="text-amber-300 shrink-0" />
+                      <span className="text-white font-extrabold text-xs sm:text-sm truncate">
+                        Achievement Unlocked
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => setShowAchievementModal(true)}
+                        className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold flex items-center gap-1 transition-colors"
+                      >
+                        <Eye size={13} />
+                        <span>Preview</span>
+                      </button>
+                      <button
+                        onClick={() => exportAchievementPng(cardData)}
+                        className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-amber-950 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 transition-colors"
+                      >
+                        <Download size={13} />
+                        <span>Download</span>
+                      </button>
+                    </div>
+                  </div>
+                  <AchievementCard {...cardData} />
+                  <AchievementModal
+                    isOpen={showAchievementModal}
+                    onClose={() => setShowAchievementModal(false)}
+                    cardData={cardData}
+                  />
+                </div>
+              );
+            })()}
 
             <button
               onClick={() => setShowExitModal(true)}
@@ -776,6 +839,14 @@ const StudentActive = () => {
                 className="w-full py-3 rounded-xl bg-amber-100 text-amber-800 font-bold border border-amber-300 flex items-center justify-center gap-2 hover:bg-amber-200 transition-colors"
               >
                 <BookMarked size={18} /> View Answer Summary
+              </button>
+            )}
+            {cardsReleased && (
+              <button
+                onClick={() => setShowAchievementModal(true)}
+                className="w-full mt-2 py-3 rounded-xl bg-primary/15 text-primary font-bold border border-primary/30 flex items-center justify-center gap-2 hover:bg-primary/25 transition-colors"
+              >
+                <Trophy size={18} /> View Achievement Card
               </button>
             )}
           </div>
