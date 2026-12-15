@@ -275,13 +275,13 @@ const Profile = () => {
             </div>
 
             <div className="py-4 px-1 md:p-8 flex-1">
-              <form onSubmit={handleSave} className="space-y-6 max-w-2xl">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-base-content/60 mb-1.5 pl-1">
+              <form onSubmit={handleSave} className="space-y-5 max-w-2xl pt-2">
+                <div className="relative">
+                  <label className="absolute -top-2.5 left-3 px-1.5 bg-base-100 text-[11px] font-bold uppercase tracking-wider text-primary z-10 rounded">
                     Full Name
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-base-content/40">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-primary">
                       <User className="h-5 w-5" />
                     </div>
                     <input
@@ -289,10 +289,10 @@ const Profile = () => {
                       disabled={!isEditing}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className={`pl-12 block w-full rounded-xl border-2 sm:text-sm py-3 transition-colors ${
-                        isEditing 
-                          ? "border-primary/50 bg-base-100 focus:border-primary focus:ring-0 text-base-content" 
-                          : "border-transparent bg-base-200 text-base-content/50 cursor-not-allowed"
+                      className={`pl-11 pr-4 block w-full rounded-xl border-2 text-sm font-semibold py-3 transition-all ${
+                        isEditing
+                          ? "border-primary bg-base-100 focus:border-primary focus:ring-2 focus:ring-primary/20 text-base-content"
+                          : "border-primary/40 bg-primary/5 text-base-content cursor-default"
                       }`}
                       required
                     />
@@ -300,41 +300,40 @@ const Profile = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-base-content/60 mb-1.5 pl-1">
-                    Email Address
-                  </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-base-content/40">
-                      <Mail className="h-5 w-5" />
+                    <label className="absolute -top-2.5 left-3 px-1.5 bg-base-100 text-[11px] font-bold uppercase tracking-wider text-secondary z-10 rounded">
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-secondary">
+                        <Mail className="h-5 w-5" />
+                      </div>
+                      <input
+                        type="email"
+                        disabled
+                        value={user?.email || ""}
+                        className="pl-11 pr-4 block w-full rounded-xl border-2 border-secondary/40 bg-secondary/5 text-base-content font-semibold text-sm py-3 cursor-default"
+                      />
                     </div>
-                    <input
-                      type="email"
-                      disabled
-                      value={user?.email || ""}
-                      className="pl-12 block w-full rounded-xl border-2 border-transparent bg-base-200 text-base-content/50 sm:text-sm py-3 cursor-not-allowed"
-                    />
                   </div>
-                  <p className="mt-1.5 text-[11px] flex items-center gap-1 text-base-content/50 pl-2">
+                  <p className="mt-1.5 text-[11px] flex items-center gap-1 text-base-content/60 pl-2">
                     <span className="w-3 h-3 rounded-full border border-current flex items-center justify-center text-[8px]">i</span> Email address cannot be changed.
                   </p>
                 </div>
-                
-                <div>
-                  <div className="mb-2 pl-1">
-                    <label className="block text-sm font-semibold text-base-content">
-                      Member Since
-                    </label>
-                    <p className="text-xs text-base-content/60 mt-0.5">The date you joined our platform.</p>
-                  </div>
+
+                <div className="relative">
+                  <label className="absolute -top-2.5 left-3 px-1.5 bg-base-100 text-[11px] font-bold uppercase tracking-wider text-accent z-10 rounded">
+                    Member Since
+                  </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-base-content/40">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-accent">
                       <Calendar className="h-5 w-5" />
                     </div>
                     <input
                       type="text"
                       disabled
                       value={new Date().getFullYear()}
-                      className="pl-12 block w-full rounded-xl border-2 border-transparent bg-base-200 text-base-content/50 sm:text-sm py-3 cursor-not-allowed"
+                      className="pl-11 pr-4 block w-full rounded-xl border-2 border-accent/40 bg-accent/5 text-base-content font-semibold text-sm py-3 cursor-default"
                     />
                   </div>
                 </div>
@@ -363,43 +362,44 @@ const Profile = () => {
 
       {/* Bottom Row: Stats Grid */}
       <div className="md:bg-base-100 md:rounded-2xl md:shadow-sm md:border md:border-base-300 py-4 px-1 md:p-5 mt-2 md:mt-4 border-t border-base-300/60 shrink-0">
-        <h3 className="text-base sm:text-lg font-bold text-base-content flex items-center gap-2 mb-3 sm:mb-4">
-          <Trophy className="text-warning" size={18} /> Your Stats
-        </h3>
+        <div className="flex items-center gap-2.5 mb-3 sm:mb-4">
+          <div className="w-1 h-5 rounded-full bg-primary shrink-0" />
+          <h3 className="text-base sm:text-lg font-bold text-base-content">Your Stats</h3>
+        </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
-          <div className="bg-base-100 md:bg-base-200/50 p-3.5 sm:p-4 rounded-2xl border border-base-300/80 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
-            <div className="p-2.5 sm:p-3 bg-error/10 text-error rounded-xl shrink-0">
+          <div className="bg-primary/5 p-3.5 sm:p-4 rounded-2xl border-2 border-primary/40 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
+            <div className="p-2.5 sm:p-3 bg-primary/15 text-primary rounded-xl shrink-0">
               <BookOpen size={20} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-base-content/50 mb-0.5 truncate">Taken</p>
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-primary mb-0.5 truncate">Taken</p>
               <h4 className="text-xl sm:text-2xl font-extrabold text-base-content truncate leading-tight">{loadingStats ? "-" : totalQuizzes}</h4>
             </div>
           </div>
-          <div className="bg-base-100 md:bg-base-200/50 p-3.5 sm:p-4 rounded-2xl border border-base-300/80 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
-            <div className="p-2.5 sm:p-3 bg-warning/10 text-warning rounded-xl shrink-0">
+          <div className="bg-secondary/5 p-3.5 sm:p-4 rounded-2xl border-2 border-secondary/40 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
+            <div className="p-2.5 sm:p-3 bg-secondary/15 text-secondary rounded-xl shrink-0">
               <Target size={20} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-base-content/50 mb-0.5 truncate">Average</p>
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-secondary mb-0.5 truncate">Average</p>
               <h4 className="text-xl sm:text-2xl font-extrabold text-base-content truncate leading-tight">{loadingStats ? "-" : `${averageScore}%`}</h4>
             </div>
           </div>
-          <div className="bg-base-100 md:bg-base-200/50 p-3.5 sm:p-4 rounded-2xl border border-base-300/80 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
-            <div className="p-2.5 sm:p-3 bg-amber-500/10 text-amber-500 rounded-xl shrink-0">
+          <div className="bg-accent/5 p-3.5 sm:p-4 rounded-2xl border-2 border-accent/40 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
+            <div className="p-2.5 sm:p-3 bg-accent/15 text-accent rounded-xl shrink-0">
               <Trophy size={20} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-base-content/50 mb-0.5 truncate">Best</p>
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-accent mb-0.5 truncate">Best</p>
               <h4 className="text-xl sm:text-2xl font-extrabold text-base-content truncate leading-tight">{loadingStats ? "-" : `${Math.round(bestScore)}%`}</h4>
             </div>
           </div>
-          <div className="bg-base-100 md:bg-base-200/50 p-3.5 sm:p-4 rounded-2xl border border-base-300/80 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
-            <div className="p-2.5 sm:p-3 bg-success/10 text-success rounded-xl shrink-0">
+          <div className="bg-success/5 p-3.5 sm:p-4 rounded-2xl border-2 border-success/40 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
+            <div className="p-2.5 sm:p-3 bg-success/15 text-success rounded-xl shrink-0">
               <CheckCircle size={20} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-base-content/50 mb-0.5 truncate">Solved</p>
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-success mb-0.5 truncate">Solved</p>
               <h4 className="text-xl sm:text-2xl font-extrabold text-base-content truncate leading-tight">{loadingStats ? "-" : totalQuestionsSolved}</h4>
             </div>
           </div>
