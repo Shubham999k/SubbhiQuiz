@@ -262,20 +262,37 @@ const Profile = () => {
                   <p className="text-xs font-medium text-base-content/60 mt-0.5 hidden sm:block truncate">Your basic details and account information</p>
                 </div>
               </div>
-              <button
-                onClick={() => {
-                  setIsEditing(!isEditing);
-                  if (isEditing) setName(user?.name || ""); // Reset on cancel
-                }}
-                className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 ${isEditing ? 'bg-error/10 text-error hover:bg-error/20 border border-error/20' : 'bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20'}`}
-              >
-                {isEditing ? <CheckCircle size={13} /> : <Edit3 size={13} />}
-                {isEditing ? 'Cancel' : 'Edit'}
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {isEditing && (
+                  <button
+                    type="submit"
+                    form="profile-info-form"
+                    disabled={isSaving}
+                    className="px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 bg-primary text-primary-content hover:opacity-90 shadow-sm disabled:opacity-60"
+                  >
+                    {isSaving ? (
+                      <div className="w-3.5 h-3.5 border-2 border-current/30 border-t-current rounded-full animate-spin" />
+                    ) : (
+                      <Save size={13} />
+                    )}
+                    Save
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setIsEditing(!isEditing);
+                    if (isEditing) setName(user?.name || ""); // Reset on cancel
+                  }}
+                  className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 ${isEditing ? 'bg-error/10 text-error hover:bg-error/20 border border-error/20' : 'bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20'}`}
+                >
+                  {isEditing ? <CheckCircle size={13} /> : <Edit3 size={13} />}
+                  {isEditing ? 'Cancel' : 'Edit'}
+                </button>
+              </div>
             </div>
 
             <div className="py-4 px-1 md:p-8 flex-1">
-              <form onSubmit={handleSave} className="space-y-5 max-w-2xl pt-2">
+              <form id="profile-info-form" onSubmit={handleSave} className="space-y-5 max-w-2xl pt-2">
                 <div className="relative">
                   <label className="absolute -top-2.5 left-3 px-2 bg-base-100 border border-primary/40 rounded-full text-[11px] font-bold uppercase tracking-wider text-primary z-10">
                     Full Name
@@ -338,22 +355,6 @@ const Profile = () => {
                   </div>
                 </div>
 
-                {isEditing && (
-                  <div className="pt-4 mt-4 animate-in fade-in">
-                    <button
-                      type="submit"
-                      disabled={isSaving}
-                      className="inline-flex items-center justify-center py-2.5 px-6 shadow-md shadow-primary/20 text-sm font-bold rounded-lg text-white bg-primary hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-70 disabled:scale-100"
-                    >
-                      {isSaving ? (
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                      ) : (
-                        <Save className="w-4 h-4 mr-2" />
-                      )}
-                      Save Changes
-                    </button>
-                  </div>
-                )}
               </form>
             </div>
           </div>
