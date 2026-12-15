@@ -313,16 +313,8 @@ const Leaderboard = () => {
                   </div>
                 </div>
 
-                <div className="w-10 h-10 rounded-full bg-gradient-to-b from-slate-800 via-slate-900 to-black border-2 border-white/30 flex items-center justify-center text-white font-black text-lg shrink-0 overflow-hidden shadow-[inset_0_2px_4px_rgba(255,255,255,0.2),0_4px_10px_rgba(0,0,0,0.45)]">
-                  {item.avatar ? <img src={item.avatar} alt="" className="w-full h-full object-cover" /> : item.name.charAt(0).toUpperCase()}
-                </div>
-
-                <p className="font-extrabold text-white truncate text-sm drop-shadow-sm">{item.name}</p>
+                <p className="font-extrabold text-white truncate text-base drop-shadow-sm">{item.name}</p>
               </div>
-
-              <span className={`relative z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-extrabold shrink-0 backdrop-blur-sm ${pillClass}`}>
-                <Target size={12} /> {item.average}%
-              </span>
             </div>
           ))}
         </div>
