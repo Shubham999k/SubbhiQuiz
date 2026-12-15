@@ -209,7 +209,7 @@ const Profile = () => {
 
             <div className="relative mb-3 z-10 group">
               <div
-                className="w-32 h-32 p-1 bg-gradient-to-tr from-primary to-secondary shadow-xl shadow-primary/25 relative group-hover:shadow-2xl transition-all cursor-pointer"
+                className="w-40 h-40 sm:w-44 sm:h-44 p-1 bg-gradient-to-tr from-primary to-secondary shadow-xl shadow-primary/25 relative group-hover:shadow-2xl transition-all cursor-pointer"
                 style={{ clipPath: "polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)" }}
                 onClick={() => setIsPreviewOpen(true)}
               >
