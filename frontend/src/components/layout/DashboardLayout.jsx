@@ -308,7 +308,7 @@ const DashboardLayout = () => {
               to="/dashboard"
               className="flex items-center space-x-2 group md:hidden"
             >
-              <BookOpen className="h-6 w-6 text-blue-500" />
+              <BookOpen className="h-6 w-6 text-primary" />
               <span className="text-xl font-bold text-base-content dark:text-white">Quizzz-Zone</span>
             </Link>
           </div>
