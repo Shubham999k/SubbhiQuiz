@@ -148,7 +148,7 @@ const History = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-4">
-      <div className="-mx-4 -mt-4 sticky top-0 z-40 border-b border-base-300/80 bg-base-200/95 px-4 pt-3 pb-3 backdrop-blur">
+      <div className="-mx-4 -mt-4 sticky top-0 z-20 border-b border-base-300/80 bg-base-200/95 px-4 pt-3 pb-3 backdrop-blur">
         <div className="flex w-full flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
           {/* Time Filters */}
           <div className="w-full rounded-xl border border-base-300 bg-base-200 p-1 xl:w-[40rem]">
@@ -404,7 +404,7 @@ const History = () => {
                 <tr>
                   <th
                     scope="col"
-                    className="sticky left-0 top-0 z-40 bg-base-200 px-6 py-4 text-left text-xs font-bold text-base-content/70 uppercase tracking-wider min-w-[140px]"
+                    className="sticky left-0 top-0 z-20 bg-base-200 px-6 py-4 text-left text-xs font-bold text-base-content/70 uppercase tracking-wider min-w-[140px]"
                   >
                     Quiz
                   </th>

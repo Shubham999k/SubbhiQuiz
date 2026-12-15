@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
+import { getSafeErrorMessage } from "../utils/safeError.js";
 import nodemailer from "nodemailer";
 import User from "../models/User.js";
 
@@ -42,7 +43,7 @@ export const registerUser = async (req, res) => {
       res.status(400).json({ message: "Invalid user data" });
     }
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -69,7 +70,7 @@ export const loginUser = async (req, res) => {
       res.status(401).json({ message: "Invalid email or password" });
     }
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -85,7 +86,7 @@ export const getUserProfile = async (req, res) => {
       res.status(404).json({ message: "User not found" });
     }
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 // @desc    Update user profile
@@ -114,7 +115,7 @@ export const updateUserProfile = async (req, res) => {
       res.status(404).json({ message: "User not found" });
     }
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -303,7 +304,7 @@ export const forgotPassword = async (req, res) => {
       message: "Password reset link has been sent to your email.",
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -342,6 +343,6 @@ export const resetPassword = async (req, res) => {
 
     res.json({ message: "Password reset successful! You can now sign in." });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };

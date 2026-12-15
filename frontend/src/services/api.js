@@ -11,6 +11,18 @@ const getHeaders = () => {
   };
 };
 
+const sanitizeErrorMessage = (msg, fallback) => {
+  if (!msg || typeof msg !== "string") return fallback;
+  if (
+    /buffering timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|Mongo|Mongoose|findOne|findById|CastError|Topology|ServerSelectionError/i.test(
+      msg
+    )
+  ) {
+    return "Server is temporarily unavailable. Please try again in a moment.";
+  }
+  return msg;
+};
+
 const parseJsonResponse = async (response, fallbackMessage) => {
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {
@@ -18,7 +30,7 @@ const parseJsonResponse = async (response, fallbackMessage) => {
   }
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.message || fallbackMessage);
+    throw new Error(sanitizeErrorMessage(data.message, fallbackMessage));
   }
   return data;
 };
