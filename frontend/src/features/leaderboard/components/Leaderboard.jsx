@@ -202,8 +202,12 @@ const Leaderboard = () => {
               </button>
             ))}
           </div>
-          {/* Mobile Dropdown & Count */}
+          {/* Mobile Count (Left) & Dropdown (Right) */}
           <div className="sm:hidden flex items-center justify-between gap-2 w-full bg-base-200 p-1.5 rounded-xl border border-base-300 shadow-sm">
+             <div className="px-3 py-2 bg-base-100 rounded-lg flex items-center gap-1.5 shrink-0 shadow-sm border border-base-300">
+               <Users className="h-4 w-4 text-primary" />
+               <span className="font-bold text-sm text-base-content">{totalParticipants}</span>
+             </div>
              <Dropdown
                 options={[
                   { label: "Daily", value: "daily" },
@@ -215,16 +219,12 @@ const Leaderboard = () => {
                 onChange={(val) => setFilter(val)}
                 className="flex-1"
              />
-             <div className="px-3 py-2 bg-base-100 rounded-lg flex items-center gap-1 shrink-0 shadow-sm border border-base-300">
-               <Users className="h-4 w-4 text-primary" />
-               <span className="font-bold text-sm text-base-content">{totalParticipants}</span>
-             </div>
           </div>
         </div>
       </div>
 
       {/* Top 3 Podium (Decorated) */}
-      <div className="relative pt-6 sm:pt-18 pb-6 sm:pb-8 px-4 flex flex-col sm:flex-row justify-start sm:justify-center items-stretch sm:items-end sm:max-h-[60vh] gap-4 bg-base-100 rounded-3xl border border-base-300 shadow-sm overflow-hidden group">
+      <div className="relative p-0 bg-transparent border-0 shadow-none sm:pt-18 sm:pb-8 sm:px-4 flex flex-col sm:flex-row justify-start sm:justify-center items-stretch sm:items-end sm:max-h-[60vh] gap-3 sm:gap-4 sm:bg-base-100 sm:rounded-3xl sm:border sm:border-base-300 sm:shadow-sm overflow-hidden group">
 
         {loading && (
           <div className="absolute inset-0 z-50 bg-base-100/60 backdrop-blur-sm flex items-center justify-center">
@@ -322,7 +322,7 @@ const Leaderboard = () => {
       <div className="bg-base-100 rounded-2xl shadow-sm border border-base-300">
 
         {/* Table Toolbar */}
-        <div className="py-3 px-8 border-b border-base-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-base-200/30 relative z-30">
+        <div className="py-3 px-3.5 sm:px-8 border-b border-base-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-base-200/30 relative z-30">
           <h3 className="text-xl font-bold text-base-content flex items-center gap-2">
             <Users className="text-primary" /> All Rankings
           </h3>
