@@ -96,7 +96,7 @@ const ClassroomTeacher = () => {
       }
       return savedSession.timeRemaining;
     }
-    return currentQuiz?.timeLimit || 60;
+    return currentQuiz?.timePerQuestion || 30;
   });
   const [isTimerPaused, setIsTimerPaused] = useState(() => {
     return savedSession?.isTimerPaused ?? true;
@@ -479,7 +479,7 @@ const ClassroomTeacher = () => {
     setIsAnswerRevealed(false);
     setStudentAnswers({});
     if (currentQuiz?.timerType !== "overall") {
-      setTimeRemaining(currentQuiz?.timeLimit || 60);
+      setTimeRemaining(currentQuiz?.timePerQuestion || 30);
       setIsTimerPaused(true);
     }
   }, [currentQuiz]);
@@ -538,7 +538,7 @@ const ClassroomTeacher = () => {
     if (!isAnswerRevealed && questions[currentQuestionIndex]) {
       revealAnswer();
     }
-    setEndedAtQuestionCount(currentQuestionIndex + 1);
+    setEndedAtQuestionCount(quizMode === "instructor-paced" ? currentQuestionIndex + 1 : null);
     setQuizCompleted(true);
     setIsTimerPaused(true);
     setConfirmModal(null);
@@ -2261,7 +2261,7 @@ const ClassroomTeacher = () => {
                         <button
                           onClick={() => {
                             if (timeRemaining <= 0) {
-                              setTimeRemaining(currentQuiz?.timeLimit || 60);
+                              setTimeRemaining(currentQuiz?.timePerQuestion || 30);
                             }
                             setIsTimerPaused(!isTimerPaused);
                           }}

@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Lightbulb,
+  Crown,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useClassroomSync } from "../../../features/classroom/hooks/useClassroomSync";
@@ -385,10 +386,35 @@ const StudentActive = () => {
     if (showLeaderboard && sanitizedLeaderboard) {
       const top3 = sanitizedLeaderboard.slice(0, 3);
       const rest = sanitizedLeaderboard.slice(3);
-      const podiumOrder = top3.length >= 3 ? [top3[1], top3[0], top3[2]] : top3;
-      const podiumHeights = ["h-24","h-32","h-20"];
-      const podiumColors = ["bg-gray-400","bg-yellow-400","bg-amber-600"];
-      const crownColors = ["text-gray-300","text-yellow-400","text-amber-600"];
+      const podiumSlots = [
+        {
+          rank: 2,
+          student: top3[1] || null,
+          heightClass: "h-36 sm:h-40",
+          cardBg: "bg-gradient-to-br from-slate-900 via-blue-950 to-slate-800 border-blue-400/65 shadow-[0_14px_30px_-8px_rgba(59,130,246,0.4)]",
+          crownColor: "text-slate-200",
+          badgeBg: "bg-gradient-to-br from-slate-100 via-slate-300 to-slate-500 text-slate-950 border-white/60",
+          pillBg: "bg-blue-400/20 border-blue-300/50 text-blue-100",
+        },
+        {
+          rank: 1,
+          student: top3[0] || null,
+          heightClass: "h-44 sm:h-48",
+          cardBg: "bg-gradient-to-br from-amber-500/95 via-yellow-600/90 to-amber-800 border-amber-300/85 shadow-[0_18px_38px_-8px_rgba(251,191,36,0.5)]",
+          crownColor: "text-amber-200",
+          badgeBg: "bg-gradient-to-br from-yellow-200 via-amber-400 to-amber-600 text-amber-950 border-amber-100",
+          pillBg: "bg-amber-950/35 border-amber-200/60 text-amber-100",
+        },
+        {
+          rank: 3,
+          student: top3[2] || null,
+          heightClass: "h-32 sm:h-36",
+          cardBg: "bg-gradient-to-br from-orange-950 via-amber-900/90 to-stone-900 border-orange-400/65 shadow-[0_14px_30px_-8px_rgba(249,115,22,0.4)]",
+          crownColor: "text-orange-300",
+          badgeBg: "bg-gradient-to-br from-orange-300 via-amber-500 to-orange-700 text-white border-orange-200/60",
+          pillBg: "bg-orange-400/20 border-orange-300/50 text-orange-100",
+        },
+      ];
 
       return (
         <div className="min-h-screen flex flex-col" style={{background:"linear-gradient(160deg,#0d1b3e 0%,#1a2a5e 50%,#0d2240 100%)"}}>
@@ -403,38 +429,46 @@ const StudentActive = () => {
             </div>
             <button
               onClick={() => window.history.back()}
-              className="flex items-center gap-1.5 bg-blue-600/70 text-white text-sm font-semibold px-3 py-2 rounded-xl hover:bg-blue-600 transition-colors"
+              className="flex items-center gap-1.5 bg-blue-600/70 text-white text-sm font-semibold px-3 py-2 rounded-xl hover:bg-blue-600 transition-colors cursor-pointer"
             >
               <ArrowRight size={14} className="rotate-180" /> Back to Result
             </button>
           </header>
 
-          {/* Podium */}
-          <div className="flex items-end justify-center gap-3 px-4 pt-4 pb-2">
-            {podiumOrder.map((student, i) => {
-              if (!student) return null;
-              const isMe = student.roll === studentInfo.roll;
-              const av = getAvatar(student.name);
-              const rankBadge = [2,1,3][i];
+          {/* 3D Podium (2nd Left - 1st Center - 3rd Right; empty ranks faded) */}
+          <div className="grid grid-cols-3 items-end gap-2.5 sm:gap-4 px-3 sm:px-6 pt-8 pb-4 max-w-2xl mx-auto w-full">
+            {podiumSlots.map(({ rank, student, heightClass, cardBg, crownColor, badgeBg, pillBg }) => {
+              const isMe = student && student.roll === studentInfo.roll;
+              const isEmpty = !student;
               return (
-                <div key={student.roll} className="flex flex-col items-center" style={{minWidth:"80px"}}>
-                  {/* Crown */}
-                  <div className={`text-2xl mb-1 ${crownColors[i]}`}>{rankBadge===1?"👑":rankBadge===2?"🥈":"🥉"}</div>
-                  {/* Avatar */}
-                  <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-xl border-4 ${isMe?"border-yellow-300":"border-white/30"} shadow-lg mb-1`}
-                    style={{background:av.bg}}>
-                    {av.initials}
-                  </div>
-                  <div className={`text-white text-xs font-bold text-center leading-tight mb-1 ${isMe?"text-yellow-300":""}`}>
-                    {student.name}{isMe?" (You)":""}
-                  </div>
-                  {/* Podium block */}
-                  <div className={`w-20 ${podiumHeights[i]} ${podiumColors[i]} rounded-t-xl flex flex-col items-center justify-start pt-2`}>
-                    <span className="text-white font-black text-lg">{rankBadge}</span>
-                    <div className="mt-1 bg-white/20 rounded-lg px-2 py-0.5">
-                      <span className="text-white font-bold text-sm">{student.score}</span>
+                <div
+                  key={rank}
+                  className={`${heightClass} ${cardBg} ${isEmpty ? "opacity-35 grayscale pointer-events-none" : ""} relative rounded-[20px] border-2 p-2.5 sm:p-3.5 flex flex-col items-center justify-center gap-1.5 text-center ring-1 ring-inset ring-white/20`}
+                >
+                  <div className="pointer-events-none absolute inset-0 rounded-[18px] bg-gradient-to-br from-white/20 via-transparent to-black/25" />
+
+                  {/* Floating Crown + Rank Badge */}
+                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 flex flex-col items-center z-20">
+                    <Crown size={rank === 1 ? 20 : 16} className={`${crownColor} drop-shadow`} fill="currentColor" />
+                    <div className={`-mt-1 w-7 h-7 rounded-full border ${badgeBg} font-black text-xs flex items-center justify-center shadow-md`}>
+                      {rank}
                     </div>
                   </div>
+
+                  {/* 3D Dark Initial Placeholder */}
+                  <div className={`relative z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-b from-slate-800 via-slate-900 to-black border-2 ${isMe ? "border-yellow-300" : "border-white/30"} flex items-center justify-center text-white font-black text-base sm:text-xl mt-2 shadow-[inset_0_2px_4px_rgba(255,255,255,0.2),0_4px_10px_rgba(0,0,0,0.45)]`}>
+                    {student ? student.name.charAt(0).toUpperCase() : "—"}
+                  </div>
+
+                  {/* Name */}
+                  <div className={`relative z-10 text-xs sm:text-sm font-extrabold truncate max-w-full px-1 ${isMe ? "text-yellow-200" : "text-white"}`}>
+                    {student ? `${student.name}${isMe ? " (You)" : ""}` : "—"}
+                  </div>
+
+                  {/* Score Pill */}
+                  <span className={`relative z-10 inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] sm:text-xs font-extrabold ${pillBg}`}>
+                    {student ? `${student.score} pts` : "—"}
+                  </span>
                 </div>
               );
             })}
@@ -588,8 +622,10 @@ const StudentActive = () => {
             />
           ))}
 
+          {/* Centered Card on Big Screens */}
+          <div className="relative z-10 flex-1 flex flex-col w-full md:flex-initial md:max-w-lg md:mx-auto md:my-auto md:rounded-3xl md:border md:border-white/15 md:bg-white/5 md:backdrop-blur-md md:p-6 md:shadow-2xl">
           {/* Header Content */}
-          <div className="relative z-10 flex flex-col items-center pt-8 px-4 w-full">
+          <div className="relative z-10 flex flex-col items-center pt-8 md:pt-2 px-4 w-full">
             {/* Pill */}
             <div className="bg-gradient-to-r from-purple-800 to-indigo-900 border border-purple-400 rounded-full px-5 py-1.5 flex items-center gap-2 shadow-[0_0_15px_rgba(168,85,247,0.5)] mb-4">
               <span className="text-yellow-400 text-sm">👑</span>
@@ -707,6 +743,7 @@ const StudentActive = () => {
               🏠 Close &amp; Return Home
             </button>
           </div>
+          </div>
         </div>
       );
     }
@@ -718,16 +755,20 @@ const StudentActive = () => {
           <h1 className="text-xl font-bold tracking-wider">SUBBHI-QUIZ CLASSROOM</h1>
         </header>
         <main className="flex-1 flex items-center justify-center p-4">
-          <div className="bg-base-100 p-8 rounded-3xl shadow-xl max-w-md w-full text-center">
-            <div className="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="w-10 h-10 text-primary" />
+          <div className="bg-base-100 p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-xl max-w-md w-full">
+            <div className="flex items-center gap-3 text-left pb-4 mb-4 border-b border-base-300">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-primary/20 rounded-full flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-6 h-6 sm:w-7 sm:h-7 text-primary" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-xl sm:text-2xl font-bold text-base-content leading-tight">Quiz Submitted!</h2>
+                <p className="text-base-content/70 text-xs sm:text-sm mt-0.5">Your answers have been recorded safely.</p>
+              </div>
             </div>
-            <h2 className="text-3xl font-bold text-base-content mb-2">Quiz Submitted!</h2>
-            <p className="text-base-content/70 mb-8 text-lg">Your answers have been recorded safely.</p>
-            <div className="bg-base-200 p-6 rounded-2xl border border-base-300 mb-4">
-              <Loader2 className="w-8 h-8 text-primary animate-spin mx-auto mb-4" />
-              <p className="font-bold text-base-content mb-1">Waiting for instructor</p>
-              <p className="text-sm text-base-content/70">Please wait for the instructor to release the results.</p>
+            <div className="bg-base-200 p-4 sm:p-5 rounded-2xl border border-base-300 text-center mb-4 last:mb-0">
+              <Loader2 className="w-7 h-7 sm:w-8 sm:h-8 text-primary animate-spin mx-auto mb-3" />
+              <p className="font-bold text-base-content text-sm sm:text-base mb-1">Waiting for instructor</p>
+              <p className="text-xs sm:text-sm text-base-content/70">Please wait for the instructor to release the results.</p>
             </div>
             {summaryReleased && (
               <button

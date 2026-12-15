@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Trophy, Medal, Search, Loader2, Users, ChevronDown, Award, TrendingUp, Trash2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { Trophy, Medal, Search, Loader2, Users, ChevronDown, Award, TrendingUp, Trash2, Crown, User, Target } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../../app/providers/AuthContext";
 import { api } from "../../../services/api";
@@ -171,43 +172,69 @@ const Leaderboard = () => {
     <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-8xl mx-auto">
 
       {/* Header & Main Filters */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div>
           <h1 className="text-xl font-extrabold text-base-content tracking-tight flex items-center gap-3">
-            <Trophy className="text-warning h-6 w-6" />
+            <Trophy className="text-warning h-6 w-6 shrink-0" />
             Global Leaderboard
           </h1>
-          <p className="text-sm text-base-content/70 flex items-center gap-2">
-            <Users className="h-4 w-4" />
+          <p className="text-sm text-base-content/70 flex items-center gap-2 mt-0.5">
+            <Users className="h-4 w-4 shrink-0" />
             <span className="font-semibold text-primary">{totalParticipants}</span> students participated this period.
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2">
-          {/* Desktop Tabs */}
-          <div className="hidden sm:flex bg-base-200 p-1.5 gap-2 rounded-xl border border-base-300 shadow-sm">
-            {["daily", "weekly", "monthly", "all_time"].map((f) => (
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          {/* Tablet & Desktop Tabs + Clear Button */}
+          <div className="hidden sm:flex items-center gap-2.5 w-full lg:w-auto">
+            <div className="flex bg-base-200 p-1.5 gap-1.5 lg:gap-2 rounded-xl border border-base-300 shadow-sm flex-1 lg:flex-initial justify-between lg:justify-start">
+              {["daily", "weekly", "monthly", "all_time"].map((f) => {
+                const isActive = filter === f;
+                return (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className={`relative isolate px-3 lg:px-5 py-2 text-xs lg:text-sm font-bold rounded-lg capitalize transition-colors duration-200 flex items-center justify-center gap-1.5 lg:gap-2 whitespace-nowrap flex-1 lg:flex-initial cursor-pointer ${
+                      isActive
+                        ? "text-primary-content"
+                        : "text-base-content/60 hover:text-base-content hover:bg-base-300/40"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="leaderboardPeriodSlider"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="pointer-events-none absolute inset-0 z-0 rounded-lg bg-primary shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10">{f.replace("_", " ")}</span>
+                    <span
+                      className={`relative z-10 text-[10px] px-2 py-0.5 rounded-full ${
+                        isActive ? "bg-black/15 text-primary-content" : "bg-base-300 text-base-content/60"
+                      }`}
+                    >
+                      {tabCounts[f] || 0}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {data.length > 0 && (
               <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-5 py-2 text-sm font-bold rounded-lg capitalize transition-all duration-300 flex items-center gap-2 ${filter === f
-                  ? "bg-base-100 text-primary shadow-md scale-105"
-                  : "text-base-content/60 hover:text-base-content hover:bg-base-300/50"
-                  }`}
+                onClick={() => {
+                  setDeleteModalData({ type: "clear" });
+                  setDeleteConfirmText("");
+                }}
+                className="px-3.5 py-2.5 bg-error/10 text-error border border-error/25 rounded-xl hover:bg-error hover:text-white transition-all font-bold text-xs lg:text-sm flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {f.replace("_", " ")}
-                <span className={`text-[10px] px-2 py-0.5 rounded-full ${filter === f ? 'bg-primary/20 text-primary' : 'bg-base-300 text-base-content/60'}`}>
-                  {tabCounts[f] || 0}
-                </span>
+                <Trash2 size={15} />
+                Clear {filter.replace("_", " ")}
               </button>
-            ))}
+            )}
           </div>
-          {/* Mobile Count (Left) & Dropdown (Right) */}
-          <div className="sm:hidden flex items-center justify-between gap-2 w-full bg-base-200 p-1.5 rounded-xl border border-base-300 shadow-sm">
-             <div className="px-3 py-2 bg-base-100 rounded-lg flex items-center gap-1.5 shrink-0 shadow-sm border border-base-300">
-               <Users className="h-4 w-4 text-primary" />
-               <span className="font-bold text-sm text-base-content">{totalParticipants}</span>
-             </div>
+          {/* Mobile Dropdown (Left) + Clear Button (Right) */}
+          <div className="sm:hidden flex items-center gap-2 w-full">
              <Dropdown
                 options={[
                   { label: "Daily", value: "daily" },
@@ -219,131 +246,212 @@ const Leaderboard = () => {
                 onChange={(val) => setFilter(val)}
                 className="flex-1"
              />
+             {data.length > 0 && (
+               <button
+                 onClick={() => {
+                   setDeleteModalData({ type: "clear" });
+                   setDeleteConfirmText("");
+                 }}
+                 className="px-3 py-2 bg-error/10 text-error border border-error/25 rounded-xl hover:bg-error hover:text-white transition-all font-bold text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+               >
+                 <Trash2 size={14} />
+                 Clear {filter.replace("_", " ")}
+               </button>
+             )}
           </div>
         </div>
       </div>
 
-      {/* Top 3 Podium (Decorated) */}
-      <div className="relative p-0 bg-transparent border-0 shadow-none sm:pt-18 sm:pb-8 sm:px-4 flex flex-col sm:flex-row justify-start sm:justify-center items-stretch sm:items-end sm:max-h-[60vh] gap-3 sm:gap-4 sm:bg-base-100 sm:rounded-3xl sm:border sm:border-base-300 sm:shadow-sm overflow-hidden group">
-
+      {/* Top 3 Podium */}
+      <div className="relative p-3.5 sm:p-6 bg-gradient-to-b from-base-100 via-base-100 to-primary/10 rounded-2xl sm:rounded-3xl border border-base-300 shadow-sm overflow-hidden">
+        <div className="pointer-events-none hidden md:block absolute -bottom-12 left-1/2 -translate-x-1/2 w-3/4 h-36 bg-primary/15 rounded-full blur-3xl" />
         {loading && (
           <div className="absolute inset-0 z-50 bg-base-100/60 backdrop-blur-sm flex items-center justify-center">
             <Loader2 className="w-8 h-8 text-primary animate-spin" />
           </div>
         )}
 
-        {/* Abstract BG */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-50">
-          <div className="absolute -top-[50%] left-[20%] w-[50%] h-[150%] bg-warning/10 rounded-full blur-3xl transform -rotate-12 transition-transform duration-1000 group-hover:scale-110"></div>
-          <div className="absolute top-[20%] right-[10%] w-[40%] h-[100%] bg-primary/5 rounded-full blur-3xl transform rotate-45 transition-transform duration-1000 group-hover:scale-110"></div>
+        {/* Mobile (< md): 3D Tournament Stacked 1st, 2nd, 3rd Cards */}
+        <div className="relative z-10 flex flex-col gap-3 md:hidden">
+          {[
+            {
+              item: podiumData[0],
+              rank: 1,
+              cardClass: "border-amber-300/80 bg-gradient-to-r from-amber-500/95 via-yellow-600/90 to-amber-800 shadow-[0_10px_24px_-6px_rgba(251,191,36,0.45)]",
+              badgeClass: "bg-gradient-to-br from-yellow-200 via-amber-400 to-amber-600 text-amber-950 border-amber-100",
+              crownClass: "text-amber-200",
+              pillClass: "bg-amber-950/35 border-amber-200/60 text-amber-100",
+            },
+            {
+              item: podiumData[1],
+              rank: 2,
+              cardClass: "border-blue-400/65 bg-gradient-to-r from-slate-900 via-blue-950 to-slate-800 shadow-[0_10px_24px_-6px_rgba(59,130,246,0.35)]",
+              badgeClass: "bg-gradient-to-br from-slate-100 via-slate-300 to-slate-500 text-slate-950 border-white/60",
+              crownClass: "text-slate-200",
+              pillClass: "bg-blue-400/20 border-blue-300/50 text-blue-100",
+            },
+            {
+              item: podiumData[2],
+              rank: 3,
+              cardClass: "border-orange-400/65 bg-gradient-to-r from-orange-950 via-amber-900/90 to-stone-900 shadow-[0_10px_24px_-6px_rgba(249,115,22,0.35)]",
+              badgeClass: "bg-gradient-to-br from-orange-300 via-amber-500 to-orange-700 text-white border-orange-200/60",
+              crownClass: "text-orange-300",
+              pillClass: "bg-orange-400/20 border-orange-300/50 text-orange-100",
+            },
+          ].map(({ item, rank, cardClass, badgeClass, crownClass, pillClass }) => (
+            <div
+              key={rank}
+              className={`relative rounded-[20px] border-2 p-3.5 flex items-center justify-between gap-3 overflow-hidden ring-1 ring-inset ring-white/20 ${cardClass}`}
+            >
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/25" />
+
+              <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+                <div className="flex flex-col items-center shrink-0">
+                  <Crown size={14} className={`${crownClass} -mb-0.5`} fill="currentColor" />
+                  <div className={`w-7 h-7 rounded-full border ${badgeClass} font-black text-xs flex items-center justify-center shadow-md`}>
+                    {rank}
+                  </div>
+                </div>
+
+                <div className="w-10 h-10 rounded-full bg-gradient-to-b from-slate-800 via-slate-900 to-black border-2 border-white/30 flex items-center justify-center text-white font-black text-lg shrink-0 overflow-hidden shadow-[inset_0_2px_4px_rgba(255,255,255,0.2),0_4px_10px_rgba(0,0,0,0.45)]">
+                  {item.avatar ? <img src={item.avatar} alt="" className="w-full h-full object-cover" /> : item.name.charAt(0).toUpperCase()}
+                </div>
+
+                <p className="font-extrabold text-white truncate text-sm drop-shadow-sm">{item.name}</p>
+              </div>
+
+              <span className={`relative z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-extrabold shrink-0 backdrop-blur-sm ${pillClass}`}>
+                <Target size={12} /> {item.average}%
+              </span>
+            </div>
+          ))}
         </div>
 
-        {/* Rank 2 (Silver) */}
-        <div className="flex flex-row sm:flex-col items-center sm:flex-1 min-w-0 w-full sm:max-w-[140px] z-10 animate-in slide-in-from-bottom-8 duration-700 delay-100 order-2 sm:order-1 bg-base-200/50 sm:bg-transparent rounded-2xl sm:rounded-none p-3 sm:p-0 gap-4 sm:gap-0">
-          <div className="relative sm:mb-4 group-hover:-translate-y-2 transition-transform duration-500 shrink-0">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-slate-200 to-slate-400 p-1 shadow-lg">
-              <div className="w-full h-full rounded-full bg-base-100 flex items-center justify-center font-bold text-2xl text-slate-500 overflow-hidden">
-                {podiumData[1].avatar ? <img src={podiumData[1].avatar} alt="" className="w-full h-full object-cover" /> : podiumData[1].name.charAt(0)}
-              </div>
-            </div>
-            <div className="absolute -bottom-2 -right-2 sm:-bottom-3 sm:-right-3 bg-slate-300 rounded-full p-2 shadow-lg ring-4 ring-base-100 flex items-center justify-center w-8 h-8 sm:w-auto sm:h-auto">
-              <Medal className="w-5 h-5 text-slate-700 hidden sm:block" />
-              <span className="font-black text-slate-700 sm:hidden">2</span>
-            </div>
-          </div>
-          <div className="text-left sm:text-center sm:mb-3 flex-1 min-w-0 w-full px-1">
-            <p className="font-extrabold text-base-content truncate w-full sm:px-2 text-base sm:text-lg">
-              {podiumData[1].name}
-            </p>
-            <p className="text-sm font-bold text-primary flex items-center justify-start sm:justify-center gap-1">
-              <TrendingUp size={14} /> {podiumData[1].average}%
-            </p>
-          </div>
-          <div className="hidden sm:flex w-full bg-gradient-to-t from-slate-200/40 to-slate-100/10 h-32 rounded-t-2xl border-t border-l border-r border-slate-300/50 items-end justify-center pb-4 backdrop-blur-sm">
-            <span className="text-5xl font-black text-slate-400/50">2</span>
-          </div>
-        </div>
+        {/* Tablet & Desktop (md+): 2nd (Left) - 1st (Center, Largest) - 3rd (Right) */}
+        <div className="relative z-10 hidden md:grid grid-cols-3 gap-4 lg:gap-7 items-end pt-12 pb-3 max-w-4xl mx-auto">
+          {[
+            {
+              rank: 2,
+              item: podiumData[1],
+              orderClass: "order-1",
+              heightClass: "h-48 lg:h-52",
+              cardBg: "bg-gradient-to-br from-slate-900 via-blue-950 to-slate-800 border-blue-400/65 shadow-[0_18px_40px_-10px_rgba(59,130,246,0.45)]",
+              crownColor: "text-slate-200",
+              badgeBg: "bg-gradient-to-br from-slate-100 via-slate-300 to-slate-500 text-slate-950 border-white/60",
+              avatarBg: "bg-gradient-to-br from-blue-400/35 to-slate-300/20 border-blue-300/70 text-white",
+              pillBg: "bg-blue-400/20 border-blue-300/50 text-blue-100",
+              pedestalBg: "from-blue-400/45 via-slate-500/30 to-slate-900/70 border-blue-300/45 shadow-[0_12px_28px_-4px_rgba(59,130,246,0.45)]",
+              isFirst: false,
+            },
+            {
+              rank: 1,
+              item: podiumData[0],
+              orderClass: "order-2",
+              heightClass: "h-56 lg:h-60",
+              cardBg: "bg-gradient-to-br from-amber-500/95 via-yellow-600/90 to-amber-800 border-amber-300/85 shadow-[0_22px_48px_-10px_rgba(251,191,36,0.55)]",
+              crownColor: "text-amber-300",
+              badgeBg: "bg-gradient-to-br from-yellow-200 via-amber-400 to-amber-600 text-amber-950 border-amber-100",
+              avatarBg: "bg-gradient-to-br from-amber-300/40 to-yellow-500/25 border-amber-200/80 text-white",
+              pillBg: "bg-amber-950/35 border-amber-200/60 text-amber-100",
+              pedestalBg: "from-amber-300/60 via-yellow-500/40 to-amber-900/70 border-amber-200/60 shadow-[0_14px_34px_-4px_rgba(251,191,36,0.55)]",
+              isFirst: true,
+            },
+            {
+              rank: 3,
+              item: podiumData[2],
+              orderClass: "order-3",
+              heightClass: "h-44 lg:h-48",
+              cardBg: "bg-gradient-to-br from-orange-950 via-amber-900/90 to-stone-900 border-orange-400/65 shadow-[0_18px_40px_-10px_rgba(249,115,22,0.45)]",
+              crownColor: "text-orange-300",
+              badgeBg: "bg-gradient-to-br from-orange-300 via-amber-500 to-orange-700 text-white border-orange-200/60",
+              avatarBg: "bg-gradient-to-br from-orange-400/35 to-amber-600/25 border-orange-300/70 text-white",
+              pillBg: "bg-orange-400/20 border-orange-300/50 text-orange-100",
+              pedestalBg: "from-orange-400/45 via-amber-700/35 to-stone-900/70 border-orange-300/45 shadow-[0_12px_28px_-4px_rgba(249,115,22,0.45)]",
+              isFirst: false,
+            },
+          ].map(({ rank, item, orderClass, heightClass, cardBg, crownColor, badgeBg, avatarBg, pillBg, pedestalBg, isFirst }) => (
+            <div
+              key={rank}
+              className={`${orderClass} group flex flex-col items-center transition-all duration-300 hover:-translate-y-2`}
+            >
+              <div
+                className={`${heightClass} ${cardBg} w-full relative rounded-[22px] border-2 p-4 flex flex-col items-center justify-center gap-2.5 text-center backdrop-blur-md ring-1 ring-inset ring-white/25 transition-transform duration-300 group-hover:[transform:perspective(900px)_rotateX(3deg)]`}
+              >
+                {/* 3D Inner Glossy Reflection */}
+                <div className="pointer-events-none absolute inset-0 rounded-[20px] bg-gradient-to-br from-white/25 via-transparent to-black/30" />
 
-        {/* Rank 1 (Gold) */}
-        <div className="flex flex-row sm:flex-col items-center sm:flex-1 min-w-0 w-full sm:max-w-[160px] z-20 sm:-mt-8 animate-in slide-in-from-bottom-12 duration-700 order-1 sm:order-2 bg-warning/10 sm:bg-transparent rounded-2xl sm:rounded-none p-3 sm:p-0 gap-4 sm:gap-0 border border-warning/20 sm:border-none">
-          <div className="relative sm:mb-4 group-hover:-translate-y-4 transition-transform duration-500 shrink-0">
-            <div className="absolute -inset-4 bg-warning/20 rounded-full blur-xl animate-pulse hidden sm:block"></div>
-            <div className="w-16 h-16 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 p-1 sm:p-1.5 shadow-xl sm:shadow-2xl relative">
-              <div className="w-full h-full rounded-full bg-base-100 flex items-center justify-center font-black text-2xl sm:text-4xl text-warning overflow-hidden">
-                {podiumData[0].avatar ? <img src={podiumData[0].avatar} alt="" className="w-full h-full object-cover" /> : podiumData[0].name.charAt(0)}
-              </div>
-            </div>
-            <div className="absolute -bottom-2 -right-2 sm:-bottom-4 sm:-right-2 bg-gradient-to-br from-yellow-400 to-amber-600 rounded-full p-2 sm:p-2.5 shadow-lg sm:shadow-xl ring-4 ring-base-100 flex items-center justify-center w-8 h-8 sm:w-auto sm:h-auto">
-              <Trophy className="w-6 h-6 text-white hidden sm:block" />
-              <span className="font-black text-white text-sm sm:hidden">1</span>
-            </div>
-          </div>
-          <div className="text-left sm:text-center sm:mb-4 flex-1 min-w-0 w-full px-1">
-            <p className="font-black text-base-content truncate w-full sm:px-2 text-base sm:text-xl">
-              {podiumData[0].name}
-            </p>
-            <p className="text-sm sm:text-base font-bold text-warning flex items-center justify-start sm:justify-center gap-1">
-              <Award size={16} /> {podiumData[0].average}%
-            </p>
-          </div>
-          <div className="hidden sm:flex w-full bg-gradient-to-t from-warning/30 to-warning/5 h-44 rounded-t-2xl border-t border-l border-r border-warning/30 items-end justify-center pb-6 backdrop-blur-sm shadow-[0_-10px_40px_-15px_rgba(252,211,77,0.3)]">
-            <span className="text-7xl font-black text-warning/40">1</span>
-          </div>
-        </div>
+                {/* Floating Crown + Circular Rank Badge */}
+                <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex flex-col items-center z-20">
+                  <motion.div
+                    animate={{ y: [0, -4, 0] }}
+                    transition={{ duration: 2.8 + rank * 0.3, repeat: Infinity, ease: "easeInOut" }}
+                  >
+                    <Crown size={isFirst ? 26 : 20} className={`${crownColor} drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]`} fill="currentColor" />
+                  </motion.div>
+                  <div className="relative flex items-center justify-center -mt-1">
+                    {isFirst && (
+                      <Award size={44} className="absolute text-amber-200/70 pointer-events-none -z-10 scale-125" />
+                    )}
+                    <div className={`w-9 h-9 rounded-full border-2 ${badgeBg} font-black text-sm flex items-center justify-center shadow-lg`}>
+                      {rank}
+                    </div>
+                  </div>
+                </div>
 
-        {/* Rank 3 (Bronze) */}
-        <div className="flex flex-row sm:flex-col items-center sm:flex-1 min-w-0 w-full sm:max-w-[140px] z-10 animate-in slide-in-from-bottom-8 duration-700 delay-200 order-3 sm:order-3 bg-base-200/50 sm:bg-transparent rounded-2xl sm:rounded-none p-3 sm:p-0 gap-4 sm:gap-0">
-          <div className="relative sm:mb-4 group-hover:-translate-y-2 transition-transform duration-500 shrink-0">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-orange-300 to-red-400 p-1 shadow-lg">
-              <div className="w-full h-full rounded-full bg-base-100 flex items-center justify-center font-bold text-2xl text-orange-500 overflow-hidden">
-                {podiumData[2].avatar ? <img src={podiumData[2].avatar} alt="" className="w-full h-full object-cover" /> : podiumData[2].name.charAt(0)}
+                {/* Circular User Avatar / 3D Dark Initial Placeholder */}
+                <div className={`relative z-10 w-14 h-14 rounded-full border-2 flex items-center justify-center font-black text-2xl lg:text-3xl overflow-hidden mt-3 bg-gradient-to-b from-slate-800 via-slate-900 to-black text-white shadow-[inset_0_2px_6px_rgba(255,255,255,0.25),0_8px_18px_rgba(0,0,0,0.55)] ${avatarBg}`}>
+                  {item.avatar ? (
+                    <img src={item.avatar} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    item.name.charAt(0).toUpperCase()
+                  )}
+                </div>
+
+                {/* Student Name */}
+                <p className="relative z-10 font-extrabold text-white text-sm lg:text-base whitespace-nowrap max-w-full px-1 drop-shadow-sm">
+                  {item.name}
+                </p>
+
+                {/* Accuracy Pill */}
+                <span className={`relative z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-xs font-extrabold backdrop-blur-sm ${pillBg}`}>
+                  <Target size={13} /> {item.average}%
+                </span>
               </div>
+
+              {/* Layered 3D Pedestal Base */}
+              <div className={`w-[88%] h-5 lg:h-6 -mt-1 rounded-b-[100%] border-t border-white/30 border-x border-b bg-gradient-to-b ${pedestalBg}`} />
             </div>
-            <div className="absolute -bottom-2 -right-2 sm:-bottom-3 sm:-right-3 bg-orange-400 rounded-full p-2 shadow-lg ring-4 ring-base-100 flex items-center justify-center w-8 h-8 sm:w-auto sm:h-auto">
-              <Medal className="w-5 h-5 text-white hidden sm:block" />
-              <span className="font-black text-white sm:hidden">3</span>
-            </div>
-          </div>
-          <div className="text-left sm:text-center sm:mb-3 flex-1 min-w-0 w-full px-1">
-            <p className="font-extrabold text-base-content truncate w-full sm:px-2 text-base sm:text-lg">
-              {podiumData[2].name}
-            </p>
-            <p className="text-sm font-bold text-primary flex items-center justify-start sm:justify-center gap-1">
-              <TrendingUp size={14} /> {podiumData[2].average}%
-            </p>
-          </div>
-          <div className="hidden sm:flex w-full bg-gradient-to-t from-orange-200/30 to-orange-100/5 h-24 rounded-t-2xl border-t border-l border-r border-orange-300/40 items-end justify-center pb-3 backdrop-blur-sm">
-            <span className="text-4xl font-black text-orange-500/40">3</span>
-          </div>
+          ))}
         </div>
       </div>
 
       {/* Table Section */}
-      <div className="bg-base-100 rounded-2xl shadow-sm border border-base-300">
+      <div className="bg-base-100 rounded-2xl shadow-sm border border-base-300 overflow-hidden">
 
         {/* Table Toolbar */}
-        <div className="py-3 px-3.5 sm:px-8 border-b border-base-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-base-200/30 relative z-30">
-          <h3 className="text-xl font-bold text-base-content flex items-center gap-2">
-            <Users className="text-primary" /> All Rankings
-          </h3>
+        <div className="py-3 px-3 sm:px-6 border-b border-base-300 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 bg-base-200/30 relative z-30">
+          <div className="flex items-center justify-between gap-3 w-full lg:w-auto lg:flex-1">
+            <h3 className="text-lg sm:text-xl font-bold text-base-content flex items-center gap-2 shrink-0">
+              <Users className="text-primary" /> All Rankings
+            </h3>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-
-            {/* Search */}
-            <div className="relative w-full sm:w-64 group">
+            {/* Search (right side of All Rankings on sm/md, inline on lg) */}
+            <div className="relative w-44 sm:w-60 lg:w-64 group">
               <Search className="w-4 h-4 text-base-content/50 absolute left-3 top-1/2 transform -translate-y-1/2 group-focus-within:text-primary transition-colors" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search student..."
-                className="w-full pl-9 pr-4 py-2 text-sm bg-base-100 border border-base-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                className="w-full pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm bg-base-100 border border-base-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
               />
             </div>
+          </div>
 
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-end sm:items-center gap-2 sm:gap-3 w-full lg:w-auto shrink-0">
             {/* Category Selector */}
-            <div className="flex items-center gap-3 w-full sm:w-48">
-              <span className="text-sm font-medium text-base-content/70 whitespace-nowrap">Topic:</span>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 w-full sm:w-auto">
+              <span className="text-[11px] sm:text-sm font-semibold sm:font-medium text-base-content/65 sm:text-base-content/70 whitespace-nowrap">Topic</span>
               <Dropdown
                 options={[
                   { label: "All Topics", value: "all" },
@@ -354,13 +462,13 @@ const Leaderboard = () => {
                 ]}
                 value={selectedCategory}
                 onChange={(val) => setSelectedCategory(val)}
-                className="w-full"
+                className="w-full sm:min-w-[150px]"
               />
             </div>
 
             {/* View Limit Selector */}
-            <div className="flex items-center gap-3 w-full sm:w-48">
-              <span className="text-sm font-medium text-base-content/70 whitespace-nowrap">View:</span>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 w-full sm:w-auto">
+              <span className="text-[11px] sm:text-sm font-semibold sm:font-medium text-base-content/65 sm:text-base-content/70 whitespace-nowrap">View</span>
               <Dropdown
                 options={[
                   { label: "Top 10", value: 10 },
@@ -370,24 +478,9 @@ const Leaderboard = () => {
                 ]}
                 value={viewLimit}
                 onChange={(val) => setViewLimit(val)}
-                className="w-full"
+                className="w-full sm:min-w-[130px]"
               />
             </div>
-
-
-            {data.length > 0 && (
-              <button
-                onClick={() => {
-                  setDeleteModalData({ type: "clear" });
-                  setDeleteConfirmText("");
-                }}
-                className="px-4 py-2 bg-error/10 text-error rounded-lg hover:bg-error hover:text-white transition-all font-bold flex items-center gap-2 whitespace-nowrap"
-              >
-                <Trash2 size={16} />
-                Clear {filter.replace("_", " ")}
-              </button>
-            )}
-
           </div>
         </div>
 
@@ -400,15 +493,19 @@ const Leaderboard = () => {
           )}
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-base-200 text-base-content/80 text-sm border-b border-base-300">
-                <th className="p-2 font-semibold w-10 sm:w-12 text-center whitespace-nowrap">#</th>
-                <th className="p-2 font-semibold whitespace-nowrap">Student</th>
-                <th className="p-2 font-semibold text-center whitespace-nowrap hidden md:table-cell">Quizzes</th>
-                <th className="p-2 font-semibold text-right whitespace-nowrap">Accuracy</th>
-                <th className="p-2 font-semibold text-right whitespace-nowrap w-16">Action</th>
+              <tr className="bg-primary/15 text-base-content/90 text-xs sm:text-sm border-b border-primary/25">
+                <th className="py-3 px-2.5 font-bold w-12 text-center whitespace-nowrap">#</th>
+                <th className="py-3 px-2.5 font-bold whitespace-nowrap">Student</th>
+                <th className="py-3 px-2.5 font-bold text-center whitespace-nowrap hidden md:table-cell">Quizzes</th>
+                <th className="py-3 px-2.5 font-bold text-right whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 justify-end">
+                    <Target size={13} className="text-primary" /> Accuracy
+                  </span>
+                </th>
+                <th className="py-3 px-2.5 font-bold text-right whitespace-nowrap w-16">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-base-200 relative">
+            <tbody className="divide-y divide-base-300 relative">
               {tableData.length === 0 ? (
                 <tr>
                   <td colSpan="4" className="py-12 text-center text-base-content/50">
@@ -428,10 +525,24 @@ const Leaderboard = () => {
                       style={{ animationFillMode: 'both', animationDelay: `${idx * 50}ms` }}
                     >
                       {/* Rank */}
-                      <td className="p-2 text-center whitespace-nowrap">
-                        <span className={`inline-block px-2 py-1 rounded-md text-xs sm:text-sm font-black ${student.isCurrentUser ? "bg-primary text-white" : "text-base-content/50 bg-transparent sm:bg-base-200"}`}>
-                          {actualRank}
-                        </span>
+                      <td className="p-2.5 text-center whitespace-nowrap">
+                        {actualRank === 1 ? (
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-warning text-warning-content text-xs font-black shadow-sm">
+                            1
+                          </span>
+                        ) : actualRank === 2 ? (
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-300 text-slate-900 text-xs font-black shadow-sm">
+                            2
+                          </span>
+                        ) : actualRank === 3 ? (
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-500 text-white text-xs font-black shadow-sm">
+                            3
+                          </span>
+                        ) : (
+                          <span className={`inline-block px-2 py-1 rounded-md text-xs sm:text-sm font-black ${student.isCurrentUser ? "bg-primary text-primary-content" : "text-base-content/60 bg-base-200"}`}>
+                            {actualRank}
+                          </span>
+                        )}
                       </td>
 
                       {/* Student Info */}
@@ -460,13 +571,23 @@ const Leaderboard = () => {
                         <span className="font-semibold text-base-content/70">{student.quizzes}</span>
                       </td>
 
-                      {/* Accuracy */}
-                      <td className="p-2 text-right">
-                        <span className={`text-sm font-black ${student.average >= 80 ? "text-success" :
-                          student.average >= 50 ? "text-warning" : "text-error"
-                          }`}>
-                          {student.average}%
-                        </span>
+                      {/* Accuracy Progress Pill */}
+                      <td className="p-2.5 text-right">
+                        <div className="relative inline-flex items-center justify-center w-20 sm:w-24 h-6 rounded-full bg-base-200 border border-base-300 overflow-hidden">
+                          <div
+                            className={`absolute inset-y-0 left-0 rounded-full ${
+                              student.average >= 80
+                                ? "bg-success/80"
+                                : student.average >= 50
+                                  ? "bg-warning/85"
+                                  : "bg-error/80"
+                            }`}
+                            style={{ width: `${Math.min(100, Math.max(0, student.average))}%` }}
+                          />
+                          <span className="relative z-10 text-xs font-black text-base-content drop-shadow-sm">
+                            {student.average}%
+                          </span>
+                        </div>
                       </td>
 
                       {/* Actions */}
