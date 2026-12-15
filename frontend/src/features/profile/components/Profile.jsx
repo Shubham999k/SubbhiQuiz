@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../../../app/providers/AuthContext";
 import { api } from "../../../services/api";
 import Cropper from "react-easy-crop";
+import AutoScrollText from "../../../components/common/AutoScrollText";
 import toast from "react-hot-toast";
 import { 
   User, Mail, Calendar, Edit3, Save, CheckCircle,
@@ -257,8 +258,10 @@ const Profile = () => {
             <div className="py-3 px-1 md:p-5 border-b border-base-300 flex justify-between items-center md:bg-base-200/30 flex-shrink-0 gap-2 sm:gap-4">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <div className="w-1 h-5 rounded-full bg-primary shrink-0" />
-                <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-bold text-base-content truncate">Personal Information</h3>
+                <div className="min-w-0 flex-1">
+                  <AutoScrollText className="text-base sm:text-lg font-bold text-base-content">
+                    Personal Information
+                  </AutoScrollText>
                   <p className="text-xs font-medium text-base-content/60 mt-0.5 hidden sm:block truncate">Your basic details and account information</p>
                 </div>
               </div>
@@ -367,7 +370,7 @@ const Profile = () => {
           <div className="w-1 h-5 rounded-full bg-primary shrink-0" />
           <h3 className="text-base sm:text-lg font-bold text-base-content">Your Stats</h3>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
           <div className="bg-primary/5 p-3.5 sm:p-4 rounded-2xl border-2 border-primary/40 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200">
             <div className="p-2.5 sm:p-3 bg-primary/15 text-primary rounded-xl shrink-0">
               <BookOpen size={20} />
