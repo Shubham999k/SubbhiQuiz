@@ -138,6 +138,7 @@ const ClassroomTeacher = () => {
   const [showCardsPreviewModal, setShowCardsPreviewModal] = useState(false);
   const [previewCardData, setPreviewCardData] = useState(null);
   const [expandedCardRoll, setExpandedCardRoll] = useState(null);
+  const [cardsPage, setCardsPage] = useState(1);
   const [studentScores, setStudentScores] = useState(() => {
     return savedSession?.studentScores ?? {};
   });
@@ -490,7 +491,7 @@ const ClassroomTeacher = () => {
     setIsAnswerRevealed(false);
     setStudentAnswers({});
     if (currentQuiz?.timerType !== "overall") {
-            setTimeRemaining(
+      setTimeRemaining(
         currentQuiz?.timerType === "per-question"
           ? (currentQuiz?.timePerQuestion || 30)
           : (currentQuiz?.timeLimit || 60)
@@ -620,7 +621,7 @@ const ClassroomTeacher = () => {
         difficulty: currentQuiz?.difficulty || "mixed",
         score: avgScore,
         totalQuestions: effectiveTotalQuestions,
-      topic: currentQuiz?.category || sessionCode,
+        topic: currentQuiz?.category || sessionCode,
         accuracy: avgAccuracy,
         timeTaken: (currentQuiz?.timeLimit || 0) - timeRemaining,
         questions: resultPayload.questions,
@@ -1496,11 +1497,10 @@ const ClassroomTeacher = () => {
                         }}
                         onClick={() => setViewAllTab(tab.id)}
                         title={tab.label}
-                        className={`relative z-10 py-1.5 sm:py-2 rounded-lg font-bold text-[11px] sm:text-sm transition-colors duration-200 flex items-center justify-center md:justify-start gap-1 sm:gap-1.5 md:flex-auto lg:flex-initial cursor-pointer whitespace-nowrap shrink-0 ${
-                          isActive
+                        className={`relative z-10 py-1.5 sm:py-2 rounded-lg font-bold text-[11px] sm:text-sm transition-colors duration-200 flex items-center justify-center md:justify-start gap-1 sm:gap-1.5 md:flex-auto lg:flex-initial cursor-pointer whitespace-nowrap shrink-0 ${isActive
                             ? "px-2 sm:px-3 text-primary-content"
                             : `px-1.5 sm:px-3 ${tab.textClass}`
-                        }`}
+                          }`}
                       >
                         <Icon size={13} className="sm:w-3.5 sm:h-3.5 shrink-0" />
                         <span className={isActive ? "inline" : "hidden md:inline"}>
@@ -1508,8 +1508,8 @@ const ClassroomTeacher = () => {
                         </span>
                         <span
                           className={`text-[10px] sm:text-xs px-1 sm:px-1.5 py-0.5 rounded-full font-extrabold shrink-0 ${isActive
-                              ? "bg-black/15 text-primary-content"
-                              : tab.badgeClass
+                            ? "bg-black/15 text-primary-content"
+                            : tab.badgeClass
                             }`}
                         >
                           {tab.count}
@@ -1543,10 +1543,10 @@ const ClassroomTeacher = () => {
                 const viewAllFiltered =
                   viewAllTab === "top_scorers"
                     ? [...baseFiltered].sort((a, b) => {
-                        const scoreDiff = (studentScores[b.roll] || 0) - (studentScores[a.roll] || 0);
-                        if (scoreDiff !== 0) return scoreDiff;
-                        return (studentCorrectCount[b.roll] || 0) - (studentCorrectCount[a.roll] || 0);
-                      })
+                      const scoreDiff = (studentScores[b.roll] || 0) - (studentScores[a.roll] || 0);
+                      if (scoreDiff !== 0) return scoreDiff;
+                      return (studentCorrectCount[b.roll] || 0) - (studentCorrectCount[a.roll] || 0);
+                    })
                     : baseFiltered;
 
                 return (
@@ -1567,15 +1567,14 @@ const ClassroomTeacher = () => {
                             <div key={student.roll} className="p-3 flex items-center justify-between gap-2.5">
                               <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                 <span
-                                  className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-black shrink-0 ${
-                                    viewAllTab === "top_scorers" && idx === 0
+                                  className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-black shrink-0 ${viewAllTab === "top_scorers" && idx === 0
                                       ? "bg-amber-500/20 text-amber-500 border border-amber-500/30"
                                       : viewAllTab === "top_scorers" && idx === 1
                                         ? "bg-slate-400/20 text-slate-300 border border-slate-400/30"
                                         : viewAllTab === "top_scorers" && idx === 2
                                           ? "bg-orange-500/20 text-orange-400 border border-orange-500/30"
                                           : "bg-base-200 text-base-content/65"
-                                  }`}
+                                    }`}
                                 >
                                   {viewAllTab === "top_scorers" ? `#${idx + 1}` : idx + 1}
                                 </span>
@@ -1669,15 +1668,14 @@ const ClassroomTeacher = () => {
                                 <td className="py-4 pl-6 text-base-content/50 font-bold text-sm">
                                   {viewAllTab === "top_scorers" ? (
                                     <span
-                                      className={`inline-flex items-center justify-center w-7 h-7 rounded-md text-xs font-black ${
-                                        idx === 0
+                                      className={`inline-flex items-center justify-center w-7 h-7 rounded-md text-xs font-black ${idx === 0
                                           ? "bg-amber-500/20 text-amber-500 border border-amber-500/30"
                                           : idx === 1
                                             ? "bg-slate-400/20 text-slate-300 border border-slate-400/30"
                                             : idx === 2
                                               ? "bg-orange-500/20 text-orange-400 border border-orange-500/30"
                                               : "bg-base-200 text-base-content/70"
-                                      }`}
+                                        }`}
                                     >
                                       #{idx + 1}
                                     </span>
@@ -1820,8 +1818,8 @@ const ClassroomTeacher = () => {
                 aria-checked={wildcardEnabled}
                 onClick={handleToggleWildcard}
                 className={`w-12 h-6 rounded-full p-0.5 shrink-0 cursor-pointer border transition-all duration-200 ${wildcardEnabled
-                    ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
-                    : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
+                  ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
+                  : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
                   }`}
               >
                 <span
@@ -1850,8 +1848,8 @@ const ClassroomTeacher = () => {
                   toast.success(newVal ? "Auto Next enabled" : "Auto Next disabled", { duration: 2000 });
                 }}
                 className={`w-12 h-6 rounded-full p-0.5 shrink-0 cursor-pointer border transition-all duration-200 ${autoNext
-                    ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
-                    : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
+                  ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
+                  : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
                   }`}
               >
                 <span
@@ -1881,8 +1879,8 @@ const ClassroomTeacher = () => {
               </div>
               <div
                 className={`w-12 h-6 rounded-full p-0.5 shrink-0 border transition-all duration-200 ${showQR
-                    ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
-                    : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
+                  ? "bg-primary border-primary/80 shadow-[inset_0_2px_4px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.2)]"
+                  : "bg-base-300 border-base-content/15 shadow-[inset_0_2px_5px_rgba(0,0,0,0.45)]"
                   }`}
               >
                 <span
@@ -2117,7 +2115,7 @@ const ClassroomTeacher = () => {
             {/* All Participants Achievement Cards Preview Modal */}
             {showCardsPreviewModal && (
               <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 animate-in fade-in">
-                <div className="bg-base-100 border border-base-300 rounded-2xl shadow-2xl w-full max-w-4xl h-[80vh] sm:h-[75vh] flex flex-col overflow-hidden">
+                <div className="bg-base-100 border border-base-200 rounded-3xl shadow-2xl w-full max-w-5xl flex flex-col overflow-hidden" style={{ height: "80vh" }}>
                   <div className="px-5 py-4 border-b border-base-300 flex items-center justify-between bg-base-200/50">
                     <div className="flex items-center gap-2.5">
                       <Trophy className="text-primary" size={20} />
@@ -2132,63 +2130,117 @@ const ClassroomTeacher = () => {
                       <X size={20} />
                     </button>
                   </div>
-                  <div className="p-4 sm:p-5 overflow-y-auto space-y-2.5">
-                    {[...joinedStudents]
-                      .sort((a, b) => (studentScores[b.roll] || 0) - (studentScores[a.roll] || 0))
-                      .map((student, idx) => {
-                        const rank = idx + 1;
-                        const totalQ = endedAtQuestionCount ?? questions.length;
-                        const isExpanded = expandedCardRoll === student.roll;
-                        const cardData = {
-                          rank,
-                          studentName: student.name,
-                          topic: currentQuiz?.category || sessionCode,
-                          scoreText: `${studentScores[student.roll] || 0}/${totalQ * 100}`,
-                          dateText: new Date().toLocaleDateString(),
-                        };
-                        return (
-                          <div key={student.roll} className="bg-base-200/40 border border-base-300 rounded-xl overflow-hidden">
-                            <div
-                              onClick={() => setExpandedCardRoll(isExpanded ? null : student.roll)}
-                              className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-base-200/70 transition-colors"
-                            >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <span className="w-7 h-7 rounded-full bg-primary/15 text-primary font-black text-xs flex items-center justify-center shrink-0">
-                                  #{rank}
-                                </span>
-                                <div className="min-w-0">
-                                  <p className="font-bold text-sm text-base-content truncate">{student.name}</p>
-                                  <p className="text-xs text-base-content/60 truncate">
-                                    Roll: {student.roll} • Score: {cardData.scoreText}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-                                <button
-                                  onClick={() => setExpandedCardRoll(isExpanded ? null : student.roll)}
-                                  className="px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-xs font-bold flex items-center gap-1"
-                                >
-                                  <Eye size={13} /> {isExpanded ? "Hide" : "Preview"}
-                                </button>
-                                <button
-                                  onClick={() => exportAchievementPng(cardData)}
-                                  className="px-2.5 py-1.5 rounded-lg bg-secondary/10 text-secondary hover:bg-secondary/20 text-xs font-bold flex items-center gap-1"
-                                >
-                                  <Download size={13} /> Download
-                                </button>
+                  <div className="p-4 sm:p-5 overflow-y-auto scroll-smooth space-y-2.5 flex-1">
+                    {joinedStudents.length === 0 ? (
+                      <div className="py-16 text-center text-base-content/50 text-sm font-medium">
+                        No participants yet.
+                      </div>
+                    ) : (() => {
+                      const allList = [...joinedStudents].sort((a, b) => (studentScores[b.roll] || 0) - (studentScores[a.roll] || 0));
+                      const perPage = 10;
+                      const startIdx = (cardsPage - 1) * perPage;
+                      return allList.slice(startIdx, startIdx + perPage).map((student, idx) => {
+                      const rank = startIdx + idx + 1;
+                      const totalQ = endedAtQuestionCount ?? questions.length;
+                      const isExpanded = expandedCardRoll === student.roll;
+                      const scoreVal = studentScores[student.roll] || 0;
+                      const cardData = {
+                        rank,
+                        studentName: student.name,
+                        topic: currentQuiz?.category || sessionCode,
+                        scoreText: `${scoreVal}/${totalQ * 100}`,
+                        dateText: new Date().toLocaleDateString(),
+                      };
+                      const rankRowClass =
+                        rank === 1
+                          ? "bg-amber-500/10 border-amber-500/40"
+                          : rank === 2
+                          ? "bg-cyan-500/10 border-cyan-500/40"
+                          : rank === 3
+                          ? "bg-purple-500/10 border-purple-500/40"
+                          : "bg-base-200/40 border-base-300";
+                      const rankBadgeClass =
+                        rank === 1
+                          ? "bg-amber-500 text-amber-950"
+                          : rank === 2
+                          ? "bg-cyan-400 text-slate-950"
+                          : rank === 3
+                          ? "bg-purple-500 text-white"
+                          : "bg-primary/15 text-primary";
+                      return (
+                        <div
+                          key={student.roll}
+                          ref={(el) => {
+                            if (isExpanded && el) {
+                              setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 320);
+                            }
+                          }}
+                          className={`border rounded-xl overflow-hidden ${rankRowClass}`}
+                        >
+                          <div
+                            onClick={() => setExpandedCardRoll(isExpanded ? null : student.roll)}
+                            className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-base-200/50 transition-colors"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className={`w-7 h-7 rounded-full font-black text-xs flex items-center justify-center shrink-0 ${rankBadgeClass}`}>
+                                #{rank}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="font-bold text-sm text-base-content truncate">{student.name}</p>
+                                <p className="text-xs text-base-content/60 truncate">
+                                  Roll: {student.roll} • Score: {cardData.scoreText}
+                                </p>
                               </div>
                             </div>
-                            <div className={`grid transition-all duration-300 ease-in-out ${isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                              <div className="overflow-hidden">
-                                <div className="p-3 sm:p-4 border-t border-base-300 bg-base-100/60">
+                            <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                onClick={() => setExpandedCardRoll(isExpanded ? null : student.roll)}
+                                className="px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-xs font-bold flex items-center gap-1"
+                              >
+                                <Eye size={13} /> {isExpanded ? "Hide" : "Preview"}
+                              </button>
+                              <button
+                                onClick={() => exportAchievementPng(cardData)}
+                                className="px-2.5 py-1.5 rounded-lg bg-secondary/10 text-secondary hover:bg-secondary/20 text-xs font-bold flex items-center gap-1"
+                              >
+                                <Download size={13} /> Download
+                              </button>
+                            </div>
+                          </div>
+                          <div className={`grid transition-all duration-500 ease-out ${isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                            <div className="overflow-hidden">
+                              <div className="p-3 sm:p-4 border-t border-base-300 bg-base-100/60">
+                                <div className="max-w-2xl mx-auto w-full">
                                   <AchievementCard {...cardData} />
                                 </div>
                               </div>
                             </div>
                           </div>
-                        );
-                      })}
+                        </div>
+                      );
+                    });
+                    })()}
                   </div>
+                  {Math.ceil((joinedStudents.length || 10) / 10) > 1 && (
+                    <div className="px-5 py-3 border-t border-base-300 bg-base-200/40 flex items-center justify-center gap-1.5 flex-wrap">
+                      {Array.from({ length: Math.ceil(joinedStudents.length / 10) }, (_, i) => i + 1).map((page) => (
+                        <button
+                          key={page}
+                          onClick={() => {
+                            setCardsPage(page);
+                            setExpandedCardRoll(null);
+                          }}
+                          className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
+                            cardsPage === page
+                              ? "bg-primary text-primary-content shadow-sm"
+                              : "bg-base-100 text-base-content/70 hover:bg-base-300 border border-base-300"
+                          }`}
+                        >
+                          {page}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -2353,7 +2405,7 @@ const ClassroomTeacher = () => {
                   </div>
 
                   {/* ── Bottom Aligned Steps Bar ─────────────────────────── */}
-                  <div className="relative z-10 grid grid-cols-3 gap-2 pt-3.5 border-t border-base-200/80 text-center">
+                  <div className="relative z-10 grid grid-cols-3 gap-2 pt-3 mt-auto border-t border-base-200 text-center">
                     {[
                       { step: "1", label: "Share QR or Code", active: !qrShownOnce },
                       { step: "2", label: "Students Join", active: qrShownOnce && joinedStudents.length === 0 },
@@ -2361,16 +2413,14 @@ const ClassroomTeacher = () => {
                     ].map(({ step, label, active }) => (
                       <div
                         key={step}
-                        className={`px-2 py-1.5 rounded-md border text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors ${
-                          active
+                        className={`px-2 py-1.5 rounded-md border text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors ${active
                             ? "bg-primary/10 border-primary/30 text-primary"
                             : "bg-base-200/50 border-base-200 text-base-content/60"
-                        }`}
+                          }`}
                       >
                         <span
-                          className={`w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 ${
-                            active ? "bg-primary text-primary-content" : "bg-base-300 text-base-content/70"
-                          }`}
+                          className={`w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 ${active ? "bg-primary text-primary-content" : "bg-base-300 text-base-content/70"
+                            }`}
                         >
                           {step}
                         </span>
@@ -2411,11 +2461,11 @@ const ClassroomTeacher = () => {
                         <button
                           onClick={() => {
                             if (timeRemaining <= 0) {
-                                    setTimeRemaining(
-        currentQuiz?.timerType === "per-question"
-          ? (currentQuiz?.timePerQuestion || 30)
-          : (currentQuiz?.timeLimit || 60)
-      );
+                              setTimeRemaining(
+                                currentQuiz?.timerType === "per-question"
+                                  ? (currentQuiz?.timePerQuestion || 30)
+                                  : (currentQuiz?.timeLimit || 60)
+                              );
                             }
                             setIsTimerPaused(!isTimerPaused);
                           }}
@@ -2603,8 +2653,8 @@ const ClassroomTeacher = () => {
                         onClick={() => setStudentFilter(tab.id)}
                         title={tab.label}
                         className={`relative z-10 px-2.5 min-[440px]:px-2 py-1.5 sm:py-2 rounded-lg font-bold text-[11px] xl:text-xs transition-colors duration-200 flex items-center justify-center min-[440px]:justify-start gap-1.5 min-[440px]:flex-auto cursor-pointer min-w-0 ${isActive
-                            ? "text-primary-content"
-                            : tab.textClass
+                          ? "text-primary-content"
+                          : tab.textClass
                           }`}
                       >
                         <Icon size={13} className="shrink-0" />
@@ -2613,8 +2663,8 @@ const ClassroomTeacher = () => {
                         </span>
                         <span
                           className={`text-[10px] xl:text-[11px] px-1.5 py-0.5 rounded-full font-extrabold shrink-0 min-[440px]:ml-auto ${isActive
-                              ? "bg-black/15 text-primary-content"
-                              : tab.badgeClass
+                            ? "bg-black/15 text-primary-content"
+                            : tab.badgeClass
                             }`}
                         >
                           {tab.count}
@@ -2699,46 +2749,74 @@ const ClassroomTeacher = () => {
                       <p className="text-xs text-base-content/60">
                         {joinedStudents.length === 0 ? "Students will appear here once they join the quiz." : "Try adjusting your search or filter."}
                       </p>
+                      {joinedStudents.length === 0 && (
+                        <button
+                          onClick={() => {
+                            const firstNames = ["Aarav", "Priya", "Rohan", "Sneha", "Kabir", "Ananya", "Vikram", "Meera", "Arjun", "Diya", "Ishaan", "Kavya", "Aditya", "Nisha", "Siddharth"];
+                            const lastNames = ["Sharma", "Verma", "Mehta", "Patel", "Singh", "Gupta", "Joshi", "Nair", "Reddy", "Kapoor"];
+                            const demos = Array.from({ length: 45 }, (_, i) => ({
+                              name: `${firstNames[i % firstNames.length]} ${lastNames[Math.floor(i / firstNames.length) % lastNames.length]}`,
+                              roll: `DEMO-${String(i + 1).padStart(2, "0")}`,
+                              batch: i % 2 === 0 ? "CS-A" : "CS-B",
+                              score: Math.max(100, 980 - i * 18),
+                              correct: Math.max(1, 10 - Math.floor(i / 5)),
+                            }));
+                            setJoinedStudents(demos.map(({ name, roll, batch }) => ({ name, roll, batch, isFocused: true, violations: 0 })));
+                            setStudentScores(Object.fromEntries(demos.map((d) => [d.roll, d.score])));
+                            setStudentCorrectCount(Object.fromEntries(demos.map((d) => [d.roll, d.correct])));
+                            toast.success("Loaded 45 demo students!");
+                          }}
+                          className="mt-3 px-3.5 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary border border-primary/30 text-xs font-bold transition-colors"
+                        >
+                          Load 45 Demo Students
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
 
                 {/* Desktop/Tablet Table (sm+) */}
                 <div className="hidden sm:block flex-1 min-h-[300px] overflow-visible">
-                  <table className="w-full table-fixed text-left">
+                  <div className="min-h-[395px] overflow-x-auto">
+                    <table className="w-full table-fixed text-left">
                     <thead className="sticky top-0 z-10 bg-base-100 border-b border-base-200 text-xs font-bold text-base-content/50 uppercase tracking-wider">
                       <tr>
                         <th className="pb-3 pl-2 w-7">#</th>
-                        <th className="pb-3 w-[23%]">Name</th>
-                        <th className="pb-3 w-[18%]">Roll No.</th>
-                        <th className="pb-3 w-[16%]">Batch</th>
+                        <th className="pb-3 w-[42%]">Name</th>
+                        <th className="pb-3 w-[16%]">Roll No.</th>
                         <th className="pb-3 w-[22%] text-center">Status</th>
                         <th className="pb-3 w-20 text-center">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-base-200">
-                      {filteredStudents.length > 0 ? filteredStudents.slice((studentPage - 1) * 10, studentPage * 10).map((student, idx) => {
+                      {filteredStudents.length > 0 ? filteredStudents.slice((studentPage - 1) * 7, studentPage * 7).map((student, idx) => {
                         const vData = studentViolations[student.roll];
                         const isUnfocused = vData && vData.count > 0;
                         return (
                           <tr key={student.roll} className="hover:bg-base-200 transition-colors">
-                            <td className="py-3 pl-2 text-base-content/50 font-bold text-xs">{(studentPage - 1) * 10 + idx + 1}</td>
-                            <td className="py-3 font-bold text-base-content text-sm truncate pr-2" title={student.name}>{student.name}</td>
-                            <td className="py-3 text-base-content/60 font-mono text-xs truncate pr-2" title={student.roll}>{student.roll}</td>
-                            <td className="py-3 text-base-content/60 text-xs truncate pr-2" title={student.batch || "—"}>{student.batch || "—"}</td>
-                            <td className="py-3 text-center">
+                            <td className="py-1.5 pl-2 align-middle text-base-content/50 font-bold text-xs">{(studentPage - 1) * 7 + idx + 1}</td>
+                            <td className="py-1.5 pr-2 align-middle max-w-[200px]" title={`${student.name} (${student.roll})`}>
+                              <div className="font-bold text-base-content text-sm leading-tight">
+                                <AutoScrollText hoverOnly>{student.name}</AutoScrollText>
+                              </div>
+                              <div className="text-[10px] text-base-content/50 font-mono truncate leading-tight mt-0.5">
+                                {student.batch || "—"}
+                              </div>
+                            </td>
+                            <td className="py-1.5 align-middle text-base-content/60 font-mono text-xs truncate pr-2" title={student.roll}>{student.roll}</td>
+                            <td className="py-1.5 align-middle text-center">
                               {vData?.locked ? (
-                                <div className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-error text-white text-xs font-bold shadow-sm">
+                                <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-sm bg-error text-white text-[11px] font-bold shadow-sm">
                                   <Lock size={10} /> Locked
-                                </div>
+                                </span>
                               ) : isUnfocused ? (
-                                <div className="inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-error/10 text-error text-xs font-bold border border-error/20">
-                                  <div className="w-1.5 h-1.5 rounded-full bg-error shrink-0"></div> Unfocused
-                                </div>
+                                <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-sm bg-warning/15 text-warning text-[11px] font-bold border border-warning/30">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-warning shrink-0" /> Unfocused
+                                </span>
                               ) : (
-                                <div className="inline-flex items-center justify-center gap-1 text-base-content/50 text-xs font-bold">
-                                  <div className="w-1.5 h-1.5 rounded-full bg-base-300 shrink-0"></div> Focused
-                                </div>
+                                <span className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-sm bg-success/15 text-success text-[11px] font-bold border border-success/30">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" /> Focused
+                                </span>
                               )}
                             </td>
                             <td className="py-3 text-center">
@@ -2802,40 +2880,103 @@ const ClassroomTeacher = () => {
                                   ? "Students will appear here once they join the quiz."
                                   : "Try adjusting your search or filter."}
                               </p>
+                              {joinedStudents.length === 0 && (
+                                <button
+                                  onClick={() => {
+                                    const firstNames = ["Aarav", "Priya", "Rohan", "Sneha", "Kabir", "Ananya", "Vikram", "Meera", "Arjun", "Diya", "Ishaan", "Kavya", "Aditya", "Nisha", "Siddharth"];
+                                    const lastNames = ["Sharma", "Verma", "Mehta", "Patel", "Singh", "Gupta", "Joshi", "Nair", "Reddy", "Kapoor"];
+                                    const demos = Array.from({ length: 45 }, (_, i) => ({
+                                      name: `${firstNames[i % firstNames.length]} ${lastNames[Math.floor(i / firstNames.length) % lastNames.length]}`,
+                                      roll: `DEMO-${String(i + 1).padStart(2, "0")}`,
+                                      batch: i % 2 === 0 ? "CS-A" : "CS-B",
+                                      score: Math.max(100, 980 - i * 18),
+                                      correct: Math.max(1, 10 - Math.floor(i / 5)),
+                                    }));
+                                    setJoinedStudents(demos.map(({ name, roll, batch }) => ({ name, roll, batch, isFocused: true, violations: 0 })));
+                                    setStudentScores(Object.fromEntries(demos.map((d) => [d.roll, d.score])));
+                                    setStudentCorrectCount(Object.fromEntries(demos.map((d) => [d.roll, d.correct])));
+                                    toast.success("Loaded 45 demo students!");
+                                  }}
+                                  className="mt-3 px-3.5 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary border border-primary/30 text-xs font-bold transition-colors"
+                                >
+                                  Load 10 Demo Students
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
                       )}
                     </tbody>
-                  </table>
-                </div>
-                {filteredStudents.length > 10 && (
-                  <div className="pt-3 mt-3 border-t border-base-200 flex items-center justify-between text-xs font-bold text-base-content/70 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setStudentPage((p) => Math.max(1, p - 1))}
-                      disabled={studentPage === 1}
-                      className="px-3 py-1.5 rounded-lg border border-base-300 hover:bg-base-200 disabled:opacity-40 cursor-pointer"
-                    >
-                      Prev
-                    </button>
-                    <span>
-                      Page {studentPage} of {Math.ceil(filteredStudents.length / 10)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setStudentPage((p) =>
-                          Math.min(Math.ceil(filteredStudents.length / 10), p + 1),
-                        )
-                      }
-                      disabled={studentPage >= Math.ceil(filteredStudents.length / 10)}
-                      className="px-3 py-1.5 rounded-lg border border-base-300 hover:bg-base-200 disabled:opacity-40 cursor-pointer"
-                    >
-                      Next
-                    </button>
+                    </table>
                   </div>
-                )}
+                </div>
+                <div className="pt-3 mt-auto border-t border-base-200 flex items-center justify-between text-xs font-bold text-base-content/70 shrink-0">
+                  {(() => {
+                    const totalPages = Math.max(1, Math.ceil(filteredStudents.length / 7));
+                    const pages = [];
+                    if (totalPages <= 5) {
+                      for (let i = 1; i <= totalPages; i++) pages.push(i);
+                    } else {
+                      pages.push(1);
+                      if (studentPage > 3) pages.push("...");
+                      const start = Math.max(2, studentPage - 1);
+                      const end = Math.min(totalPages - 1, studentPage + 1);
+                      for (let i = start; i <= end; i++) pages.push(i);
+                      if (studentPage < totalPages - 2) pages.push("...");
+                      pages.push(totalPages);
+                    }
+                    return (
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-base-content/60">
+                            Page {studentPage} of {totalPages}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold">
+                            {filteredStudents.length} Students
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setStudentPage((p) => Math.max(1, p - 1))}
+                            disabled={studentPage === 1}
+                            className="w-7 h-7 rounded-full border border-base-300 flex items-center justify-center hover:bg-base-200 disabled:opacity-40 cursor-pointer"
+                            aria-label="Previous page"
+                          >
+                            <ChevronLeft size={14} />
+                          </button>
+                          {pages.map((page, i) =>
+                            page === "..." ? (
+                              <span key={`ellipsis-${i}`} className="px-1 text-base-content/40 select-none">...</span>
+                            ) : (
+                              <button
+                                key={page}
+                                type="button"
+                                onClick={() => setStudentPage(page)}
+                                className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center transition-all cursor-pointer ${
+                                  studentPage === page
+                                    ? "bg-primary text-primary-content shadow-sm"
+                                    : "border border-base-300 text-base-content/70 hover:bg-base-200"
+                                }`}
+                              >
+                                {page}
+                              </button>
+                            )
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setStudentPage((p) => Math.min(totalPages, p + 1))}
+                            disabled={studentPage >= totalPages}
+                            className="w-7 h-7 rounded-full border border-base-300 flex items-center justify-center hover:bg-base-200 disabled:opacity-40 cursor-pointer"
+                            aria-label="Next page"
+                          >
+                            <ChevronRight size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
               </div>
 
             </div>

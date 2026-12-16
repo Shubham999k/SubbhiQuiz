@@ -15,6 +15,7 @@ const AutoScrollText = ({
   containerClassName = "",
   as: Component = "h3",
   pauseOnHover = true,
+  hoverOnly = false,
 }) => {
   const content = children !== undefined && children !== null ? children : text;
   const containerRef = useRef(null);
@@ -127,7 +128,7 @@ const AutoScrollText = ({
       ) : (
         <Component
           ref={textRef}
-          className={`inline-block whitespace-nowrap ${className}`}
+          className={`block truncate ${className}`}
         >
           {content}
         </Component>

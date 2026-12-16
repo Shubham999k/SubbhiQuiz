@@ -20,7 +20,7 @@ const AchievementModal = ({ isOpen, onClose, cardData }) => {
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 animate-in fade-in">
-      <div className="bg-base-100 border border-base-300 rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col">
+      <div className={`bg-base-100 border border-base-300 rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col ${rotated ? "h-[92vh] sm:h-auto" : ""}`}>
         {/* Top Bar with Download + Close in top-right */}
         <div className="px-4 py-3 border-b border-base-300 flex items-center justify-between gap-2 bg-base-200/50">
           <div className="min-w-0 flex-1">
@@ -59,8 +59,8 @@ const AchievementModal = ({ isOpen, onClose, cardData }) => {
         </div>
 
         {/* 16:9 Card Preview */}
-        <div className={`p-3 sm:p-5 bg-base-200/40 flex items-center justify-center overflow-hidden ${rotated ? "min-h-[65vh]" : ""}`}>
-          <div className={`w-full transition-transform duration-300 ${rotated ? "rotate-90 scale-110 sm:scale-100" : ""}`}>
+        <div className={`p-2 sm:p-5 bg-base-200/40 flex items-center justify-center overflow-hidden ${rotated ? "flex-1 min-h-[65vh]" : ""}`}>
+          <div className={`w-full transition-transform duration-300 ${rotated ? "rotate-90 scale-[1.45] sm:scale-100" : ""}`}>
             <AchievementCard {...cardData} />
           </div>
         </div>

@@ -365,29 +365,29 @@ const DashboardLayout = () => {
                   </div>
                   <div className="p-3">
                     {showActiveSessionNotification ? (
-                      <div className="bg-[#1D2B2E] border border-[#2A8B9D] rounded-xl p-4 flex flex-col gap-4 shadow-sm">
+                      <div className="bg-primary/10 border border-primary/30 rounded-xl p-4 flex flex-col gap-4 shadow-sm">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-[#25B4CB] rounded-xl flex shrink-0 items-center justify-center text-white">
+                          <div className="w-12 h-12 bg-primary rounded-xl flex shrink-0 items-center justify-center text-primary-content">
                             <Play size={24} />
                           </div>
                           <div>
-                            <h3 className="font-bold text-[#25B4CB] text-base leading-tight">Active Session Running</h3>
-                            <p className="text-sm text-[#25B4CB]/70 mt-1 leading-snug">You have an ongoing classroom session.</p>
+                            <h3 className="font-bold text-primary text-base leading-tight">Active Session Running</h3>
+                            <p className="text-sm text-base-content/70 mt-1 leading-snug">You have an ongoing classroom session.</p>
                           </div>
                         </div>
                         {showEndSessionConfirm ? (
                           <div className="flex flex-col gap-2">
-                            <p className="text-xs text-[#E55B5B] font-bold text-center">Are you sure you want to end this session?</p>
+                            <p className="text-xs text-error font-bold text-center">Are you sure you want to end this session?</p>
                             <div className="flex gap-2">
                               <button
                                 onClick={() => setShowEndSessionConfirm(false)}
-                                className="flex-1 py-2 bg-gray-600/30 text-gray-300 text-sm font-bold rounded-lg hover:bg-gray-600/50 transition-colors"
+                                className="flex-1 py-2 bg-base-200 text-base-content text-sm font-bold rounded-lg hover:bg-base-300 transition-colors"
                               >
                                 Cancel
                               </button>
                               <button
                                 onClick={handleEndSession}
-                                className="flex-1 py-2 bg-[#E55B5B] text-white text-sm font-bold rounded-lg hover:brightness-110 transition-colors"
+                                className="flex-1 py-2 bg-error text-error-content text-sm font-bold rounded-lg hover:brightness-110 transition-colors"
                               >
                                 Confirm End
                               </button>
@@ -397,14 +397,14 @@ const DashboardLayout = () => {
                           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                             <button
                               onClick={() => setShowEndSessionConfirm(true)}
-                              className="w-full sm:w-auto px-4 py-2 bg-[#3A2426] text-[#E55B5B] text-sm font-bold rounded-lg hover:brightness-110 transition-colors shadow-sm flex-shrink-0 whitespace-nowrap"
+                              className="w-full sm:w-auto px-4 py-2 bg-error/15 text-error border border-error/30 text-sm font-bold rounded-lg hover:bg-error/25 transition-colors shadow-sm flex-shrink-0 whitespace-nowrap"
                             >
                               End Session
                             </button>
                             <Link
                               to={`/classroom/teacher/${activeSession.quizId}?session=${activeSession.sessionCode}`}
                               onClick={() => setShowNotifications(false)}
-                              className="w-full sm:flex-1 py-2 px-4 text-center bg-[#25B4CB] text-white text-sm font-bold rounded-lg hover:brightness-110 transition-colors shadow-sm whitespace-nowrap"
+                              className="w-full sm:flex-1 py-2 px-4 text-center bg-primary text-primary-content text-sm font-bold rounded-lg hover:brightness-110 transition-colors shadow-sm whitespace-nowrap"
                             >
                               Resume Session
                             </Link>
