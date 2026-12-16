@@ -2055,6 +2055,7 @@ const ClassroomTeacher = () => {
                       joinedStudents,
                       totalQuestions: effectiveTotalQuestions,
                       topic: currentQuiz?.category || sessionCode,
+                      releaseCardsToo: true,
                       questions: questions.slice(0, effectiveTotalQuestions).map((q) => ({
                         id: q.id,
                         question: q.question,
@@ -2177,11 +2178,13 @@ const ClassroomTeacher = () => {
                                 </button>
                               </div>
                             </div>
-                            {isExpanded && (
-                              <div className="p-3 sm:p-4 border-t border-base-300 bg-base-100/60">
-                                <AchievementCard {...cardData} />
+                            <div className={`grid transition-all duration-300 ease-in-out ${isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                              <div className="overflow-hidden">
+                                <div className="p-3 sm:p-4 border-t border-base-300 bg-base-100/60">
+                                  <AchievementCard {...cardData} />
+                                </div>
                               </div>
-                            )}
+                            </div>
                           </div>
                         );
                       })}

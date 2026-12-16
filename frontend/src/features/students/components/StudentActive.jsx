@@ -187,10 +187,11 @@ const StudentActive = () => {
 
     const fetchResult = () => {
       socket.emit("check_result", { sessionCode, roll: studentInfo.roll }, (res) => {
+        if (res?.summaryReleased) setSummaryReleased(true);
+        if (res?.cardsReleased) setCardsReleased(true);
         if (res?.success) {
           setPersonalResult(res.result);
           setSanitizedLeaderboard(res.leaderboard);
-          if (res.cardsReleased) setCardsReleased(true);
         }
       });
     };
@@ -642,62 +643,55 @@ const StudentActive = () => {
           {/* Centered Card on Big Screens */}
           <div className="relative z-10 flex-1 flex flex-col w-full md:flex-initial md:max-w-lg md:mx-auto md:my-auto md:rounded-3xl md:border md:border-white/15 md:bg-white/5 md:backdrop-blur-md md:p-6 md:shadow-2xl">
           {/* Header Content */}
-          <div className="relative z-10 flex flex-col items-center pt-8 md:pt-2 px-4 w-full">
-            {/* Pill */}
-            <div className="bg-gradient-to-r from-purple-800 to-indigo-900 border border-purple-400 rounded-full px-5 py-1.5 flex items-center gap-2 shadow-[0_0_15px_rgba(168,85,247,0.5)] mb-4">
-              <span className="text-yellow-400 text-sm">👑</span>
-              <span className="text-white text-xs font-black tracking-widest uppercase">Result Released</span>
-              <span className="text-yellow-400 text-sm">✨</span>
-            </div>
-
+          <div className="relative z-10 flex flex-col items-center pt-4 sm:pt-5 px-3 w-full">
             {/* Title */}
-            <h2 className="text-white font-black text-3xl sm:text-4xl leading-tight mb-1">Congratulations,</h2>
-            <div className="flex items-center gap-2">
-              <span className="text-yellow-400 text-3xl drop-shadow-md">›</span>
-              <h3 className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-500 font-black text-3xl sm:text-4xl italic drop-shadow-md">
+            <h2 className="text-white font-black text-2xl sm:text-3xl leading-tight">Congratulations,</h2>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="text-yellow-400 text-2xl drop-shadow-md">›</span>
+              <h3 className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-500 font-black text-2xl sm:text-3xl italic drop-shadow-md">
                 {studentInfo.name}!
               </h3>
-              <span className="text-yellow-400 text-3xl drop-shadow-md">‹</span>
-              <span className="text-2xl ml-1 -rotate-12 drop-shadow-md">🎓</span>
+              <span className="text-yellow-400 text-2xl drop-shadow-md">‹</span>
+              <span className="text-xl ml-0.5 -rotate-12 drop-shadow-md">🎓</span>
             </div>
           </div>
 
-          {/* Trophy Area */}
-          <div className="relative z-10 flex justify-center items-center mt-10 mb-8 flex-1 min-h-[220px]">
+          {/* Compact Trophy Area */}
+          <div className="relative z-10 flex justify-center items-center mt-3 mb-3 min-h-[115px] sm:min-h-[130px]">
             {/* Pedestal Base */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-48 h-12 rounded-[100%] bg-purple-900/50 border border-purple-500/50 shadow-[0_0_30px_rgba(168,85,247,0.6)]" />
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-40 h-10 rounded-[100%] bg-purple-800 border-2 border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.8)]" />
-            
+            <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-32 h-7 rounded-[100%] bg-purple-900/50 border border-purple-500/50 shadow-[0_0_20px_rgba(168,85,247,0.5)]" />
+            <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-24 h-6 rounded-[100%] bg-purple-800 border-2 border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.7)]" />
+
             {/* Rotating Rings */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border border-yellow-500/20 rounded-full ring-spin rotate-[60deg] scale-y-50" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 border-2 border-indigo-400/30 rounded-full ring-spin rotate-[-30deg] scale-y-50" style={{animationDirection: "reverse"}} />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 border border-yellow-500/20 rounded-full ring-spin rotate-[60deg] scale-y-50" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 border border-indigo-400/30 rounded-full ring-spin rotate-[-30deg] scale-y-50" style={{animationDirection: "reverse"}} />
 
             {/* Glowing Backdrop */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-yellow-500/20 rounded-full blur-2xl glow-pulse" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-yellow-500/20 rounded-full blur-xl glow-pulse" />
 
             {/* Trophy Icon */}
-            <div className="trophy-bounce text-[120px] select-none leading-none relative z-10" style={{filter:"drop-shadow(0 10px 25px rgba(251,191,36,0.6))"}}>
+            <div className="trophy-bounce text-[68px] sm:text-[76px] select-none leading-none relative z-10" style={{filter:"drop-shadow(0 8px 18px rgba(251,191,36,0.55))"}}>
               🏆
             </div>
 
             {/* Rank Badge attached to Trophy */}
-            <div className="absolute bottom-10 right-[calc(50%-55px)] w-14 h-14 rounded-full bg-gradient-to-br from-yellow-300 to-amber-600 p-[3px] shadow-2xl z-20">
+            <div className="absolute bottom-3 right-[calc(50%-38px)] w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-yellow-300 to-amber-600 p-[2px] shadow-xl z-20">
               <div className="w-full h-full rounded-full bg-gradient-to-b from-yellow-100 to-yellow-400 flex flex-col items-center justify-center shadow-inner">
-                <span className="text-amber-900 font-black text-xl leading-none tracking-tighter">#{myRank}</span>
+                <span className="text-amber-900 font-black text-xs sm:text-sm leading-none tracking-tighter">#{myRank}</span>
               </div>
             </div>
           </div>
 
           {/* Bottom Card Area */}
-          <div className="relative z-10 px-4 w-full flex flex-col gap-3 pb-6">
+          <div className="relative z-10 px-3 sm:px-4 w-full flex flex-col gap-2.5 pb-4">
             {/* Score Box */}
-            <div className="bg-white/10 backdrop-blur-md border border-white/20 shadow-[0_0_20px_rgba(255,255,255,0.05)] rounded-2xl p-4 flex flex-col items-center relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[#2b175c]/95 via-[#211542]/95 to-[#160d33]/95 backdrop-blur-md border border-purple-500/40 shadow-[0_0_24px_rgba(139,43,226,0.25)] rounded-2xl py-3 px-4 flex flex-col items-center relative overflow-hidden">
               {/* Internal glow */}
-              <div className="absolute top-0 w-full h-1 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-              
-              <div className="flex items-center gap-2 mb-1 text-white/90">
-                <span className="text-yellow-400 text-sm">👑</span>
-                <span className="font-bold text-sm tracking-widest uppercase">Your Score</span>
+              <div className="absolute top-0 w-full h-0.5 bg-gradient-to-r from-transparent via-purple-400/60 to-transparent" />
+
+              <div className="flex items-center gap-1.5 mb-0.5 text-white/90">
+                <span className="text-yellow-400 text-xs">👑</span>
+                <span className="font-bold text-xs tracking-widest uppercase">Your Score</span>
               </div>
               
               <div className="flex items-center gap-6">

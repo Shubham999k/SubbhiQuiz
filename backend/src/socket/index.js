@@ -631,7 +631,7 @@ export const setupSocket = (io) => {
     // EXISTING: Teacher releases leaderboard results
     // Extended to also store questions + participant answers for summary
     // ─────────────────────────────────────────────────────────────
-    socket.on("release_results", ({ sessionCode, studentScores, joinedStudents, totalQuestions, questions, cumulativeAnswers, topic }) => {
+    socket.on("release_results", ({ sessionCode, studentScores, joinedStudents, totalQuestions, questions, cumulativeAnswers, topic, releaseCardsToo }) => {
       if (socket.user?.role !== "teacher") return;
       if (!sessionCode || !studentScores || !joinedStudents) return;
 
@@ -676,6 +676,7 @@ export const setupSocket = (io) => {
       session.leaderboard = sanitizedLeaderboard;
       session.totalQuestions = totalQuestions;
       if (topic) session.topic = topic;
+      if (releaseCardsToo) session.cardsReleased = true;
 
       // NEW: store questions + cumulative answers for summary feature
       if (questions) {
@@ -711,12 +712,17 @@ export const setupSocket = (io) => {
               topic: session.topic,
             },
             leaderboard: session.leaderboard,
+            summaryReleased: !!session.summaryReleased,
             cardsReleased: !!session.cardsReleased,
           });
           return;
         }
       }
-      callback({ success: false });
+      callback({
+        success: false,
+        summaryReleased: !!session?.summaryReleased,
+        cardsReleased: !!session?.cardsReleased,
+      });
     });
 
     // ─────────────────────────────────────────────────────────────
