@@ -35,6 +35,26 @@
   }
 }
 
+/* Rose Theme (#f43f5e) — placed outside @layer base to override FlyonUI :root defaults */
+html[data-theme="rose"] {
+  --color-primary: #f43f5e !important;
+  --color-primary-content: #ffffff !important;
+  --color-secondary: #e11d48 !important;
+  --color-secondary-content: #ffffff !important;
+  --color-accent: #fb7185 !important;
+  --color-accent-content: #ffffff !important;
+  --color-neutral: #1f2937 !important;
+  --color-neutral-content: #ffffff !important;
+  --color-info: #0ea5e9 !important;
+  --color-info-content: #ffffff !important;
+  --color-success: #10b981 !important;
+  --color-success-content: #ffffff !important;
+  --color-warning: #f59e0b !important;
+  --color-warning-content: #ffffff !important;
+  --color-error: #dc2626 !important;
+  --color-error-content: #ffffff !important;
+}
+
 @layer utilities {
   .animate-marquee {
     display: inline-block;

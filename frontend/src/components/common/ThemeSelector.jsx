@@ -45,6 +45,7 @@ const ThemeSelector = ({ className = "", defaultTheme = "pastel", forceTheme }) 
     { value: "mintlify", label: "Mintlify" },
     { value: "pastel", label: "Pastel" },
     { value: "perplexity", label: "Perplexity" },
+    { value: "rose", label: "Rose" },
     { value: "shadcn", label: "Shadcn" },
     { value: "slack", label: "Slack" },
   ];
