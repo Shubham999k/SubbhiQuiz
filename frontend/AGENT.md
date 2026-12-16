@@ -223,6 +223,84 @@ All UI work must meet WCAG 2.1 AA.
 - Dynamic content updates (toasts, validation errors) use appropriate ARIA live regions.
 - Run automated checks (axe via Playwright or jest-axe) on critical pages.
 
+### 6.2 Responsive Layout
+
+- Build mobile-first: base styles target the smallest screen, and `min-width` media queries add complexity for larger screens.
+- Define breakpoints once as design tokens (for example, `--bp-sm: 640px`, `--bp-md: 768px`, `--bp-lg: 1024px`, `--bp-xl: 1280px`) and reuse them. Do not hard-code breakpoint values in components.
+- Prefer CSS Grid and Flexbox with `gap`, `minmax()`, `auto-fit` and `auto-fill` over fixed widths and float-based layouts.
+- Use container queries (`@container`) for components that appear in different-width slots, so a component responds to its container rather than the viewport.
+- Use `max-width: 100%` on images, media and embeds. Use `aspect-ratio` to reserve space and prevent layout shift.
+- Never rely on fixed heights for content containers. Let content grow, or use `min-height`.
+- Test at 320px, 375px, 768px, 1024px and 1440px widths, plus landscape phone orientation.
+- Use the viewport meta tag `width=device-width, initial-scale=1`. Do not disable user zoom (`maximum-scale=1` and `user-scalable=no` are prohibited).
+
+### 6.3 Fluid Typography and Spacing
+
+- Set font sizes, padding, margins and gaps with `clamp(min, preferred, max)` on the design-token layer. Example: `--font-size-body: clamp(0.9375rem, 0.85rem + 0.3vw, 1.0625rem);`
+- Use `rem` for font sizes and `em` or `rem` for spacing. Do not use `px` for font sizes, so user browser-level font settings are respected.
+- Define a spacing scale as tokens (for example, `--space-2` through `--space-12`) and make larger steps fluid with `clamp()`. Components reference tokens, never raw values.
+- Set line height as a unitless value (1.4 to 1.6 for body text) so it scales with font size.
+- Cap line length at roughly 45 to 75 characters for reading content (`max-width: 65ch`).
+- Keep touch targets at least 44 by 44 CSS pixels on touch devices.
+- Avoid `vw`-only font sizing without a `rem` component, because text can become unreadable when zoomed.
+
+### 6.4 Text Overflow: Truncation and Marquee
+
+Truncation (default behavior):
+- Use single-line ellipsis for labels, titles and table cells:
+  ```css
+  .truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  ```
+- Use multi-line clamping for cards and summaries with `-webkit-line-clamp` (or the standard `line-clamp` once broadly supported), and always provide the full text through a `title` attribute, a tooltip, or an expandable element.
+- Flex and grid children that contain truncated text must set `min-width: 0`. Without it, the ellipsis does not appear and the layout overflows.
+- Do not truncate essential content such as error messages, legal text, prices, or form instructions.
+- Truncated text that is not fully visible must remain available to screen readers. Either keep the full text in the DOM or provide an accessible alternative.
+
+Marquee (scrolling text):
+- Use marquee only for non-essential, decorative or ticker-style content (for example, announcements or a status banner).
+- Do not use marquee for content users must read to complete a task.
+- Animate only when the text overflows its container. Short text stays static.
+- Pause on hover and on focus, and provide a pause control for content that moves continuously for more than five seconds.
+- Respect `prefers-reduced-motion`: show static, truncated text instead of animation.
+- For seamless looping, duplicate the content and mark the duplicate `aria-hidden="true"`. Do not use the deprecated `<marquee>` element.
+- Keep the animation on `transform` (not `left` or `margin`) to avoid layout work and jank.
+
+Example:
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll var(--marquee-duration, 12s) linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+```
+
+### 6.5 Pull-to-Refresh and Overscroll Effects
+
+- Implement pull-to-refresh only on touch-capable, scrollable views where refreshing data is meaningful (feeds, lists, dashboards). Do not add it to form pages or pages where a pull gesture could lose unsaved input.
+- Use a library that is already in the project, or a small, well-tested hook. Do not add a dependency for this alone without an approved ADR.
+- Trigger refresh only when the page is scrolled to the top. Check scroll position before handling the gesture so normal scrolling is never blocked.
+- Show a visible indicator while pulling, a loading state while refreshing, and a clear success or failure state afterward. Announce the result to screen readers with a live region.
+- Animate with `transform` and `opacity` only. Use `touch-action` and `overscroll-behavior: contain` on the scroll container to prevent unwanted browser bounce or page-level pull gestures.
+- Provide a non-gesture refresh control (a button) for keyboard, desktop and accessibility users.
+- Debounce refresh requests and cancel in-flight requests on unmount to avoid duplicate API calls and memory leaks.
+- Respect `prefers-reduced-motion` by replacing animated indicators with a static spinner or text.
+
 ---
 
 ## 7. Backend Performance and Database
