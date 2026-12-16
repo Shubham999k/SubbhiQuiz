@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { useClassroomSync } from "../../../features/classroom/hooks/useClassroomSync";
 import { Clock, CheckCircle2, Maximize, Users, Trophy } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { buildSafeJoinUrl } from "../../../utils/urlSanitizer";
 
 const ClassroomProjector = () => {
   const { quizId } = useParams();
@@ -164,16 +165,7 @@ const ClassroomProjector = () => {
     );
   }
 
-  const serverHostname =
-    window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1"
-      ? typeof __LOCAL_IP__ !== "undefined"
-        ? __LOCAL_IP__
-        : window.location.hostname
-      : window.location.hostname;
-  const joinUrl = import.meta.env.DEV 
-    ? `${window.location.protocol}//${serverHostname}:${window.location.port}/student/join?session=${sessionCode}` 
-    : `${window.location.origin}/student/join?session=${sessionCode}`;
+  const joinUrl = buildSafeJoinUrl(sessionCode);
 
   // Show Lobby / QR View if quiz hasn't started or teacher toggles Show QR
   if (!quizStarted || showQR) {

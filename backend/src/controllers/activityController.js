@@ -1,6 +1,7 @@
 import ActivityLog from "../models/ActivityLog.js";
 import CustomQuiz from "../models/CustomQuiz.js";
 import QuizResult from "../models/QuizResult.js";
+import { getSafeErrorMessage } from "../utils/safeError.js";
 
 // @desc    Get activity logs
 // @route   GET /api/activity
@@ -10,7 +11,7 @@ export const getActivityLogs = async (req, res) => {
     const logs = await ActivityLog.find({ user: req.user._id }).sort({ createdAt: -1 });
     res.json(logs);
   } catch (error) {
-    res.status(500).json({ message: "Server error fetching activity logs", error: error.message });
+    res.status(500).json({ message: "Server error fetching activity logs", error: getSafeErrorMessage(error) });
   }
 };
 
@@ -29,7 +30,7 @@ export const deleteActivityLog = async (req, res) => {
     await log.deleteOne();
     res.json({ message: "Activity log removed" });
   } catch (error) {
-    res.status(500).json({ message: "Server error deleting activity log", error: error.message });
+    res.status(500).json({ message: "Server error deleting activity log", error: getSafeErrorMessage(error) });
   }
 };
 
@@ -48,7 +49,7 @@ export const deleteOldActivityLogs = async (req, res) => {
     
     res.json({ message: "Old activity logs removed" });
   } catch (error) {
-    res.status(500).json({ message: "Server error deleting old activity logs", error: error.message });
+    res.status(500).json({ message: "Server error deleting old activity logs", error: getSafeErrorMessage(error) });
   }
 };
 
@@ -67,7 +68,7 @@ export const deleteWeekOldActivityLogs = async (req, res) => {
     
     res.json({ message: "Activity logs older than 7 days removed" });
   } catch (error) {
-    res.status(500).json({ message: "Server error deleting old activity logs", error: error.message });
+    res.status(500).json({ message: "Server error deleting old activity logs", error: getSafeErrorMessage(error) });
   }
 };
 
@@ -79,7 +80,7 @@ export const clearAllActivityLogs = async (req, res) => {
     await ActivityLog.deleteMany({ user: req.user._id });
     res.json({ message: "All activity logs removed" });
   } catch (error) {
-    res.status(500).json({ message: "Server error clearing activity logs", error: error.message });
+    res.status(500).json({ message: "Server error clearing activity logs", error: getSafeErrorMessage(error) });
   }
 };
 
@@ -126,6 +127,6 @@ export const restoreActivityLog = async (req, res) => {
 
     res.json({ message: "Item restored successfully", log });
   } catch (error) {
-    res.status(500).json({ message: "Server error restoring item", error: error.message });
+    res.status(500).json({ message: "Server error restoring item", error: getSafeErrorMessage(error) });
   }
 };

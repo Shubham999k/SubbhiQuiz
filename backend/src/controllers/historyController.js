@@ -1,6 +1,7 @@
 import QuizResult from "../models/QuizResult.js";
 import { logActivity } from "../utils/logger.js";
 import { calculateSpeedScore } from "../utils/scoring.js";
+import { getSafeErrorMessage } from "../utils/safeError.js";
 
 // @desc    Get user quiz history
 // @route   GET /api/history
@@ -19,7 +20,7 @@ export const getHistory = async (req, res) => {
       .lean();
     res.json(history);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -84,7 +85,7 @@ export const submitResult = async (req, res) => {
 
     res.status(201).json(result);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -104,7 +105,7 @@ export const getHistoryById = async (req, res) => {
     
     res.json(history);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -133,7 +134,7 @@ export const clearHistory = async (req, res) => {
     );
     res.json({ message: "History cleared successfully" });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -164,6 +165,6 @@ export const deleteHistoryItem = async (req, res) => {
     
     res.json({ message: "History item deleted successfully" });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };

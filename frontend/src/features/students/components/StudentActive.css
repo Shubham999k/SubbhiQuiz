@@ -1,0 +1,27 @@
+@keyframes floatRibbon {
+  0%   { transform: translateY(0px) rotate(var(--rot)); opacity: 1; }
+  50%  { transform: translateY(18px) rotate(calc(var(--rot) + 10deg)); opacity: 0.9; }
+  100% { transform: translateY(0px) rotate(var(--rot)); opacity: 1; }
+}
+
+@keyframes bounceTrophy {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  25%      { transform: translateY(-5px) scale(1.02) rotate(-2deg); }
+  50%      { transform: translateY(-10px) scale(1.05) rotate(0deg); }
+  75%      { transform: translateY(-5px) scale(1.02) rotate(2deg); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%      { opacity: 0.8; transform: scale(1.2); }
+}
+
+@keyframes spinSlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.ribbon-float { animation: floatRibbon 3s ease-in-out infinite; }
+.trophy-bounce { animation: bounceTrophy 3s ease-in-out infinite; }
+.glow-pulse { animation: glowPulse 3s ease-in-out infinite; }
+.ring-spin { animation: spinSlow 10s linear infinite; }

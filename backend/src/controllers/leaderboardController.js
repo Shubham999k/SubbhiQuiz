@@ -2,6 +2,7 @@ import QuizResult from "../models/QuizResult.js";
 import User from "../models/User.js";
 import mongoose from "mongoose";
 import { logActivity } from "../utils/logger.js";
+import { getSafeErrorMessage } from "../utils/safeError.js";
 
 // @desc    Get leaderboard
 // @route   GET /api/leaderboard
@@ -63,7 +64,7 @@ export const getLeaderboard = async (req, res) => {
 
     res.json(leaderboard);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -75,7 +76,7 @@ export const getPlayedCategories = async (req, res) => {
     const categories = await QuizResult.distinct("category", { userId: new mongoose.Types.ObjectId(req.user._id) });
     res.json(categories);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -122,6 +123,6 @@ export const deleteStudentFromLeaderboard = async (req, res) => {
     
     res.json({ message: "Student removed from leaderboard successfully" });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };

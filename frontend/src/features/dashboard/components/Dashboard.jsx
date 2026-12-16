@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Loader from "../../../components/common/Loader";
 import toast from "react-hot-toast";
+import { extractSafeSessionFromUrl } from "../../../utils/urlSanitizer";
 
 // Lazy-load QRScannerModal — html5-qrcode is a large library (~300KB) only
 // needed when the user clicks "Join Classroom". Keep it out of the initial chunk.
@@ -154,32 +155,13 @@ const Dashboard = () => {
   );
 
   const handleScan = (url, via = "qr") => {
-    const raw = (url || "").trim();
-    if (!raw) return;
-
-    if (/^[A-Za-z0-9]{6}$/.test(raw)) {
+    const safeSession = extractSafeSessionFromUrl(url);
+    if (safeSession) {
       setIsScannerOpen(false);
-      navigate(`/student/join?session=${raw.toUpperCase()}&via=${encodeURIComponent(via)}`);
+      navigate(
+        `/student/join?session=${encodeURIComponent(safeSession)}&via=${encodeURIComponent(via)}`
+      );
       return;
-    }
-
-    const sessionMatch = raw.match(/[?&]session=([A-Za-z0-9]+)/i);
-    if (sessionMatch?.[1]) {
-      setIsScannerOpen(false);
-      navigate(`/student/join?session=${sessionMatch[1].toUpperCase()}&via=${encodeURIComponent(via)}`);
-      return;
-    }
-
-    try {
-      const urlObj = new URL(raw);
-      const sessionParam = urlObj.searchParams.get("session");
-      if (sessionParam) {
-        setIsScannerOpen(false);
-        navigate(`/student/join?session=${sessionParam}&via=${encodeURIComponent(via)}`);
-        return;
-      }
-    } catch {
-      // Not a full URL
     }
 
     toast.error("Invalid classroom QR code. Please scan the class QR or enter the 6-letter code.");

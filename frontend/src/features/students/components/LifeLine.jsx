@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 
 /**
- * ChiragLifeline — Magical lamp lifeline UI component
+ * LifeLine — Lifeline UI component
  *
  * Props:
  *  lifelinesRemaining {number}  0 | 1 | 2
@@ -9,7 +9,7 @@ import React, { useState, useEffect } from "react";
  *  disabled           {boolean}  disable when question answered or quiz paused
  *  onHintReceived     {function(hintOption)}  called when hint is ready to show
  */
-const ChiragLifeline = ({ lifelinesRemaining = 2, onActivate, disabled = false, onHintReceived }) => {
+const LifeLine = ({ lifelinesRemaining = 2, onActivate, disabled = false, onHintReceived }) => {
   const [animState, setAnimState] = useState("idle"); // idle | glowing | jinni-out | hint | returning
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -21,24 +21,19 @@ const ChiragLifeline = ({ lifelinesRemaining = 2, onActivate, disabled = false, 
     setIsAnimating(true);
     setAnimState("glowing");
 
-    // Glow → Jinni emerges
     await delay(400);
     setAnimState("jinni-out");
 
-    // Request lifeline from server
     const result = onActivate ? await onActivate() : { success: false };
 
     if (result?.success) {
       setAnimState("hint");
       if (onHintReceived) onHintReceived(result.hintOption);
-
-      // Hold hint state
       await delay(2200);
     } else {
       await delay(300);
     }
 
-    // Jinni returns
     setAnimState("returning");
     await delay(600);
     setAnimState("idle");
@@ -52,20 +47,18 @@ const ChiragLifeline = ({ lifelinesRemaining = 2, onActivate, disabled = false, 
       <button
         onClick={handleClick}
         disabled={!canUse}
-        title={isEmpty ? "No lifelines remaining" : `${lifelinesRemaining} lifeline${lifelinesRemaining !== 1 ? "s" : ""} remaining — Click Chirag`}
+        title={isEmpty ? "No lifelines remaining" : `${lifelinesRemaining} lifeline${lifelinesRemaining !== 1 ? "s" : ""} remaining — Click Life Line`}
         className={`relative flex flex-col items-center transition-all duration-300 focus:outline-none group
           ${canUse ? "cursor-pointer hover:scale-110 active:scale-95" : "cursor-not-allowed opacity-50"}
         `}
-        aria-label={`Chirag lifeline — ${lifelinesRemaining} remaining`}
+        aria-label={`Life Line — ${lifelinesRemaining} remaining`}
       >
-        {/* Count badge absolute top-right */}
         <div
           className={`absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow-md z-30 transition-all duration-300 border border-white
             ${isEmpty ? "bg-gray-400 text-white" : "bg-green-500 text-white"}`}
         >
           {lifelinesRemaining}
         </div>
-        {/* Jinni smoke / character */}
         <div
           className={`absolute transition-all duration-700 pointer-events-none z-10 flex flex-col items-center justify-center
             ${animState === "jinni-out" || animState === "hint"
@@ -76,7 +69,6 @@ const ChiragLifeline = ({ lifelinesRemaining = 2, onActivate, disabled = false, 
           `}
           style={{ transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)" }}
         >
-          {/* Hint Bubble / Jinni */}
           <div
             className={`w-20 h-20 rounded-full flex items-center justify-center text-5xl shadow-2xl z-20 relative
               ${animState === "hint"
@@ -93,17 +85,15 @@ const ChiragLifeline = ({ lifelinesRemaining = 2, onActivate, disabled = false, 
             {animState === "hint" ? "✨" : "🧞"}
           </div>
 
-          {/* Trailing Smoke for the Jinni */}
           {(animState === "jinni-out" || animState === "hint") && (
             <div className="absolute -bottom-8 w-12 h-16 flex flex-col items-center justify-end z-10 pointer-events-none opacity-60">
-               <div className="w-8 h-8 bg-purple-400/50 rounded-full blur-md animate-smoke-1"></div>
-               <div className="w-6 h-6 bg-purple-300/40 rounded-full blur-sm animate-smoke-2 -mt-3"></div>
-               <div className="w-4 h-4 bg-indigo-300/30 rounded-full blur-sm animate-smoke-3 -mt-2"></div>
+              <div className="w-8 h-8 bg-purple-400/50 rounded-full blur-md animate-smoke-1"></div>
+              <div className="w-6 h-6 bg-purple-300/40 rounded-full blur-sm animate-smoke-2 -mt-3"></div>
+              <div className="w-4 h-4 bg-indigo-300/30 rounded-full blur-sm animate-smoke-3 -mt-2"></div>
             </div>
           )}
         </div>
 
-        {/* Glow ring when activating */}
         {(animState === "glowing" || animState === "jinni-out" || animState === "hint") && (
           <div
             className="absolute inset-0 rounded-full animate-ping"
@@ -118,7 +108,6 @@ const ChiragLifeline = ({ lifelinesRemaining = 2, onActivate, disabled = false, 
           />
         )}
 
-        {/* Lamp Image */}
         <div
           className={`transition-all duration-300 z-20 relative flex items-center justify-center
             ${animState === "glowing" || animState === "jinni-out" || animState === "hint"
@@ -132,18 +121,14 @@ const ChiragLifeline = ({ lifelinesRemaining = 2, onActivate, disabled = false, 
             filter: animState === "hint" ? "drop-shadow(0 0 20px gold)" : undefined,
           }}
         >
-          <img src="/chirag.png" alt="Chirag Lamp" className="w-20 h-20 object-contain" />
+          <img src="/lifeline.png" alt="Life Line" className="w-20 h-20 object-contain" />
         </div>
       </button>
 
-      {/* Removed old count badge */}
-
-      {/* Label */}
       <span className={`text-[10px] font-bold uppercase tracking-wider ${isEmpty ? "text-base-content/30" : "text-base-content/60"}`}>
-        Chirag
+        Life Line
       </span>
 
-      {/* Smoke animation keyframes */}
       <style>{`
         @keyframes smoke-1 {
           0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 0; }
@@ -168,9 +153,8 @@ const ChiragLifeline = ({ lifelinesRemaining = 2, onActivate, disabled = false, 
   );
 };
 
-// Small delay utility
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export default ChiragLifeline;
+export default LifeLine;

@@ -2,6 +2,7 @@ import Category from "../models/Category.js";
 import Question from "../models/Question.js";
 import CustomQuiz from "../models/CustomQuiz.js";
 import { logActivity } from "../utils/logger.js";
+import { getSafeErrorMessage } from "../utils/safeError.js";
 
 // @desc    Get all categories
 // @route   GET /api/quiz/categories
@@ -11,7 +12,7 @@ export const getCategories = async (req, res) => {
     const categories = await Category.find({});
     res.json(categories);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -39,7 +40,7 @@ export const getQuestions = async (req, res) => {
 
     res.json(selected);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -106,7 +107,7 @@ export const saveCustomQuiz = async (req, res) => {
     res.status(201).json(result);
   } catch (error) {
     console.error("Save custom quiz error:", error);
-    res.status(500).json({ message: error.message || error.toString() });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -120,7 +121,7 @@ export const getCustomQuizzes = async (req, res) => {
     });
     res.json(quizzes);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -147,7 +148,7 @@ export const deleteCustomQuiz = async (req, res) => {
     );
     res.json({ message: "Quiz removed successfully" });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -182,7 +183,7 @@ export const studentJoinQuiz = async (req, res) => {
     
     res.json({ token, studentInfo: { name, roll, batch, sessionCode } });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
 
@@ -222,6 +223,6 @@ export const getStudentLeaderboard = async (req, res) => {
       leaderboard: session.leaderboard,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: getSafeErrorMessage(error) });
   }
 };
