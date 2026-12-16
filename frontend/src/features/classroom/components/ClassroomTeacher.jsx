@@ -2200,7 +2200,7 @@ const ClassroomTeacher = () => {
             {/* ── Left Column: Question Area / Waiting State ──────────────── */}
             <div className="lg:col-span-7 flex flex-col gap-4 min-h-0 h-full">
               {!quizStarted ? (
-                <div className="bg-base-100 rounded-md shadow-sm border border-base-200 flex flex-col justify-between p-4 sm:p-6 relative overflow-hidden flex-1 min-h-0 gap-5">
+                <div className="bg-base-100 rounded-xl shadow-sm border border-base-200 flex flex-col justify-between p-4 sm:p-6 relative overflow-hidden flex-1 min-h-0 gap-5">
 
                   {/* ── Top Aligned Bar ──────────────────────────────────── */}
                   <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-base-200/80">
