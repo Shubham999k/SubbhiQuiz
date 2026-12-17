@@ -305,9 +305,6 @@ const ClassroomTeacher = () => {
               onLockStudent={handleLockStudent}
               onUnlockStudent={handleUnlockStudent}
               onRemoveStudent={handleRemoveStudent}
-              setJoinedStudents={session.setJoinedStudents}
-              setStudentScores={session.setStudentScores}
-              setStudentCorrectCount={session.setStudentCorrectCount}
             />
           </div>
         )}

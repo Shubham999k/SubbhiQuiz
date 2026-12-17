@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useMemo, memo } from "react";
-import toast from "react-hot-toast";
 import {
   Users,
   ChevronRight,
@@ -25,9 +24,6 @@ const LiveStudentsPanel = memo(function LiveStudentsPanel({
   onLockStudent,
   onUnlockStudent,
   onRemoveStudent,
-  setJoinedStudents,
-  setStudentScores,
-  setStudentCorrectCount,
 }) {
   const [studentFilter, setStudentFilter] = useState("all");
   const filterTabsRef = useRef(null);
@@ -85,29 +81,6 @@ const LiveStudentsPanel = memo(function LiveStudentsPanel({
       return true;
     });
   }, [joinedStudents, studentViolations, studentFilter, searchQuery]);
-
-  const loadDemoStudents = () => {
-    const firstNames = [
-      "Aarav", "Priya", "Rohan", "Sneha", "Kabir", "Ananya", "Vikram", "Meera",
-      "Arjun", "Diya", "Ishaan", "Kavya", "Aditya", "Nisha", "Siddharth",
-    ];
-    const lastNames = [
-      "Sharma", "Verma", "Mehta", "Patel", "Singh", "Gupta", "Joshi", "Nair", "Reddy", "Kapoor",
-    ];
-    const demos = Array.from({ length: 45 }, (_, i) => ({
-      name: `${firstNames[i % firstNames.length]} ${lastNames[Math.floor(i / firstNames.length) % lastNames.length]}`,
-      roll: `DEMO-${String(i + 1).padStart(2, "0")}`,
-      batch: i % 2 === 0 ? "CS-A" : "CS-B",
-      score: Math.max(100, 980 - i * 18),
-      correct: Math.max(1, 10 - Math.floor(i / 5)),
-    }));
-    setJoinedStudents(
-      demos.map(({ name, roll, batch }) => ({ name, roll, batch, isFocused: true, violations: 0 }))
-    );
-    setStudentScores(Object.fromEntries(demos.map((d) => [d.roll, d.score])));
-    setStudentCorrectCount(Object.fromEntries(demos.map((d) => [d.roll, d.correct])));
-    toast.success("Loaded 45 demo students!");
-  };
 
   const totalPages = Math.max(1, Math.ceil(filteredStudents.length / 7));
   const pages = [];
@@ -322,14 +295,6 @@ const LiveStudentsPanel = memo(function LiveStudentsPanel({
                   ? "Students will appear here once they join the quiz."
                   : "Try adjusting your search or filter."}
               </p>
-              {joinedStudents.length === 0 && (
-                <button
-                  onClick={loadDemoStudents}
-                  className="mt-3 px-3.5 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary border border-primary/30 text-xs font-bold transition-colors"
-                >
-                  Load 45 Demo Students
-                </button>
-              )}
             </div>
           )}
         </div>
@@ -455,14 +420,6 @@ const LiveStudentsPanel = memo(function LiveStudentsPanel({
                             ? "Students will appear here once they join the quiz."
                             : "Try adjusting your search or filter."}
                         </p>
-                        {joinedStudents.length === 0 && (
-                          <button
-                            onClick={loadDemoStudents}
-                            className="mt-3 px-3.5 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary border border-primary/30 text-xs font-bold transition-colors"
-                          >
-                            Load 10 Demo Students
-                          </button>
-                        )}
                       </div>
                     </td>
                   </tr>
