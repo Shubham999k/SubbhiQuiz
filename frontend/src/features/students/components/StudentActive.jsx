@@ -23,6 +23,7 @@ import AchievementModal from "../../achievement/AchievementModal";
 import StudentWaitingView from "./StudentWaitingView";
 import StudentLeaderboardView from "./StudentLeaderboardView";
 import StudentLockedView from "./StudentLockedView";
+import StudentSummary from "./StudentSummary";
 import "./StudentActive.css";
 
 const StudentActive = () => {
@@ -39,6 +40,10 @@ const StudentActive = () => {
     sanitizedLeaderboard,
     showLeaderboard,
     setShowLeaderboard,
+    showSummary,
+    setShowSummary,
+    summaryData,
+    fetchSummaryData,
     lifelinesRemaining,
     hintOption,
     isActivatingLifeline,
@@ -78,6 +83,23 @@ const StudentActive = () => {
 
   // ─── Quiz Completed views ─────────────────────────────────────────
   if (quizCompleted) {
+    const handleShowSummary = () => {
+      if (!summaryData) fetchSummaryData();
+      window.history.pushState({ view: "summary" }, "");
+      setShowSummary(true);
+    };
+
+    if (showSummary) {
+      return (
+        <StudentSummary
+          embedded
+          initialSummaryData={summaryData}
+          initialStudentInfo={studentInfo}
+          onBack={() => window.history.back()}
+        />
+      );
+    }
+
     if (showLeaderboard && sanitizedLeaderboard) {
       return (
         <StudentLeaderboardView
@@ -287,7 +309,7 @@ const StudentActive = () => {
 
               {summaryReleased && (
                 <button
-                  onClick={() => navigate(`/student/summary?session=${sessionCode}&roll=${studentInfo.roll}`)}
+                  onClick={handleShowSummary}
                   className="w-full py-2.5 sm:py-3 px-2.5 sm:px-4 rounded-xl bg-gradient-to-r from-yellow-300 to-amber-500 text-amber-950 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 shadow-md active:scale-95 transition-transform"
                 >
                   <BookMarked size={15} className="shrink-0" />
@@ -358,7 +380,7 @@ const StudentActive = () => {
       <StudentWaitingView
         summaryReleased={summaryReleased}
         cardsReleased={cardsReleased}
-        onOpenSummary={() => navigate(`/student/summary?session=${sessionCode}&roll=${studentInfo.roll}`)}
+        onOpenSummary={handleShowSummary}
         onOpenCardModal={() => setShowAchievementModal(true)}
       />
     );

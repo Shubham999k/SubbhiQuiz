@@ -25,9 +25,35 @@ export function useStudentActiveSession() {
 
   const [myAnswerData, setMyAnswerData] = useState({ index: -1, answer: null });
   const [localQIndex, setLocalQIndex] = useState(0);
-  const [personalResult, setPersonalResult] = useState(null);
-  const [sanitizedLeaderboard, setSanitizedLeaderboard] = useState(null);
+  const [personalResult, setPersonalResult] = useState(() => {
+    if (!sessionCode || !studentInfo?.roll) return null;
+    try {
+      const cached = sessionStorage.getItem(`student_result_cache_${sessionCode}_${studentInfo.roll}`);
+      return cached ? JSON.parse(cached).result || null : null;
+    } catch {
+      return null;
+    }
+  });
+  const [sanitizedLeaderboard, setSanitizedLeaderboard] = useState(() => {
+    if (!sessionCode || !studentInfo?.roll) return null;
+    try {
+      const cached = sessionStorage.getItem(`student_result_cache_${sessionCode}_${studentInfo.roll}`);
+      return cached ? JSON.parse(cached).leaderboard || null : null;
+    } catch {
+      return null;
+    }
+  });
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
+  const [summaryData, setSummaryData] = useState(() => {
+    if (!sessionCode || !studentInfo?.roll) return null;
+    try {
+      const cached = sessionStorage.getItem(`student_summary_cache_${sessionCode}_${studentInfo.roll}`);
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
+  });
 
   const [lifelinesRemaining, setLifelinesRemaining] = useState(2);
   const [hintOption, setHintOption] = useState(null);
@@ -35,7 +61,7 @@ export function useStudentActiveSession() {
 
   const [pleadStatus, setPleadStatus] = useState("idle");
   const [showExitModal, setShowExitModal] = useState(false);
-  const [summaryReleased, setSummaryReleased] = useState(false);
+  const [summaryReleased, setSummaryReleased] = useState(() => Boolean(summaryData));
   const [cardsReleased, setCardsReleased] = useState(false);
   const [showAchievementModal, setShowAchievementModal] = useState(false);
   const [checkResultTrigger, setCheckResultTrigger] = useState(0);
@@ -163,6 +189,14 @@ export function useStudentActiveSession() {
         if (res?.success) {
           setPersonalResult(res.result);
           setSanitizedLeaderboard(res.leaderboard);
+          try {
+            sessionStorage.setItem(
+              `student_result_cache_${sessionCode}_${studentInfo.roll}`,
+              JSON.stringify({ result: res.result, leaderboard: res.leaderboard })
+            );
+          } catch {
+            // ignore storage quota errors
+          }
         }
       });
     };
@@ -171,6 +205,35 @@ export function useStudentActiveSession() {
     socket.on("connect", fetchResult);
     return () => socket.off("connect", fetchResult);
   }, [socket, sessionCode, studentInfo, checkResultTrigger]);
+
+  // Prefetch & cache summary data as soon as summary is released so switching is instant
+  const fetchSummaryData = useCallback(() => {
+    if (!socket || !sessionCode || !studentInfo?.roll) return;
+    socket.emit("check_summary", { sessionCode, roll: studentInfo.roll }, (res) => {
+      if (res?.success) {
+        const nextSummary = {
+          myAnswers: res.myAnswers || {},
+          questions: res.questions || [],
+          studentInfo: res.studentInfo,
+        };
+        setSummaryData(nextSummary);
+        try {
+          sessionStorage.setItem(
+            `student_summary_cache_${sessionCode}_${studentInfo.roll}`,
+            JSON.stringify(nextSummary)
+          );
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+    });
+  }, [socket, sessionCode, studentInfo?.roll]);
+
+  useEffect(() => {
+    if (summaryReleased && !summaryData) {
+      fetchSummaryData();
+    }
+  }, [summaryReleased, summaryData, fetchSummaryData]);
 
   // Anti-cheating restrictions
   const handleViolation = useCallback(
@@ -305,16 +368,21 @@ export function useStudentActiveSession() {
 
   // Result screen back guard
   useEffect(() => {
-    if (!projectorState?.quizCompleted || !personalResult) return;
+    if (!projectorState?.quizCompleted) return;
+    if (!personalResult && !showSummary) return;
 
-    if (!showLeaderboard) {
+    if (!showLeaderboard && !showSummary) {
       window.history.pushState({ result: true }, "");
     }
 
     const handler = () => {
       if (showLeaderboard) {
         setShowLeaderboard(false);
-      } else {
+      } else if (showSummary) {
+        setShowSummary(false);
+      } else if (showAchievementModal) {
+        setShowAchievementModal(false);
+      } else if (personalResult) {
         setShowExitModal(true);
         window.history.pushState({ result: true }, "");
       }
@@ -322,7 +390,7 @@ export function useStudentActiveSession() {
 
     window.addEventListener("popstate", handler);
     return () => window.removeEventListener("popstate", handler);
-  }, [projectorState?.quizCompleted, personalResult, showLeaderboard]);
+  }, [projectorState?.quizCompleted, personalResult, showLeaderboard, showSummary, showAchievementModal]);
 
   return {
     sessionCode,
@@ -338,6 +406,10 @@ export function useStudentActiveSession() {
     sanitizedLeaderboard,
     showLeaderboard,
     setShowLeaderboard,
+    showSummary,
+    setShowSummary,
+    summaryData,
+    fetchSummaryData,
     lifelinesRemaining,
     hintOption,
     isActivatingLifeline,

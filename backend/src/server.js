@@ -6,6 +6,9 @@ import { setupSocket } from "./socket/index.js";
 const server = http.createServer(app);
 
 const io = new Server(server, {
+  transports: ["websocket", "polling"],
+  pingInterval: 10000,
+  pingTimeout: 5000,
   cors: {
     origin: process.env.CLIENT_URL || "*", // Allow specified client or any origin for local dev
     methods: ["GET", "POST"],

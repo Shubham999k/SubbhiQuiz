@@ -14,31 +14,54 @@ import { useClassroomSync } from "../../classroom/hooks/useClassroomSync";
  * - Student watermark overlay
  * - Visual card layout (not raw text)
  */
-const StudentSummary = () => {
+const StudentSummary = ({
+  embedded = false,
+  initialSummaryData = null,
+  initialStudentInfo = null,
+  onBack = null,
+}) => {
   const [searchParams] = useSearchParams();
   const sessionCode = searchParams.get("session");
-  const roll = searchParams.get("roll");
+  const roll = initialStudentInfo?.roll || searchParams.get("roll");
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(true);
+  const cachedSummary = (() => {
+    if (initialSummaryData) return initialSummaryData;
+    if (!sessionCode || !roll) return null;
+    try {
+      const raw = sessionStorage.getItem(`student_summary_cache_${sessionCode}_${roll}`);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const [loading, setLoading] = useState(!cachedSummary);
   const [error, setError] = useState("");
-  const [summaryData, setSummaryData] = useState(null); // { myAnswers, questions, studentInfo }
-  const [studentInfo, setStudentInfo] = useState(null);
+  const [summaryData, setSummaryData] = useState(cachedSummary); // { myAnswers, questions, studentInfo }
+  const [studentInfo, setStudentInfo] = useState(initialStudentInfo);
+
+  useEffect(() => {
+    if (initialSummaryData) {
+      setSummaryData(initialSummaryData);
+      setLoading(false);
+    }
+  }, [initialSummaryData]);
 
   // Load student info from localStorage
   useEffect(() => {
-    if (!sessionCode) return;
+    if (initialStudentInfo || !sessionCode) return;
     try {
       const saved = localStorage.getItem(`student_session_${sessionCode}`);
       if (saved) setStudentInfo(JSON.parse(saved));
     } catch {}
-  }, [sessionCode]);
+  }, [sessionCode, initialStudentInfo]);
 
-  // ── Fetch summary data via socket ──────────────────────────────
-  const { socket } = useClassroomSync(sessionCode, "student");
+  // ── Fetch summary data via socket (only when standalone, not embedded) ──
+  const { socket } = useClassroomSync(embedded ? null : sessionCode, "student");
 
   useEffect(() => {
-    if (!socket || !sessionCode || !roll) return;
+    if (embedded || !socket || !sessionCode || !roll) return;
 
     let fetched = false;
 
@@ -48,11 +71,20 @@ const StudentSummary = () => {
         fetched = true;
         setLoading(false);
         if (res?.success) {
-          setSummaryData({
+          const nextSummary = {
             myAnswers: res.myAnswers || {},
             questions: res.questions || [],
             studentInfo: res.studentInfo,
-          });
+          };
+          setSummaryData(nextSummary);
+          try {
+            sessionStorage.setItem(
+              `student_summary_cache_${sessionCode}_${roll}`,
+              JSON.stringify(nextSummary)
+            );
+          } catch {
+            // ignore storage quota errors
+          }
         } else if (res?.summaryReleased === false) {
           setError("The answer summary has not been released by your teacher yet.");
         } else {
@@ -62,16 +94,12 @@ const StudentSummary = () => {
     };
 
     if (socket.connected) {
-      // Join the session first so the socket is in the right room
-      socket.emit("join_session", sessionCode);
-      setTimeout(doFetch, 300);
+      doFetch();
     } else {
-      socket.on("connect", () => {
-        socket.emit("join_session", sessionCode);
-        setTimeout(doFetch, 300);
-      });
+      socket.on("connect", doFetch);
+      return () => socket.off("connect", doFetch);
     }
-  }, [socket, sessionCode, roll]);
+  }, [embedded, socket, sessionCode, roll]);
 
   // ── Copy protection ────────────────────────────────────────────
   useEffect(() => {
@@ -135,7 +163,7 @@ const StudentSummary = () => {
           <h2 className="text-2xl font-bold text-base-content mb-3">Summary Not Available</h2>
           <p className="text-base-content/70 mb-8">{error || "Your teacher hasn't released the answer summary yet."}</p>
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => (onBack ? onBack() : navigate(-1))}
             className="flex items-center justify-center gap-2 mx-auto px-6 py-3 bg-primary text-white rounded-xl font-bold hover:opacity-80 transition-colors"
           >
             <ArrowLeft size={18} /> Go Back
@@ -185,7 +213,7 @@ const StudentSummary = () => {
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-2 p-3 sm:p-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
-              onClick={() => navigate(-1)}
+              onClick={() => (onBack ? onBack() : navigate(-1))}
               className="p-2 hover:bg-white/10 rounded-xl transition-colors shrink-0"
             >
               <ArrowLeft size={20} className="text-white" />

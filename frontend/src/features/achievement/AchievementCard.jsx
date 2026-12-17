@@ -1,9 +1,34 @@
-import React from "react";
-import { User, Layers, Trophy, Calendar } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { User, Layers, Trophy, Calendar, Loader2 } from "lucide-react";
 import participationImg from "../../assets/achievement/participation.jpg";
 import rank1Img from "../../assets/achievement/rank-1.jpg";
 import rank2Img from "../../assets/achievement/rank-2.jpg";
 import rank3Img from "../../assets/achievement/rank-3.jpg";
+
+const loadedTemplateUrls = new Set();
+const TEMPLATE_IMAGES = [rank1Img, rank2Img, rank3Img, participationImg];
+
+const preloadImage = (src) =>
+  new Promise((resolve) => {
+    if (!src || loadedTemplateUrls.has(src)) {
+      resolve(true);
+      return;
+    }
+    const img = new Image();
+    img.onload = async () => {
+      if (typeof img.decode === "function") {
+        try {
+          await img.decode();
+        } catch {
+          // Ignore decode errors after onload; image is already available.
+        }
+      }
+      loadedTemplateUrls.add(src);
+      resolve(true);
+    };
+    img.onerror = () => resolve(false);
+    img.src = src;
+  });
 
 export const getAchievementTemplate = (rank) => {
   if (rank === 1) return { bg: rank1Img, label: "1st Rank", accent: "#f59e0b", pillBg: "rgba(69, 10, 10, 0.85)", nameColor: "#fde047" };
@@ -103,6 +128,40 @@ export const exportAchievementPng = async ({ rank, studentName, topic, scoreText
 
 const AchievementCard = ({ rank, studentName, topic, scoreText, dateText, className = "" }) => {
   const { bg, accent, pillBg, nameColor } = getAchievementTemplate(rank);
+  const [loadedSrc, setLoadedSrc] = useState(() => (loadedTemplateUrls.has(bg) ? bg : null));
+  const isLoaded = loadedSrc === bg || loadedTemplateUrls.has(bg);
+
+  useEffect(() => {
+    let active = true;
+    TEMPLATE_IMAGES.forEach((src) => {
+      if (src !== bg) preloadImage(src);
+    });
+    if (loadedTemplateUrls.has(bg)) {
+      setLoadedSrc(bg);
+      return undefined;
+    }
+    preloadImage(bg).then((ok) => {
+      if (active && ok) setLoadedSrc(bg);
+    });
+    return () => {
+      active = false;
+    };
+  }, [bg]);
+
+  if (!isLoaded) {
+    return (
+      <div
+        className={`relative w-full aspect-video rounded-2xl overflow-hidden shadow-2xl border border-base-300 bg-base-200/90 flex flex-col items-center justify-center gap-2.5 select-none ${className}`}
+        role="status"
+        aria-label="Loading achievement card"
+      >
+        <Loader2 className="w-7 h-7 animate-spin text-primary" />
+        <span className="text-xs font-semibold text-base-content/70">
+          Loading Achievement Card...
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div

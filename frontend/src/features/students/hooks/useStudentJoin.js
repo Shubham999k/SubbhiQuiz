@@ -164,10 +164,7 @@ export function useStudentJoin() {
 
       reauthenticateAndJoin(data.token);
       setIsWaitingForTeacher(true);
-
-      if (projectorState) {
-        broadcastEvent("STUDENT_JOIN", data.studentInfo);
-      }
+      broadcastEvent("STUDENT_JOIN", data.studentInfo);
     } catch (err) {
       setError(err.message || "Failed to join session.");
     }

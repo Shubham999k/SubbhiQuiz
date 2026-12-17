@@ -19,6 +19,8 @@ export const useClassroomSync = (
   } = {}
 ) => {
   const socketRef = useRef(null);
+  const [socketInstance, setSocketInstance] = useState(null);
+  const tokenRef = useRef(null);
   const [projectorState, setProjectorState] = useState(null);
 
   // Keep latest callbacks in a ref to avoid stale closures in socket listeners
@@ -67,20 +69,29 @@ export const useClassroomSync = (
         ? `${window.location.protocol}//${serverHostname}:5000`
         : "https://subbhiquiz.onrender.com");
 
-    const token = role === "student" 
-      ? localStorage.getItem(`student_token_${sessionCode}`) 
-      : localStorage.getItem("quiz_token");
+    const initialToken =
+      role === "student"
+        ? localStorage.getItem(`student_token_${sessionCode}`)
+        : localStorage.getItem("quiz_token");
+    tokenRef.current = initialToken;
 
     const socket = io(serverUrl, {
+      transports: ["websocket", "polling"],
       forceNew: true,
       reconnectionAttempts: 10,
-      reconnectionDelay: 1000,
-      auth: { token }
+      reconnectionDelay: 300,
+      reconnectionDelayMax: 2000,
+      timeout: 8000,
+      auth: { token: initialToken },
     });
     socketRef.current = socket;
 
     socket.on("connect", () => {
-      socket.emit("join_session", { sessionCode, token });
+      setSocketInstance(socket);
+      const activeToken = tokenRef.current;
+      if (activeToken) {
+        socket.emit("join_session", { sessionCode, token: activeToken });
+      }
       // Teacher registers to receive targeted events
       if (role === "teacher") {
         socket.emit("teacher_register", { sessionCode });
@@ -172,6 +183,7 @@ export const useClassroomSync = (
     }
 
     return () => {
+      setSocketInstance(null);
       socket.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -195,7 +207,7 @@ export const useClassroomSync = (
   /** Teacher/student sends generic student event */
   const broadcastEvent = useCallback(
     (type, payload) => {
-      if (socketRef.current?.connected) {
+      if (socketRef.current) {
         socketRef.current.emit("student_event", {
           sessionCode,
           event: { type, payload },
@@ -375,7 +387,7 @@ export const useClassroomSync = (
   /** Student requests wildcard entry */
   const requestWildcard = useCallback(
     (name, roll, batch) => {
-      if (socketRef.current?.connected) {
+      if (socketRef.current) {
         socketRef.current.emit("wildcard_request", { sessionCode, name, roll, batch });
       }
     },
@@ -412,9 +424,12 @@ export const useClassroomSync = (
 
   const reauthenticateAndJoin = useCallback(
     (token) => {
+      tokenRef.current = token;
       if (socketRef.current) {
         socketRef.current.auth = { token };
-        socketRef.current.emit("join_session", { sessionCode, token });
+        if (socketRef.current.connected) {
+          socketRef.current.emit("join_session", { sessionCode, token });
+        }
       }
     },
     [sessionCode]
@@ -440,6 +455,6 @@ export const useClassroomSync = (
     checkSummary,
     checkStudentStatus,
     reauthenticateAndJoin,
-    socket: socketRef.current,
+    socket: socketInstance || socketRef.current,
   };
 };
