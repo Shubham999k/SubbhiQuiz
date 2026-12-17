@@ -39,10 +39,13 @@ export const getAchievementTemplate = (rank) => {
 
 export const exportAchievementPng = async ({ rank, studentName, topic, scoreText, dateText }) => {
   const { bg, accent, pillBg, nameColor } = getAchievementTemplate(rank);
+  const EXPORT_WIDTH = 1280;
+  const EXPORT_HEIGHT = 720;
   const canvas = document.createElement("canvas");
-  canvas.width = 1920;
-  canvas.height = 1080;
+  canvas.width = EXPORT_WIDTH;
+  canvas.height = EXPORT_HEIGHT;
   const ctx = canvas.getContext("2d");
+  ctx.scale(EXPORT_WIDTH / 1920, EXPORT_HEIGHT / 1080);
 
   const img = new Image();
   img.crossOrigin = "anonymous";
@@ -120,10 +123,20 @@ export const exportAchievementPng = async ({ rank, studentName, topic, scoreText
   ctx.fillText(`Date :  ${dateText}`, 1295, 885, 455);
   ctx.restore();
 
+  const filename = `Quizzz-Zone-${(studentName || "Achievement").replace(/\s+/g, "_")}.jpg`;
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
   const link = document.createElement("a");
-  link.download = `Quizzz-Zone-${(studentName || "Achievement").replace(/\s+/g, "_")}.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+  link.download = filename;
+
+  if (blob) {
+    const objectUrl = URL.createObjectURL(blob);
+    link.href = objectUrl;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  } else {
+    link.href = canvas.toDataURL("image/jpeg", 0.85);
+    link.click();
+  }
 };
 
 const AchievementCard = ({ rank, studentName, topic, scoreText, dateText, className = "" }) => {
