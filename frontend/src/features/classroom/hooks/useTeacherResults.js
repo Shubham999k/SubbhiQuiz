@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { api } from "../../../services/api";
 
@@ -18,6 +19,7 @@ export function useTeacherResults({
   cumulativeStudentAnswers,
   endedAtQuestionCount,
   setEndedAtQuestionCount,
+  quizCompleted,
   setQuizCompleted,
   setIsTimerPaused,
   setResultsReleased,
@@ -27,6 +29,101 @@ export function useTeacherResults({
   showConfirm,
   setConfirmModal,
 }) {
+  const hasSavedResultRef = useRef(false);
+  const isSavingResultRef = useRef(false);
+
+  const saveSessionResult = useCallback(async () => {
+    const storageKey = sessionCode ? `saved_quiz_result_${sessionCode}` : null;
+    if (
+      hasSavedResultRef.current ||
+      isSavingResultRef.current ||
+      (storageKey && sessionStorage.getItem(storageKey) === "1")
+    ) {
+      return;
+    }
+
+    isSavingResultRef.current = true;
+    try {
+      const effectiveTotalQuestions = endedAtQuestionCount ?? questions.length;
+      const formattedQuestions = questions.slice(0, effectiveTotalQuestions).map((q) => ({
+        id: q.id,
+        question: q.question,
+        options: q.options,
+        correctAnswer: q.correctAnswer ?? q.correctOption,
+        explanation: q.explanation,
+      }));
+
+      let totalCorrect = 0;
+      let totalMax = 0;
+      const sorted = [...joinedStudents].sort((a, b) => {
+        const diff = (studentScores[b.roll] || 0) - (studentScores[a.roll] || 0);
+        if (diff !== 0) return diff;
+        return (a.timestamp || 0) - (b.timestamp || 0);
+      });
+
+      let currentRank = 1;
+      const participants = sorted.map((student, idx) => {
+        const pScore = studentScores[student.roll] || 0;
+        const pCorrect = studentCorrectCount[student.roll] || 0;
+        totalCorrect += pCorrect;
+        totalMax += effectiveTotalQuestions;
+        if (idx > 0 && pScore < (studentScores[sorted[idx - 1].roll] || 0)) {
+          currentRank = idx + 1;
+        }
+        return {
+          name: student.name,
+          roll: student.roll,
+          score: pScore,
+          correctCount: pCorrect,
+          answers: cumulativeStudentAnswers[student.roll] || {},
+          rank: currentRank,
+        };
+      });
+
+      const avgScore = participants.length
+        ? participants.reduce((a, b) => a + b.score, 0) / participants.length
+        : 0;
+      const avgAccuracy = totalMax > 0 ? (totalCorrect / totalMax) * 100 : 0;
+
+      await api.submitQuizResult({
+        category: currentQuiz?.category || sessionCode,
+        difficulty: currentQuiz?.difficulty || "mixed",
+        score: avgScore,
+        totalQuestions: effectiveTotalQuestions,
+        topic: currentQuiz?.category || sessionCode,
+        accuracy: avgAccuracy,
+        timeTaken: Math.max(0, (currentQuiz?.timeLimit || 0) - timeRemaining),
+        questions: formattedQuestions,
+        participants,
+      });
+
+      hasSavedResultRef.current = true;
+      if (storageKey) {
+        sessionStorage.setItem(storageKey, "1");
+      }
+      toast.success("Quiz results saved to history & leaderboard!");
+    } catch (e) {
+      console.error("Failed to save classroom session", e);
+    } finally {
+      isSavingResultRef.current = false;
+    }
+  }, [
+    sessionCode,
+    endedAtQuestionCount,
+    questions,
+    joinedStudents,
+    studentScores,
+    studentCorrectCount,
+    cumulativeStudentAnswers,
+    currentQuiz,
+    timeRemaining,
+  ]);
+
+  useEffect(() => {
+    if (quizCompleted) {
+      saveSessionResult();
+    }
+  }, [quizCompleted, saveSessionResult]);
   const handleEndQuiz = async () => {
     const ok = await showConfirm({
       title: "End Quiz",
@@ -78,45 +175,7 @@ export function useTeacherResults({
 
     setResultsReleased(true);
     releaseResults(resultPayload);
-
-    try {
-      let totalCorrect = 0;
-      let totalMax = 0;
-      const participants = joinedStudents.map((student) => {
-        const pScore = studentScores[student.roll] || 0;
-        const pCorrect = studentCorrectCount[student.roll] || 0;
-        totalCorrect += pCorrect;
-        totalMax += effectiveTotalQuestions;
-        return {
-          name: student.name,
-          roll: student.roll,
-          score: pScore,
-          correctCount: pCorrect,
-          answers: cumulativeStudentAnswers[student.roll] || {},
-          rank: 1,
-        };
-      });
-
-      const avgScore = participants.length
-        ? participants.reduce((a, b) => a + b.score, 0) / participants.length
-        : 0;
-      const avgAccuracy = totalMax > 0 ? (totalCorrect / totalMax) * 100 : 0;
-
-      await api.submitQuizResult({
-        category: currentQuiz?.category || sessionCode,
-        difficulty: currentQuiz?.difficulty || "mixed",
-        score: avgScore,
-        totalQuestions: effectiveTotalQuestions,
-        topic: currentQuiz?.category || sessionCode,
-        accuracy: avgAccuracy,
-        timeTaken: (currentQuiz?.timeLimit || 0) - timeRemaining,
-        questions: resultPayload.questions,
-        participants,
-      });
-      toast.success("Quiz results saved to history!");
-    } catch (e) {
-      console.error("Failed to save classroom session", e);
-    }
+    await saveSessionResult();
   };
 
   const handleReleaseSummary = async () => {
@@ -139,5 +198,6 @@ export function useTeacherResults({
     handleEndQuiz,
     handleReleaseResults,
     handleReleaseSummary,
+    saveSessionResult,
   };
 }

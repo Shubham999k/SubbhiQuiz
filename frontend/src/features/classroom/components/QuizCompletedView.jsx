@@ -34,6 +34,7 @@ const QuizCompletedView = memo(function QuizCompletedView({
   releaseCards,
   handleReleaseResults,
   handleReleaseSummary,
+  saveSessionResult,
 }) {
   const [showCardsPreviewModal, setShowCardsPreviewModal] = useState(false);
   const [previewCardData, setPreviewCardData] = useState(null);
@@ -65,6 +66,7 @@ const QuizCompletedView = memo(function QuizCompletedView({
     releaseSummary();
     setCardsReleased(true);
     releaseCards();
+    saveSessionResult?.();
     toast.success("Ranks, Summary & Achievement Cards sent!");
   };
 

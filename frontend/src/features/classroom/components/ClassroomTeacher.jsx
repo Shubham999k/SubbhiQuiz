@@ -106,7 +106,7 @@ const ClassroomTeacher = () => {
     unlockStudent: session.unlockStudent,
   });
 
-  const { handleEndQuiz, handleReleaseResults, handleReleaseSummary } = useTeacherResults({
+  const { handleEndQuiz, handleReleaseResults, handleReleaseSummary, saveSessionResult } = useTeacherResults({
     sessionCode,
     currentQuiz: session.currentQuiz,
     questions: session.questions,
@@ -120,6 +120,7 @@ const ClassroomTeacher = () => {
     cumulativeStudentAnswers: session.cumulativeStudentAnswers,
     endedAtQuestionCount: session.endedAtQuestionCount,
     setEndedAtQuestionCount: session.setEndedAtQuestionCount,
+    quizCompleted: session.quizCompleted,
     setQuizCompleted: session.setQuizCompleted,
     setIsTimerPaused: session.setIsTimerPaused,
     setResultsReleased: session.setResultsReleased,
@@ -248,6 +249,7 @@ const ClassroomTeacher = () => {
             releaseCards={session.releaseCards}
             handleReleaseResults={handleReleaseResults}
             handleReleaseSummary={handleReleaseSummary}
+            saveSessionResult={saveSessionResult}
           />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0 items-stretch">
