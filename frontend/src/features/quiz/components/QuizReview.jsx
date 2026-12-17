@@ -444,7 +444,7 @@ const QuizReview = () => {
             );
             })()
           ) : (
-            <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-12 flex flex-col items-center justify-center text-center h-[600px]">
+            <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-12 flex flex-col items-center justify-center text-center h-full max-sm:min-h-[420px]">
               <Users className="w-20 h-20 text-gray-200 mb-4" />
               <h2 className="text-2xl font-bold text-base-content mb-2">Select a Participant</h2>
               <p className="text-base-content/70 max-w-sm">Click on a participant from the list on the left to review their exact answers for this quiz.</p>

@@ -477,7 +477,7 @@ const Leaderboard = () => {
         </div>
 
         {/* Real Table */}
-        <div className="overflow-auto relative max-h-[78vh] scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-base-100 rounded-b-2xl">
+        <div className="overflow-auto relative min-h-[535px] max-h-[78vh] scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-base-100 rounded-b-2xl">
           {loading && (
             <div className="absolute inset-0 z-20 bg-base-100/60 backdrop-blur-sm flex items-center justify-center rounded-b-2xl">
               <Loader2 className="w-8 h-8 text-primary animate-spin" />
@@ -500,7 +500,7 @@ const Leaderboard = () => {
             <tbody className="divide-y divide-base-300 relative">
               {tableData.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="py-12 text-center text-base-content/50">
+                  <td colSpan="5" className="h-[490px] text-center align-middle text-base-content/50">
                     No students found matching your criteria.
                   </td>
                 </tr>

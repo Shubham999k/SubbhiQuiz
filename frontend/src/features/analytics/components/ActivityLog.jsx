@@ -129,10 +129,15 @@ const ActivityLog = () => {
   }
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-3 mx-auto pb-4">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="h-[calc(100dvh-6rem)] flex flex-col overflow-hidden space-y-3 mx-auto"
+    >
       
       {/* Header & Stats */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4 bg-transparent border-0 shadow-none p-0 lg:bg-base-100 lg:p-6 lg:rounded-2xl lg:shadow-sm lg:border lg:border-base-300">
+      <div className="shrink-0 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4 bg-transparent border-0 shadow-none p-0 lg:bg-base-100 lg:p-6 lg:rounded-2xl lg:shadow-sm lg:border lg:border-base-300">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-base-content flex items-center gap-2.5 sm:gap-3">
             <Activity className="text-primary h-6 w-6 sm:h-7 sm:w-7 shrink-0" />
@@ -202,7 +207,7 @@ const ActivityLog = () => {
 
       {/* Main Content */}
       {logs.length === 0 ? (
-        <div className="border-0 bg-transparent py-10 text-center shadow-none lg:bg-base-100 lg:rounded-2xl lg:shadow-sm lg:border lg:border-base-300 lg:p-12">
+        <div className="flex-1 min-h-0 flex flex-col items-center justify-center border-0 bg-transparent py-10 text-center shadow-none lg:bg-base-100 lg:rounded-2xl lg:shadow-sm lg:border lg:border-base-300 lg:p-12">
           <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-base-200 mb-4">
             <Activity className="h-8 w-8 sm:h-10 sm:w-10 text-base-content/30" />
           </div>
@@ -212,9 +217,9 @@ const ActivityLog = () => {
           </p>
         </div>
       ) : (
-        <div className="overflow-visible rounded-none border-0 bg-transparent shadow-none lg:overflow-hidden lg:rounded-2xl lg:border lg:border-base-300 lg:bg-base-100 lg:shadow-sm relative">
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-none border-0 bg-transparent shadow-none lg:rounded-2xl lg:border lg:border-base-300 lg:bg-base-100 lg:shadow-sm relative">
           {/* Mobile / Tablet Card Grid (< lg, matching History.jsx) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:hidden">
+          <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 content-start pr-0.5 lg:hidden scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-transparent">
             {logs.map((log) => (
               <div
                 key={log._id}
@@ -275,7 +280,7 @@ const ActivityLog = () => {
           </div>
 
           {/* Desktop Table (lg+) */}
-          <div className="hidden lg:block overflow-x-auto h-[70vh] scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-base-100">
+          <div className="hidden lg:block flex-1 min-h-0 overflow-auto scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-base-100">
             <table className="w-full text-left">
               <thead className="bg-base-200/50 sticky top-0 z-10 backdrop-blur-md">
                 <tr>
