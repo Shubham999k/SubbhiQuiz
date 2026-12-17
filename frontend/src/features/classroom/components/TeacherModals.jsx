@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, memo } from "react";
+import { motion, LayoutGroup, animate } from "framer-motion";
 import {
   X,
   Sparkles,
@@ -11,7 +12,55 @@ import {
   CheckCircle2,
   EyeOff,
   Trophy,
+  TrendingUp,
+  TrendingDown,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+
+const ROW_SPRING_TRANSITION = {
+  layout: {
+    type: "spring",
+    stiffness: 360,
+    damping: 22,
+    mass: 0.85,
+  },
+};
+
+const AnimatedScoreCounter = memo(function AnimatedScoreCounter({ value }) {
+  const [displayValue, setDisplayValue] = useState(value);
+  const [isBumping, setIsBumping] = useState(false);
+  const prevValueRef = useRef(value);
+
+  useEffect(() => {
+    const start = prevValueRef.current;
+    if (start === value) return undefined;
+    prevValueRef.current = value;
+
+    if (value > start) {
+      setIsBumping(true);
+    }
+
+    const controls = animate(start, value, {
+      duration: 0.55,
+      ease: "easeOut",
+      onUpdate: (latest) => setDisplayValue(Math.round(latest)),
+      onComplete: () => setIsBumping(false),
+    });
+
+    return () => controls.stop();
+  }, [value]);
+
+  return (
+    <motion.span
+      animate={isBumping ? { scale: [1, 1.16, 1] } : { scale: 1 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className="inline-block tabular-nums"
+    >
+      {displayValue}
+    </motion.span>
+  );
+});
 
 const StudentListModalShell = memo(function StudentListModalShell({
   isOpen,
@@ -68,7 +117,10 @@ const StudentListModalShell = memo(function StudentListModalShell({
               type="text"
               placeholder="Search..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
               className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
             />
           </div>
@@ -362,6 +414,7 @@ export const ViewAllStudentsModal = memo(function ViewAllStudentsModal({
 }) {
   const [viewAllTab, setViewAllTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const viewAllTabsRef = useRef(null);
   const viewAllTabBtnRefs = useRef({});
   const [viewAllSliderStyle, setViewAllSliderStyle] = useState({
@@ -369,6 +422,8 @@ export const ViewAllStudentsModal = memo(function ViewAllStudentsModal({
     width: 0,
     opacity: 0,
   });
+  const prevRanksRef = useRef({});
+  const [rankDeltas, setRankDeltas] = useState({});
 
   useEffect(() => {
     if (!isOpen) return;
@@ -398,8 +453,6 @@ export const ViewAllStudentsModal = memo(function ViewAllStudentsModal({
     };
   }, [isOpen, viewAllTab, joinedStudents.length, focusedCount, unfocusedCount, lockedCount]);
 
-  if (!isOpen) return null;
-
   const baseFiltered = joinedStudents
     .filter((s) => {
       const v = studentViolations[s.roll];
@@ -426,6 +479,66 @@ export const ViewAllStudentsModal = memo(function ViewAllStudentsModal({
           return (studentCorrectCount[b.roll] || 0) - (studentCorrectCount[a.roll] || 0);
         })
       : baseFiltered;
+
+  // Track rank movement on Top Scorers tab for up/down bounce indicators
+  const rankOrderKey =
+    isOpen && viewAllTab === "top_scorers"
+      ? viewAllFiltered.map((s) => s.roll).join("|")
+      : "";
+
+  useEffect(() => {
+    if (!isOpen || viewAllTab !== "top_scorers") {
+      prevRanksRef.current = {};
+      return undefined;
+    }
+
+    const rolls = rankOrderKey ? rankOrderKey.split("|") : [];
+    const nextRanks = {};
+    const deltas = {};
+    const hadPrev = Object.keys(prevRanksRef.current).length > 0;
+
+    rolls.forEach((roll, idx) => {
+      const rank = idx + 1;
+      nextRanks[roll] = rank;
+      if (hadPrev && prevRanksRef.current[roll] !== undefined) {
+        const diff = prevRanksRef.current[roll] - rank;
+        if (diff !== 0) deltas[roll] = diff;
+      }
+    });
+
+    prevRanksRef.current = nextRanks;
+    if (Object.keys(deltas).length > 0) {
+      const showTimer = setTimeout(() => setRankDeltas(deltas), 0);
+      const clearTimer = setTimeout(() => setRankDeltas({}), 1500);
+      return () => {
+        clearTimeout(showTimer);
+        clearTimeout(clearTimer);
+      };
+    }
+    return undefined;
+  }, [isOpen, viewAllTab, rankOrderKey]);
+
+  if (!isOpen) return null;
+
+  const PAGE_SIZE = 7;
+  const totalPages = Math.max(1, Math.ceil(viewAllFiltered.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedStudents = viewAllFiltered.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
+  const pages = [];
+  if (totalPages <= 5) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+  } else {
+    pages.push(1);
+    if (safePage > 3) pages.push("...");
+    const start = Math.max(2, safePage - 1);
+    const end = Math.min(totalPages - 1, safePage + 1);
+    for (let i = start; i <= end; i++) pages.push(i);
+    if (safePage < totalPages - 2) pages.push("...");
+    pages.push(totalPages);
+  }
 
   const tabs = [
     {
@@ -499,7 +612,10 @@ export const ViewAllStudentsModal = memo(function ViewAllStudentsModal({
               type="text"
               placeholder="Search..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
               className="w-full bg-base-200 border border-base-300 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none focus:border-primary transition-all text-base-content"
             />
           </div>
@@ -526,7 +642,10 @@ export const ViewAllStudentsModal = memo(function ViewAllStudentsModal({
                   ref={(el) => {
                     viewAllTabBtnRefs.current[tab.id] = el;
                   }}
-                  onClick={() => setViewAllTab(tab.id)}
+                  onClick={() => {
+                    setViewAllTab(tab.id);
+                    setCurrentPage(1);
+                  }}
                   title={tab.label}
                   className={`relative z-10 py-1.5 sm:py-2 rounded-lg font-bold text-[11px] sm:text-sm transition-colors duration-200 flex items-center justify-center md:justify-start gap-1 sm:gap-1.5 md:flex-auto lg:flex-initial cursor-pointer whitespace-nowrap shrink-0 ${
                     isActive ? "px-2 sm:px-3 text-primary-content" : `px-1.5 sm:px-3 ${tab.textClass}`
@@ -548,215 +667,319 @@ export const ViewAllStudentsModal = memo(function ViewAllStudentsModal({
         </div>
 
         <div className="flex-1 overflow-y-auto rounded-xl border border-base-200 bg-base-100">
-          {/* Mobile Card List (< sm) */}
-          <div className="sm:hidden divide-y divide-base-200">
-            {viewAllFiltered.length === 0 ? (
-              <div className="py-12 text-center text-base-content/50 text-sm font-medium px-4">
-                No students match your criteria.
-              </div>
-            ) : (
-              viewAllFiltered.map((student, idx) => {
-                const vData = studentViolations[student.roll];
-                const isUnfocused = vData && vData.count > 0;
-                const score = studentScores[student.roll] || 0;
-                const correct = studentCorrectCount[student.roll] || 0;
-                return (
-                  <div key={student.roll} className="p-3 flex items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <span
-                        className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-black shrink-0 ${
-                          viewAllTab === "top_scorers" && idx === 0
-                            ? "bg-amber-500/20 text-amber-500 border border-amber-500/30"
-                            : viewAllTab === "top_scorers" && idx === 1
-                              ? "bg-slate-400/20 text-slate-300 border border-slate-400/30"
-                              : viewAllTab === "top_scorers" && idx === 2
-                                ? "bg-orange-500/20 text-orange-400 border border-orange-500/30"
-                                : "bg-base-200 text-base-content/65"
-                        }`}
-                      >
-                        {viewAllTab === "top_scorers" ? `#${idx + 1}` : idx + 1}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-bold text-sm text-base-content truncate">{student.name}</p>
-                        <p className="text-[11px] text-base-content/60 font-mono truncate">
-                          {student.roll} • {student.batch || "—"}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {viewAllTab === "top_scorers" ? (
-                        <span className="px-2 py-0.5 rounded bg-primary/15 text-primary font-black text-[11px] border border-primary/25">
-                          {score} pts ({correct}✓)
-                        </span>
-                      ) : vData?.locked ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error text-white text-[11px] font-bold">
-                          <Lock size={10} /> Locked
-                        </span>
-                      ) : isUnfocused ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error/10 text-error text-[11px] font-bold border border-error/20">
-                          Unfocused
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-emerald-500 text-[11px] font-bold px-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Focused
-                        </span>
-                      )}
-
-                      {vData?.locked ? (
-                        <button
-                          onClick={() => onUnlockStudent(student.roll)}
-                          className="p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm border border-success/30 cursor-pointer"
-                          aria-label="Unlock"
-                        >
-                          <Unlock size={13} />
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => onLockStudent(student.roll)}
-                          className="p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm border border-error/30 cursor-pointer"
-                          aria-label="Lock"
-                        >
-                          <Lock size={13} />
-                        </button>
-                      )}
-                      <button
-                        onClick={() => onRemoveStudent(student.roll)}
-                        className="p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm border border-rose-500/30 cursor-pointer"
-                        aria-label="Remove"
-                      >
-                        <X size={13} />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          {/* Tablet / Desktop Table (sm+) */}
-          <table className="hidden sm:table w-full table-fixed text-left relative">
-            <thead className="sticky top-0 bg-base-200/90 backdrop-blur-md text-xs font-bold text-base-content/50 uppercase tracking-wider z-10">
-              <tr>
-                <th className="py-4 pl-6 w-16">{viewAllTab === "top_scorers" ? "Rank" : "#"}</th>
-                <th className="py-4 w-[26%]">Name</th>
-                <th className="py-4 w-[18%]">Roll No.</th>
-                <th className="py-4 w-[16%]">Batch</th>
-                <th className="py-4 w-[20%] text-center">
-                  {viewAllTab === "top_scorers" ? "Score" : "Status"}
-                </th>
-                <th className="py-4 w-28 text-center pr-6">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-base-200 bg-base-100">
+          <LayoutGroup>
+            {/* Mobile Card List (< sm) */}
+            <div className="sm:hidden divide-y divide-base-200">
               {viewAllFiltered.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-base-content/50 font-medium">
-                    No students match your criteria.
-                  </td>
-                </tr>
+                <div className="py-12 text-center text-base-content/50 text-sm font-medium px-4">
+                  No students match your criteria.
+                </div>
               ) : (
-                viewAllFiltered.map((student, idx) => {
+                paginatedStudents.map((student, idx) => {
+                  const globalIdx = (safePage - 1) * PAGE_SIZE + idx;
                   const vData = studentViolations[student.roll];
                   const isUnfocused = vData && vData.count > 0;
                   const score = studentScores[student.roll] || 0;
                   const correct = studentCorrectCount[student.roll] || 0;
+                  const rankDelta = viewAllTab === "top_scorers" ? rankDeltas[student.roll] || 0 : 0;
                   return (
-                    <tr key={student.roll} className="hover:bg-base-200/50 transition-colors">
-                      <td className="py-4 pl-6 text-base-content/50 font-bold text-sm">
+                    <motion.div
+                      key={student.roll}
+                      layout="position"
+                      transition={ROW_SPRING_TRANSITION}
+                      className={`p-3 flex items-center justify-between gap-2.5 transition-colors ${
+                        rankDelta > 0
+                          ? "bg-emerald-500/10"
+                          : rankDelta < 0
+                            ? "bg-amber-500/5"
+                            : ""
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <span
+                          className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-black shrink-0 ${
+                            viewAllTab === "top_scorers" && globalIdx === 0
+                              ? "bg-amber-500/20 text-amber-500 border border-amber-500/30"
+                              : viewAllTab === "top_scorers" && globalIdx === 1
+                                ? "bg-slate-400/20 text-slate-300 border border-slate-400/30"
+                                : viewAllTab === "top_scorers" && globalIdx === 2
+                                  ? "bg-orange-500/20 text-orange-400 border border-orange-500/30"
+                                  : "bg-base-200 text-base-content/65"
+                          }`}
+                        >
+                          {viewAllTab === "top_scorers" ? `#${globalIdx + 1}` : globalIdx + 1}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <p className="font-bold text-sm text-base-content truncate">{student.name}</p>
+                            {rankDelta > 0 && (
+                              <span className="inline-flex items-center text-[10px] font-black text-emerald-500 animate-bounce shrink-0">
+                                <TrendingUp size={11} />
+                              </span>
+                            )}
+                            {rankDelta < 0 && (
+                              <span className="inline-flex items-center text-[10px] font-black text-amber-500 shrink-0">
+                                <TrendingDown size={11} />
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-base-content/60 font-mono truncate">
+                            {student.roll} • {student.batch || "—"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
                         {viewAllTab === "top_scorers" ? (
-                          <span
-                            className={`inline-flex items-center justify-center w-7 h-7 rounded-md text-xs font-black ${
-                              idx === 0
-                                ? "bg-amber-500/20 text-amber-500 border border-amber-500/30"
-                                : idx === 1
-                                  ? "bg-slate-400/20 text-slate-300 border border-slate-400/30"
-                                  : idx === 2
-                                    ? "bg-orange-500/20 text-orange-400 border border-orange-500/30"
-                                    : "bg-base-200 text-base-content/70"
-                            }`}
-                          >
-                            #{idx + 1}
+                          <span className="px-2 py-0.5 rounded bg-primary/15 text-primary font-black text-[11px] border border-primary/25">
+                            <AnimatedScoreCounter value={score} /> pts ({correct}✓)
+                          </span>
+                        ) : vData?.locked ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error text-white text-[11px] font-bold">
+                            <Lock size={10} /> Locked
+                          </span>
+                        ) : isUnfocused ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error/10 text-error text-[11px] font-bold border border-error/20">
+                            Unfocused
                           </span>
                         ) : (
-                          idx + 1
+                          <span className="inline-flex items-center gap-1 text-emerald-500 text-[11px] font-bold px-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Focused
+                          </span>
                         )}
-                      </td>
-                      <td className="py-4 font-bold text-base-content truncate">{student.name}</td>
-                      <td className="py-4 text-base-content/60 font-mono text-sm truncate">
-                        {student.roll}
-                      </td>
-                      <td className="py-4 text-base-content/60 text-sm truncate">
-                        {student.batch || "—"}
-                      </td>
-                      <td className="py-4 text-center">
-                        {viewAllTab === "top_scorers" ? (
-                          <div className="inline-flex items-center gap-2">
-                            <span className="px-2.5 py-1 rounded-md bg-primary/15 text-primary font-black text-xs border border-primary/25">
-                              {score} pts
-                            </span>
-                            <span className="text-[11px] font-semibold text-base-content/55">
-                              {correct}✓
-                            </span>
-                          </div>
-                        ) : vData?.locked ? (
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error text-white text-xs font-bold shadow-sm">
-                            <Lock size={12} /> Locked
-                          </div>
-                        ) : isUnfocused ? (
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error/10 text-error text-xs font-bold border border-error/20">
-                            <div className="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></div>{" "}
-                            Unfocused
-                          </div>
-                        ) : (
-                          <div className="inline-flex items-center gap-1.5 text-base-content/60 text-xs font-bold px-2.5 py-1">
-                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Focused
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-4 pr-6">
-                        <div className="flex items-center justify-center gap-2">
-                          {vData?.locked ? (
-                            <button
-                              onClick={() => onUnlockStudent(student.roll)}
-                              className="group/lock relative p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm transition-colors border border-success/30 flex items-center justify-center cursor-pointer"
-                              aria-label="Unlock"
-                            >
-                              <Unlock size={14} />
-                              <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
-                                Unlock
-                              </span>
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => onLockStudent(student.roll)}
-                              className="group/lock relative p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm transition-colors border border-error/30 flex items-center justify-center cursor-pointer"
-                              aria-label="Lock"
-                            >
-                              <Lock size={14} />
-                              <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
-                                Lock
-                              </span>
-                            </button>
-                          )}
+
+                        {vData?.locked ? (
                           <button
-                            onClick={() => onRemoveStudent(student.roll)}
-                            className="group/remove relative p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm transition-colors border border-rose-500/30 flex items-center justify-center cursor-pointer"
-                            aria-label="Remove"
+                            onClick={() => onUnlockStudent(student.roll)}
+                            className="p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm border border-success/30 cursor-pointer"
+                            aria-label="Unlock"
                           >
-                            <X size={14} />
-                            <span className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/remove:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-error z-50">
-                              Remove
-                            </span>
+                            <Unlock size={13} />
                           </button>
-                        </div>
-                      </td>
-                    </tr>
+                        ) : (
+                          <button
+                            onClick={() => onLockStudent(student.roll)}
+                            className="p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm border border-error/30 cursor-pointer"
+                            aria-label="Lock"
+                          >
+                            <Lock size={13} />
+                          </button>
+                        )}
+                        <button
+                          onClick={() => onRemoveStudent(student.roll)}
+                          className="p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm border border-rose-500/30 cursor-pointer"
+                          aria-label="Remove"
+                        >
+                          <X size={13} />
+                        </button>
+                      </div>
+                    </motion.div>
                   );
                 })
               )}
-            </tbody>
-          </table>
+            </div>
+
+            {/* Tablet / Desktop Table (sm+) */}
+            <table className="hidden sm:table w-full table-fixed text-left relative">
+              <thead className="sticky top-0 bg-base-200/90 backdrop-blur-md text-xs font-bold text-base-content/50 uppercase tracking-wider z-10">
+                <tr>
+                  <th className="py-4 pl-6 w-16">{viewAllTab === "top_scorers" ? "Rank" : "#"}</th>
+                  <th className="py-4 w-[26%]">Name</th>
+                  <th className="py-4 w-[18%]">Roll No.</th>
+                  <th className="py-4 w-[16%]">Batch</th>
+                  <th className="py-4 w-[20%] text-center">
+                    {viewAllTab === "top_scorers" ? "Score" : "Status"}
+                  </th>
+                  <th className="py-4 w-28 text-center pr-6">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-base-200 bg-base-100">
+                {viewAllFiltered.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-12 text-center text-base-content/50 font-medium">
+                      No students match your criteria.
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedStudents.map((student, idx) => {
+                    const globalIdx = (safePage - 1) * PAGE_SIZE + idx;
+                    const vData = studentViolations[student.roll];
+                    const isUnfocused = vData && vData.count > 0;
+                    const score = studentScores[student.roll] || 0;
+                    const correct = studentCorrectCount[student.roll] || 0;
+                    const rankDelta = viewAllTab === "top_scorers" ? rankDeltas[student.roll] || 0 : 0;
+                    return (
+                      <motion.tr
+                        key={student.roll}
+                        layout="position"
+                        transition={ROW_SPRING_TRANSITION}
+                        className={`transition-colors ${
+                          rankDelta > 0
+                            ? "bg-emerald-500/10"
+                            : rankDelta < 0
+                              ? "bg-amber-500/5"
+                              : "hover:bg-base-200/50"
+                        }`}
+                      >
+                        <td className="py-4 pl-6 text-base-content/50 font-bold text-sm">
+                          {viewAllTab === "top_scorers" ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <span
+                                className={`inline-flex items-center justify-center w-7 h-7 rounded-md text-xs font-black ${
+                                  globalIdx === 0
+                                    ? "bg-amber-500/20 text-amber-500 border border-amber-500/30"
+                                    : globalIdx === 1
+                                      ? "bg-slate-400/20 text-slate-300 border border-slate-400/30"
+                                      : globalIdx === 2
+                                        ? "bg-orange-500/20 text-orange-400 border border-orange-500/30"
+                                        : "bg-base-200 text-base-content/70"
+                                }`}
+                              >
+                                #{globalIdx + 1}
+                              </span>
+                              {rankDelta > 0 && (
+                                <span className="inline-flex items-center text-[10px] font-black text-emerald-500 animate-bounce">
+                                  <TrendingUp size={12} />
+                                </span>
+                              )}
+                              {rankDelta < 0 && (
+                                <span className="inline-flex items-center text-[10px] font-black text-amber-500">
+                                  <TrendingDown size={12} />
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            globalIdx + 1
+                          )}
+                        </td>
+                        <td className="py-4 font-bold text-base-content truncate">{student.name}</td>
+                        <td className="py-4 text-base-content/60 font-mono text-sm truncate">
+                          {student.roll}
+                        </td>
+                        <td className="py-4 text-base-content/60 text-sm truncate">
+                          {student.batch || "—"}
+                        </td>
+                        <td className="py-4 text-center">
+                          {viewAllTab === "top_scorers" ? (
+                            <div className="inline-flex items-center gap-2">
+                              <span className="px-2.5 py-1 rounded-md bg-primary/15 text-primary font-black text-xs border border-primary/25">
+                                <AnimatedScoreCounter value={score} /> pts
+                              </span>
+                              <span className="text-[11px] font-semibold text-base-content/55">
+                                {correct}✓
+                              </span>
+                            </div>
+                          ) : vData?.locked ? (
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error text-white text-xs font-bold shadow-sm">
+                              <Lock size={12} /> Locked
+                            </div>
+                          ) : isUnfocused ? (
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error/10 text-error text-xs font-bold border border-error/20">
+                              <div className="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></div>{" "}
+                              Unfocused
+                            </div>
+                          ) : (
+                            <div className="inline-flex items-center gap-1.5 text-base-content/60 text-xs font-bold px-2.5 py-1">
+                              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Focused
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-4 pr-6">
+                          <div className="flex items-center justify-center gap-2">
+                            {vData?.locked ? (
+                              <button
+                                onClick={() => onUnlockStudent(student.roll)}
+                                className="group/lock relative p-1.5 text-success bg-success/15 hover:bg-success/25 rounded-sm transition-colors border border-success/30 flex items-center justify-center cursor-pointer"
+                                aria-label="Unlock"
+                              >
+                                <Unlock size={14} />
+                                <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
+                                  Unlock
+                                </span>
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => onLockStudent(student.roll)}
+                                className="group/lock relative p-1.5 text-error bg-error/15 hover:bg-error/25 rounded-sm transition-colors border border-error/30 flex items-center justify-center cursor-pointer"
+                                aria-label="Lock"
+                              >
+                                <Lock size={14} />
+                                <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/lock:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-primary z-50">
+                                  Lock
+                                </span>
+                              </button>
+                            )}
+                            <button
+                              onClick={() => onRemoveStudent(student.roll)}
+                              className="group/remove relative p-1.5 text-rose-500 bg-rose-500/15 hover:bg-rose-500/25 rounded-sm transition-colors border border-rose-500/30 flex items-center justify-center cursor-pointer"
+                              aria-label="Remove"
+                            >
+                              <X size={14} />
+                              <span className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 bg-base-100 text-base-content text-xs font-medium rounded-md opacity-0 group-hover/remove:opacity-100 transition-opacity whitespace-nowrap shadow-xl border-2 border-error z-50">
+                                Remove
+                              </span>
+                            </button>
+                          </div>
+                        </td>
+                      </motion.tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </LayoutGroup>
+        </div>
+
+        {/* Pagination Footer (7 rows per page) */}
+        <div className="pt-3 mt-3 border-t border-base-200 flex items-center justify-between gap-2 text-xs font-bold text-base-content/70 shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-base-content/60">
+              Page {safePage} of {totalPages}
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold">
+              {viewAllFiltered.length} Students
+            </span>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.max(1, Math.min(p, totalPages) - 1))}
+              disabled={safePage === 1}
+              className="w-7 h-7 rounded-full border border-base-300 flex items-center justify-center hover:bg-base-200 disabled:opacity-40 cursor-pointer"
+              aria-label="Previous page"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            {pages.map((page, i) =>
+              page === "..." ? (
+                <span key={`ellipsis-${i}`} className="px-1 text-base-content/40 select-none">
+                  ...
+                </span>
+              ) : (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => setCurrentPage(page)}
+                  className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center transition-all cursor-pointer ${
+                    safePage === page
+                      ? "bg-primary text-primary-content shadow-sm"
+                      : "border border-base-300 text-base-content/70 hover:bg-base-200"
+                  }`}
+                >
+                  {page}
+                </button>
+              )
+            )}
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, Math.min(p, totalPages) + 1))}
+              disabled={safePage >= totalPages}
+              className="w-7 h-7 rounded-full border border-base-300 flex items-center justify-center hover:bg-base-200 disabled:opacity-40 cursor-pointer"
+              aria-label="Next page"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
         </div>
       </div>
     </div>
