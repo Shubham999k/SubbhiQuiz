@@ -219,64 +219,70 @@ const ActivityLog = () => {
       ) : (
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-none border-0 bg-transparent shadow-none lg:rounded-2xl lg:border lg:border-base-300 lg:bg-base-100 lg:shadow-sm relative">
           {/* Mobile / Tablet Card Grid (< lg, matching History.jsx) */}
-          <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 content-start pr-0.5 lg:hidden scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-transparent">
-            {logs.map((log) => (
-              <div
-                key={log._id}
-                className="group relative isolate overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-base-100 via-base-100 to-primary/5 p-3.5 sm:p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md flex flex-col gap-2.5"
-              >
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-base-200 flex items-center justify-center shrink-0">
-                      {getIconForType(log.type)}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-bold text-sm text-base-content truncate">{log.action}</p>
-                      <p className="text-[11px] text-base-content/55">
-                        {new Date(log.createdAt || log.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })} •{" "}
-                        {new Date(log.createdAt || log.date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                      </p>
+          <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 lg:hidden scrollbar-thin scrollbar-thumb-base-300 scrollbar-track-transparent">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-2">
+              {logs.map((log) => (
+                <article
+                  key={log._id}
+                  className="group relative isolate flex h-full flex-col gap-2.5 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-base-100 via-base-100 to-primary/5 p-3.5 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md sm:p-4"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-4 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+                  />
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-xl border border-primary/20 bg-base-200 flex items-center justify-center shrink-0">
+                        {getIconForType(log.type)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-base-content truncate">{log.action}</p>
+                        <p className="text-[11px] text-base-content/55">
+                          {new Date(log.createdAt || log.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })} •{" "}
+                          {new Date(log.createdAt || log.date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {log.details && (
-                  <p className="text-xs text-base-content/75 line-clamp-2 leading-relaxed">
-                    {log.details}
-                  </p>
-                )}
+                  {log.details && (
+                    <p className="text-xs text-base-content/75 line-clamp-2 leading-relaxed">
+                      {log.details}
+                    </p>
+                  )}
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-base-200/80">
-                  <button
-                    onClick={() => setViewLogData(log)}
-                    className="px-2.5 py-1.5 text-xs font-semibold text-base-content/75 hover:text-primary bg-base-200/70 hover:bg-primary/10 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
-                  >
-                    <Eye size={14} /> View
-                  </button>
-
-                  {log.isRestored ? (
-                    <span className="text-xs font-bold text-success px-2.5 py-1.5 bg-success/10 rounded-lg inline-flex items-center">
-                      Restored
-                    </span>
-                  ) : log.isRestorable && log.restoreData ? (
+                  <div className="mt-auto flex items-center justify-end gap-2 pt-2 border-t border-base-200/80">
                     <button
-                      onClick={() => { setActionModalData({ type: "restore", id: log._id }); setConfirmText(""); }}
-                      className="px-2.5 py-1.5 text-xs font-semibold text-info hover:text-white hover:bg-info bg-info/10 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                      onClick={() => setViewLogData(log)}
+                      className="px-2.5 py-1.5 text-xs font-semibold text-base-content/75 hover:text-primary bg-base-200/70 hover:bg-primary/10 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                     >
-                      <Undo2 size={14} /> Restore
+                      <Eye size={14} /> View
                     </button>
-                  ) : null}
 
-                  <button
-                    onClick={() => { setActionModalData({ type: "single_delete", id: log._id }); setConfirmText(""); }}
-                    className="p-1.5 text-error/70 hover:text-error bg-error/10 hover:bg-error/15 rounded-lg transition-colors cursor-pointer"
-                    aria-label="Delete"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              </div>
-            ))}
+                    {log.isRestored ? (
+                      <span className="text-xs font-bold text-success px-2.5 py-1.5 bg-success/10 rounded-lg inline-flex items-center">
+                        Restored
+                      </span>
+                    ) : log.isRestorable && log.restoreData ? (
+                      <button
+                        onClick={() => { setActionModalData({ type: "restore", id: log._id }); setConfirmText(""); }}
+                        className="px-2.5 py-1.5 text-xs font-semibold text-info hover:text-white hover:bg-info bg-info/10 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                      >
+                        <Undo2 size={14} /> Restore
+                      </button>
+                    ) : null}
+
+                    <button
+                      onClick={() => { setActionModalData({ type: "single_delete", id: log._id }); setConfirmText(""); }}
+                      className="p-1.5 text-error/70 hover:text-error bg-error/10 hover:bg-error/15 rounded-lg transition-colors cursor-pointer"
+                      aria-label="Delete"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
 
           {/* Desktop Table (lg+) */}
